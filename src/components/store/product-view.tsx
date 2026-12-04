@@ -1,0 +1,78 @@
+"use client";
+import { useState } from "react";
+import { useCart } from "@/lib/cart";
+import type { Product } from "@/lib/types";
+import { finalPrice, stockLevel } from "@/lib/utils";
+import { Art } from "./art";
+import { Price } from "./product-card";
+
+export function ProductView({ product }: { product: Product }) {
+  const [color, setColor] = useState("");
+  const [size, setSize] = useState("");
+  const [image, setImage] = useState(0);
+  const [message, setMessage] = useState("");
+  const { add, items } = useCart();
+
+  const shade = product.colors.find((c) => c.name === color) ?? product.colors[0];
+  const variant = product.variants.find((v) => v.color === color && v.size === size);
+  const inBag = items.find((i) => i.variantId === variant?.id)?.quantity ?? 0;
+
+  function addToBag() {
+    if (!color || !size) return setMessage("Please select a color and a size.");
+    if (!variant || variant.stock === 0) return setMessage("This combination is sold out.");
+    if (inBag >= variant.stock) return setMessage("All available units are already in your bag.");
+    add({ variantId: variant.id, slug: product.slug, name: product.name, color, size, price: finalPrice(product), max: variant.stock });
+    setMessage("Added to your bag.");
+  }
+
+  return (
+    <div className="grid gap-8 md:grid-cols-[1.3fr_1fr]">
+      <div>
+        <div className="aspect-[3/4]">
+          <Art shape={product.silhouette} color={shade.hex} label={`${product.name}, view ${image + 1}`} tone={image} />
+        </div>
+        <div className="mt-2 grid grid-cols-4 gap-2">
+          {[0, 1, 2].map((i) => (
+            <button key={i} onClick={() => setImage(i)} aria-label={`Show view ${i + 1}`} aria-pressed={image === i} className={`aspect-[3/4] border ${image === i ? "border-ink" : "border-transparent"}`}>
+              <Art shape={product.silhouette} color={shade.hex} label="" tone={i} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="md:sticky md:top-32 md:self-start">
+        <p className="text-xs uppercase tracking-widest text-muted">{product.brand}</p>
+        <h1 className="mt-1 font-display text-4xl">{product.name}</h1>
+        <Price product={product} className="mt-3 text-lg" />
+        <p className="mt-5 leading-relaxed text-muted">{product.description}</p>
+
+        <p className="mt-8 text-xs uppercase tracking-widest">Color {color && `· ${color}`}</p>
+        <div className="mt-3 flex gap-3">
+          {product.colors.map((c) => (
+            <button key={c.name} onClick={() => { setColor(c.name); setMessage(""); }} aria-label={c.name} aria-pressed={color === c.name} className={`h-9 w-9 border p-0.5 ${color === c.name ? "border-ink" : "border-line"}`}>
+              <span className="block h-full w-full" style={{ background: c.hex }} />
+            </button>
+          ))}
+        </div>
+
+        <p className="mt-6 text-xs uppercase tracking-widest">Size</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {product.sizes.map((s) => {
+            const out = !product.variants.some((v) => v.size === s && (!color || v.color === color) && v.stock > 0);
+            return (
+              <button key={s} disabled={out} onClick={() => { setSize(s); setMessage(""); }} aria-pressed={size === s} className={`min-w-12 border px-3 py-2 text-sm ${size === s ? "border-ink bg-ink text-paper" : "border-line"} disabled:text-muted disabled:line-through disabled:opacity-50`}>
+                {s}
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="mt-4 h-5 text-sm text-muted">
+          {variant && { out: "Sold out", low: `Only ${variant.stock} left`, ok: "In stock" }[stockLevel(variant.stock)]}
+        </p>
+        <button onClick={addToBag} className="mt-3 w-full bg-ink py-4 text-xs uppercase tracking-[0.2em] text-paper">Add to bag</button>
+        <p className="mt-3 h-5 text-sm" role="status">{message}</p>
+        <p className="mt-4 border-t border-line pt-4 text-xs text-muted">Reference: {product.sku}</p>
+      </div>
+    </div>
+  );
+}

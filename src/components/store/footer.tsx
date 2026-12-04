@@ -1,0 +1,26 @@
+import Link from "next/link";
+import type { Category, Store } from "@/lib/types";
+
+export function Footer({ store, base, categories }: { store: Store; base: string; categories: Category[] }) {
+  return (
+    <footer className="mt-24 border-t border-line">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 text-sm md:grid-cols-3 lg:px-8">
+        <div>
+          <p className="font-display text-3xl tracking-[0.3em]">{store.name}</p>
+          <p className="mt-3 text-muted">{store.tagline}</p>
+        </div>
+        <ul className="space-y-2">
+          {categories.filter((c) => !c.parentId).map((c) => (
+            <li key={c.id}><Link href={`${base}/${c.slug}`}>{c.name}</Link></li>
+          ))}
+        </ul>
+        <address className="space-y-2 not-italic text-muted">
+          <p>{store.address}</p>
+          <p>{store.phone}</p>
+          <p>{store.email}</p>
+        </address>
+      </div>
+      <p className="border-t border-line py-4 text-center text-xs text-muted">Demonstration store with sample data. No orders or payments are processed.</p>
+    </footer>
+  );
+}

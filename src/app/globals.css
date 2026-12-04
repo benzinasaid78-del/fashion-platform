@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/* Design system tokens */
+@theme {
+  --color-paper: #f7f4ef;
+  --color-surface: #fffdf9;
+  --color-ink: #171614;
+  --color-muted: #6c6760;
+  --color-line: #e3ded6;
+  --color-beige: #e8dfd1;
+  --color-sale: #8f2f22;
+  --font-display: "Cormorant Garamond", "Times New Roman", serif;
+  --font-sans: "Jost", system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}

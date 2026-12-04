@@ -1,0 +1,113 @@
+// Every store-owned record carries storeId so data stays separated per store.
+export type ID = string;
+
+export interface Store {
+  id: ID;
+  slug: string;
+  name: string;
+  currency: string;
+  locale: string;
+  tagline: string;
+  email: string;
+  phone: string;
+  address: string;
+  social: { instagram: string; facebook: string; tiktok: string };
+  colors: { ink: string; paper: string; accent: string };
+  hero: { eyebrow: string; title: string; text: string; cta: string; categorySlug: string };
+  promo: { title: string; text: string; categorySlug: string };
+  featuredCategorySlugs: string[];
+}
+
+export interface Category {
+  id: ID;
+  storeId: ID;
+  parentId: ID | null;
+  name: string;
+  slug: string;
+  order: number;
+}
+
+export type Size = string;
+
+export interface Color {
+  name: string;
+  hex: string;
+}
+
+/** One size + colour combination, with its own stock. */
+export interface Variant {
+  id: ID;
+  color: string;
+  size: Size;
+  stock: number;
+}
+
+export type ProductStatus = "active" | "draft" | "archived";
+
+export type Silhouette = "dress" | "tee" | "shirt" | "trousers" | "jacket" | "skirt" | "knit" | "shoe" | "bag" | "belt" | "hat" | "watch";
+
+export interface Product {
+  id: ID;
+  storeId: ID;
+  slug: string;
+  name: string;
+  brand: string;
+  description: string;
+  sku: string;
+  categoryId: ID;
+  price: number;
+  salePrice: number | null;
+  status: ProductStatus;
+  featured: boolean;
+  isNew: boolean;
+  unitsSold: number;
+  createdAt: string;
+  silhouette: Silhouette;
+  /** Real photo URLs. Empty in the demo: an illustration is drawn instead. */
+  images: string[];
+  colors: Color[];
+  sizes: Size[];
+  variants: Variant[];
+}
+
+export type OrderStatus = "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled";
+
+export interface OrderLine {
+  productId: ID;
+  name: string;
+  color: string;
+  size: Size;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface Order {
+  id: ID;
+  storeId: ID;
+  number: string;
+  customer: { name: string; email: string; city: string };
+  lines: OrderLine[];
+  status: OrderStatus;
+  createdAt: string;
+}
+
+export interface Promotion {
+  id: ID;
+  storeId: ID;
+  name: string;
+  percent: number;
+  startsOn: string;
+  endsOn: string;
+  scope: string;
+}
+
+export interface StockAdjustment {
+  id: ID;
+  storeId: ID;
+  productName: string;
+  color: string;
+  size: Size;
+  change: number;
+  reason: string;
+  createdAt: string;
+}
