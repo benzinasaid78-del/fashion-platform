@@ -1,6 +1,6 @@
 "use client";
-// Cart for the current visit. Saved carts and checkout arrive in Phase 3.
-import { createContext, useContext, useState, type ReactNode } from "react";
+// The bag is remembered in this browser only. Prices and stock are re-checked by the database.
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export interface CartItem {
   variantId: string;
@@ -20,12 +20,29 @@ interface Cart {
   add: (item: Omit<CartItem, "quantity">) => void;
   setQuantity: (variantId: string, quantity: number) => void;
   remove: (variantId: string) => void;
+  clear: () => void;
 }
 
 const CartContext = createContext<Cart | null>(null);
 
-export function CartProvider({ children }: { children: ReactNode }) {
+export function CartProvider({ storageKey, children }: { storageKey: string; children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+      if (Array.isArray(saved)) setItems(saved);
+    } catch {}
+    setLoaded(true);
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(items));
+    } catch {}
+  }, [items, loaded, storageKey]);
 
   const cart: Cart = {
     items,
@@ -34,11 +51,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     add: (item) =>
       setItems((list) =>
         list.some((i) => i.variantId === item.variantId)
-          ? list.map((i) => (i.variantId === item.variantId ? { ...i, quantity: Math.min(i.quantity + 1, i.max) } : i))
+          ? list.map((i) => (i.variantId === item.variantId ? { ...i, ...item, quantity: Math.min(i.quantity + 1, item.max) } : i))
           : [...list, { ...item, quantity: 1 }],
       ),
     setQuantity: (id, q) => setItems((list) => list.map((i) => (i.variantId === id ? { ...i, quantity: Math.max(1, Math.min(q, i.max)) } : i))),
     remove: (id) => setItems((list) => list.filter((i) => i.variantId !== id)),
+    clear: () => setItems([]),
   };
 
   return <CartContext.Provider value={cart}>{children}</CartContext.Provider>;

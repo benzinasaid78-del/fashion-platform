@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Fashion Store Platform",
-  description: "Online storefronts and management for clothing shops.",
+  title: "Tienda de moda",
+  description: "Tiendas online de ropa.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="es">
       <head>
         <link
           rel="stylesheet"

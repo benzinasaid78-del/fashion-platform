@@ -4,13 +4,13 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 const nav = [
-  ["Overview", "/admin"],
-  ["Products", "/admin/products"],
-  ["Inventory", "/admin/inventory"],
-  ["Orders", "/admin/orders"],
-  ["Categories", "/admin/categories"],
-  ["Promotions", "/admin/promotions"],
-  ["Settings", "/admin/settings"],
+  ["Resumen", "/admin"],
+  ["Productos", "/admin/products"],
+  ["Inventario", "/admin/inventory"],
+  ["Pedidos", "/admin/orders"],
+  ["Categorías", "/admin/categories"],
+  ["Promociones", "/admin/promotions"],
+  ["Ajustes", "/admin/settings"],
 ];
 
 export function AdminShell({ storeName, storeHref, onSignOut, children }: { storeName: string; storeHref: string; onSignOut: () => void; children: ReactNode }) {
@@ -21,8 +21,8 @@ export function AdminShell({ storeName, storeHref, onSignOut, children }: { stor
         <div className="flex items-center justify-between p-4 lg:block">
           <p className="font-display text-2xl tracking-[0.25em]">{storeName}</p>
           <div className="flex gap-4 text-xs uppercase tracking-widest">
-            <Link href={storeHref} className="underline">View store</Link>
-            <button onClick={onSignOut} className="uppercase underline">Sign out</button>
+            <Link href={storeHref} className="underline">Ver tienda</Link>
+            <button onClick={onSignOut} className="uppercase underline">Salir</button>
           </div>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-2 pb-2 lg:block">

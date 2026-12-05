@@ -5,15 +5,15 @@ import { useState, type FormEvent } from "react";
 import { useCart } from "@/lib/cart";
 import type { Category } from "@/lib/types";
 
-export function Header({ name, base, categories }: { name: string; base: string; categories: Category[] }) {
+export function Header({ name, logo, base, categories }: { logo?: string; name: string; base: string; categories: Category[] }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const router = useRouter();
   const { count } = useCart();
   const links = [
     ...categories.filter((c) => !c.parentId).map((c) => ({ label: c.name, href: `${base}/${c.slug}` })),
-    { label: "New in", href: `${base}/new` },
-    { label: "Sale", href: `${base}/sale` },
+    { label: "Novedades", href: `${base}/new` },
+    { label: "Rebajas", href: `${base}/sale` },
   ];
 
   function search(e: FormEvent) {
@@ -24,8 +24,8 @@ export function Header({ name, base, categories }: { name: string; base: string;
 
   const searchForm = (
     <form onSubmit={search} role="search" className="flex border-b border-ink">
-      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" aria-label="Search products" className="w-full min-w-0 bg-transparent py-1 text-sm outline-none" />
-      <button className="text-xs uppercase tracking-widest">Go</button>
+      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar" aria-label="Buscar productos" className="w-full min-w-0 bg-transparent py-1 text-sm outline-none" />
+      <button className="text-xs uppercase tracking-widest">Ir</button>
     </form>
   );
 
@@ -33,12 +33,12 @@ export function Header({ name, base, categories }: { name: string; base: string;
     <header className="sticky top-0 z-20 border-b border-line bg-paper">
       <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 py-4 lg:px-8">
         <button onClick={() => setOpen(!open)} aria-expanded={open} className="justify-self-start text-xs uppercase tracking-widest lg:invisible">
-          {open ? "Close" : "Menu"}
+          {open ? "Cerrar" : "Menú"}
         </button>
-        <Link href={base} onClick={() => setOpen(false)} className="font-display text-3xl tracking-[0.3em]">{name}</Link>
+        <Link href={base} onClick={() => setOpen(false)} className="font-display text-3xl tracking-[0.3em]">{logo ? <img src={logo} alt={name} className="h-9 max-w-[160px] object-contain" /> : name}</Link>
         <div className="flex items-center gap-6 justify-self-end">
           <div className="hidden w-48 lg:block">{searchForm}</div>
-          <Link href={`${base}/cart`} className="text-xs uppercase tracking-widest">Bag ({count})</Link>
+          <Link href={`${base}/cart`} className="text-xs uppercase tracking-widest">Cesta ({count})</Link>
         </div>
       </div>
       <nav className="hidden justify-center gap-8 pb-3 text-xs uppercase tracking-widest lg:flex">

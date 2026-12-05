@@ -29,7 +29,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       (!needle || `${p.name} ${p.brand} ${p.sku}`.toLowerCase().includes(needle)),
   );
 
-  const title = q ? `Results for “${q}”` : category?.name ?? { all: "All products", new: "New arrivals", sale: "Sale" }[slug];
+  const title = q ? `Resultados para “${q}”` : category?.name ?? { all: "Todos los productos", new: "Novedades", sale: "Rebajas" }[slug];
   const parentId = category?.parentId ?? category?.id;
   const subs = categories.filter((c) => parentId && c.parentId === parentId);
 
@@ -38,7 +38,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       <h1 className="font-display text-5xl">{title}</h1>
       {subs.length > 0 && (
         <nav className="mt-5 flex gap-5 overflow-x-auto whitespace-nowrap pb-2 text-sm">
-          <Link href={`${base}/${parentId}`} className={slug === parentId ? "underline" : "text-muted"}>All</Link>
+          <Link href={`${base}/${parentId}`} className={slug === parentId ? "underline" : "text-muted"}>Todo</Link>
           {subs.map((s) => (
             <Link key={s.id} href={`${base}/${s.slug}`} className={slug === s.slug ? "underline" : "text-muted"}>{s.name}</Link>
           ))}

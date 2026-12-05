@@ -20,19 +20,19 @@ export default function CategoriesPage() {
     const base = data!.find((c) => c.id === parent);
     const slug = [base?.slug, slugify(name)].filter(Boolean).join("-");
     const ok = await act(async () => {
-      if (!slugify(name)) throw new Error("Use a name with Latin letters or numbers.");
+      if (!slugify(name)) throw new Error("Usa letras latinas o números.");
       unwrap(await sb.from("categories").insert({ store_id: store.id, parent_id: parent || null, name: name.trim(), slug, position: children(parent || null).length }));
-    }, "Category added.");
+    }, "Categoría añadida.");
     if (ok) setName("");
   }
 
   function rename(c: any) {
-    const next = window.prompt("New name", c.name)?.trim();
-    if (next) act(async () => unwrap(await sb.from("categories").update({ name: next }).eq("id", c.id)), "Renamed.");
+    const next = window.prompt("Nuevo nombre", c.name)?.trim();
+    if (next) act(async () => unwrap(await sb.from("categories").update({ name: next }).eq("id", c.id)), "Nombre cambiado.");
   }
 
   function remove(c: any) {
-    if (window.confirm(`Delete "${c.name}"?`)) act(async () => unwrap(await sb.from("categories").delete().eq("id", c.id)), "Deleted.");
+    if (window.confirm(`¿Eliminar "${c.name}"?`)) act(async () => unwrap(await sb.from("categories").delete().eq("id", c.id)), "Eliminada.");
   }
 
   function move(c: any, step: number) {
@@ -41,34 +41,34 @@ export default function CategoriesPage() {
     [list[from], list[from + step]] = [list[from + step], list[from]];
     act(async () => {
       for (const [position, x] of list.entries()) unwrap(await sb.from("categories").update({ position }).eq("id", x.id));
-    }, "Order updated.");
+    }, "Orden actualizado.");
   }
 
   const row = (c: any, index: number, total: number) => (
     <div className="flex items-center justify-between gap-2 border-b border-line py-2 text-sm">
       <span>{c.name}</span>
       <span className="flex gap-1">
-        <button className={ghost} aria-label="Move up" disabled={busy || index === 0} onClick={() => move(c, -1)}>↑</button>
-        <button className={ghost} aria-label="Move down" disabled={busy || index === total - 1} onClick={() => move(c, 1)}>↓</button>
-        <button className={ghost} disabled={busy} onClick={() => rename(c)}>Edit</button>
-        <button className={ghost} aria-label="Delete" disabled={busy} onClick={() => remove(c)}>✕</button>
+        <button className={ghost} aria-label="Subir" disabled={busy || index === 0} onClick={() => move(c, -1)}>↑</button>
+        <button className={ghost} aria-label="Bajar" disabled={busy || index === total - 1} onClick={() => move(c, 1)}>↓</button>
+        <button className={ghost} disabled={busy} onClick={() => rename(c)}>Editar</button>
+        <button className={ghost} aria-label="Eliminar" disabled={busy} onClick={() => remove(c)}>✕</button>
       </span>
     </div>
   );
 
   return (
     <>
-      <Title>Categories</Title>
-      <Panel title="Add a category">
+      <Title>Categorías</Title>
+      <Panel title="Añadir categoría">
         <form onSubmit={create} className="grid gap-3 md:grid-cols-3">
-          <Field label="Name"><input className={input} required value={name} onChange={(e) => setName(e.target.value)} /></Field>
-          <Field label="Inside">
+          <Field label="Nombre"><input className={input} required value={name} onChange={(e) => setName(e.target.value)} /></Field>
+          <Field label="Dentro de">
             <select className={input} value={parent} onChange={(e) => setParent(e.target.value)}>
-              <option value="">Main category</option>
+              <option value="">Categoría principal</option>
               {children(null).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </Field>
-          <button className={`${button} self-end`} disabled={busy}>Add</button>
+          <button className={`${button} self-end`} disabled={busy}>Añadir</button>
         </form>
       </Panel>
       {feedback}

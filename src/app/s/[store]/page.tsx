@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Art, ProductImage } from "@/components/store/art";
+import { ProductImage } from "@/components/store/art";
+import { Newsletter } from "@/components/store/newsletter";
 import { ProductGrid } from "@/components/store/product-card";
 import { getCategories, getProducts, getStoreBySlug } from "@/lib/repository";
 import type { Product } from "@/lib/types";
@@ -12,7 +13,7 @@ function Section({ title, href, products, base }: { title: string; href: string;
     <section className="mx-auto mt-20 max-w-7xl px-4 lg:px-8">
       <div className="mb-6 flex items-end justify-between">
         <h2 className="font-display text-4xl">{title}</h2>
-        <Link href={href} className="text-xs uppercase tracking-widest underline">View all</Link>
+        <Link href={href} className="text-xs uppercase tracking-widest underline">Ver todo</Link>
       </div>
       <ProductGrid products={products.slice(0, 4)} base={base} />
     </section>
@@ -35,7 +36,7 @@ export default async function Home({ params }: { params: Promise<{ store: string
           <Link href={`${base}/${store.hero.categorySlug}`} className="mt-8 self-start bg-ink px-10 py-4 text-xs uppercase tracking-[0.2em] text-paper">{store.hero.cta}</Link>
         </div>
         <div className="order-1 h-[55vh] md:order-2 md:h-auto">
-          <Art shape="jacket" color="#a98258" label="Campaign image placeholder" tone={1} />
+          <ProductImage src={store.hero.image} shape="jacket" color="#a98258" label={store.hero.title} tone={1} />
         </div>
       </section>
 
@@ -52,26 +53,19 @@ export default async function Home({ params }: { params: Promise<{ store: string
         })}
       </section>
 
-      <Section title="New arrivals" href={`${base}/new`} base={base} products={products.filter((p) => p.isNew)} />
-      <Section title="Featured" href={`${base}/all`} base={base} products={products.filter((p) => p.featured)} />
+      <Section title="Novedades" href={`${base}/new`} base={base} products={products.filter((p) => p.isNew)} />
+      <Section title="Destacados" href={`${base}/all`} base={base} products={products.filter((p) => p.featured)} />
 
-      <section className="mt-20 bg-ink px-6 py-20 text-center text-paper">
+      <section className="mt-20 bg-ink bg-cover bg-center px-6 py-20 text-center text-paper" style={store.promo.image ? { backgroundImage: `linear-gradient(#0008,#0008), url("${encodeURI(store.promo.image)}")` } : undefined}>
         <h2 className="font-display text-5xl">{store.promo.title}</h2>
         <p className="mt-3 opacity-80">{store.promo.text}</p>
-        <Link href={`${base}/${store.promo.categorySlug}`} className="mt-8 inline-block border border-paper px-10 py-4 text-xs uppercase tracking-[0.2em]">Shop the sale</Link>
+        <Link href={`${base}/${store.promo.categorySlug}`} className="mt-8 inline-block border border-paper px-10 py-4 text-xs uppercase tracking-[0.2em]">Ver ofertas</Link>
       </section>
 
-      <Section title="Best sellers" href={`${base}/all`} base={base} products={products.filter((p) => p.unitsSold > 0).sort((a, b) => b.unitsSold - a.unitsSold)} />
-      <Section title="Special offers" href={`${base}/sale`} base={base} products={products.filter((p) => discount(p) > 0)} />
+      <Section title="Más vendidos" href={`${base}/all`} base={base} products={products.filter((p) => p.unitsSold > 0).sort((a, b) => b.unitsSold - a.unitsSold)} />
+      <Section title="Ofertas" href={`${base}/sale`} base={base} products={products.filter((p) => discount(p) > 0)} />
 
-      <section className="mx-auto mt-24 max-w-md px-4 text-center">
-        <h2 className="font-display text-3xl">Newsletter</h2>
-        <p className="mt-2 text-sm text-muted">Sign-up opens soon.</p>
-        <div className="mt-5 flex">
-          <input type="email" disabled placeholder="Your email" aria-label="Email" className="min-w-0 flex-1 border border-line bg-surface px-4 py-3 text-sm" />
-          <button disabled className="bg-ink px-6 text-xs uppercase tracking-widest text-paper opacity-40">Subscribe</button>
-        </div>
-      </section>
+      <Newsletter storeId={store.id} />
     </>
   );
 }

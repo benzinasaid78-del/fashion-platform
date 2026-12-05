@@ -37,7 +37,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   const center = (content: ReactNode) => <div className="mx-auto max-w-sm px-4 py-20">{content}</div>;
 
-  if (!sb) return center(<p>The database is not configured. Add the two Supabase environment variables in Vercel, then redeploy.</p>);
+  if (!sb) return center(<p>La base de datos no está configurada. Añade las dos variables de Supabase en Vercel y vuelve a desplegar.</p>);
   if (user === undefined) return center(<State error="" />);
   if (!user) return center(<Login sb={sb} />);
   if (error) return center(<State error={error} />);
@@ -45,8 +45,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (!store)
     return center(
       <>
-        <p>This account ({user.email}) does not manage any store. Run supabase/owner.sql with this email.</p>
-        <button className={`${ghost} mt-4`} onClick={() => sb.auth.signOut()}>Sign out</button>
+        <p>La cuenta {user.email} no administra ninguna tienda. Ejecuta supabase/owner.sql con este correo.</p>
+        <button className={`${ghost} mt-4`} onClick={() => sb.auth.signOut()}>Salir</button>
       </>,
     );
 
@@ -66,17 +66,17 @@ function Login({ sb }: { sb: any }) {
     e.preventDefault();
     run(async () => {
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) throw new Error(error.message);
-    }, "Signed in");
+      if (error) throw new Error("Correo o contraseña incorrectos.");
+    }, "Sesión iniciada");
   }
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <h1 className="font-display text-4xl">Store sign in</h1>
-      <Field label="Email"><input className={input} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-      <Field label="Password"><input className={input} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+      <h1 className="font-display text-4xl">Acceso a la tienda</h1>
+      <Field label="Correo"><input className={input} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+      <Field label="Contraseña"><input className={input} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
       {feedback}
-      <button className={`${button} w-full`} disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+      <button className={`${button} w-full`} disabled={busy}>{busy ? "Entrando…" : "Entrar"}</button>
     </form>
   );
 }

@@ -18,9 +18,14 @@ export function Footer({ store, base, categories }: { store: Store; base: string
           <p>{store.address}</p>
           <p>{store.phone}</p>
           <p>{store.email}</p>
+          <p className="flex gap-4">
+            {Object.entries(store.social).filter(([, url]) => url.startsWith("https://")).map(([name, url]) => (
+              <a key={name} href={url} target="_blank" rel="noopener noreferrer" className="capitalize underline">{name}</a>
+            ))}
+          </p>
         </address>
       </div>
-      <p className="border-t border-line py-4 text-center text-xs text-muted">Demonstration store. No orders or payments are processed yet.</p>
+      <p className="border-t border-line py-4 text-center text-xs text-muted">Sin pago online: la tienda confirma cada pedido.</p>
     </footer>
   );
 }

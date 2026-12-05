@@ -21,3 +21,13 @@ export const categoryLabel = (categories: any[], id: string) => {
 export const slugify = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export const randomId = () => Math.random().toString(36).slice(2, 7);
+
+/** Uploads into this store's own folder and returns the public address. */
+export async function uploadImage(sb: any, storeId: string, file: File): Promise<string> {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Usa una imagen JPG, PNG o WebP.");
+  if (file.size > 5 * 1024 * 1024) throw new Error("La imagen supera 5 MB.");
+  const path = `${storeId}/${Date.now()}-${randomId()}.${file.type.split("/")[1]}`;
+  const { error } = await sb.storage.from("product-images").upload(path, file);
+  if (error) throw new Error(error.message);
+  return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+}

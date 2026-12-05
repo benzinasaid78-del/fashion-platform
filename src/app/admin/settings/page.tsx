@@ -1,71 +1,144 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { unwrap, useAction, useAdmin } from "@/components/admin/context";
-import { button, Field, input, Panel, Title } from "@/components/admin/ui";
+import { unwrap, useAction, useAdmin, useLoad } from "@/components/admin/context";
+import { loadCategories, uploadImage } from "@/components/admin/data";
+import { button, Field, ghost, input, Panel, State, Title } from "@/components/admin/ui";
+import { stores } from "@/lib/sample-data";
+
+const defaults = stores[0];
 
 export default function SettingsPage() {
   const { sb, store, email, reloadStore } = useAdmin();
   const s = store.settings ?? {};
+  const [name, setName] = useState(store.name);
   const [f, setF] = useState({
-    name: store.name,
-    tagline: s.tagline ?? "",
+    tagline: s.tagline ?? defaults.tagline,
+    logo: s.logo ?? "",
     email: s.email ?? "",
     phone: s.phone ?? "",
     address: s.address ?? "",
-    heroTitle: s.hero?.title ?? "",
-    heroText: s.hero?.text ?? "",
+    social: { ...defaults.social, ...s.social },
+    colors: { ...defaults.colors, ...s.colors },
+    hero: { image: "", ...defaults.hero, ...s.hero },
+    promo: { image: "", ...defaults.promo, ...s.promo },
+    featuredCategorySlugs: (s.featuredCategorySlugs ?? defaults.featuredCategorySlugs) as string[],
   });
+  const categories = useLoad(() => loadCategories(sb, store.id));
   const [password, setPassword] = useState("");
   const info = useAction();
   const account = useAction();
 
-  function saveStore(e: FormEvent) {
+  if (!categories.data) return <State error={categories.error} />;
+  const main = categories.data.filter((c) => !c.parent_id);
+
+  function save(e: FormEvent) {
     e.preventDefault();
     info.run(async () => {
-      const { name, heroTitle, heroText, ...contact } = f;
-      const settings = { ...s, ...contact, hero: { ...s.hero, title: heroTitle, text: heroText } };
-      unwrap(await sb.from("stores").update({ name: name.trim(), settings }).eq("id", store.id));
+      if (Object.values(f.social).some((u) => u && !String(u).startsWith("https://"))) throw new Error("Las redes sociales deben empezar por https://");
+      unwrap(await sb.from("stores").update({ name: name.trim(), settings: { ...s, ...f } }).eq("id", store.id));
       reloadStore();
-    }, "Store saved.");
+    }, "Tienda guardada.");
   }
 
-  function savePassword(e: FormEvent) {
-    e.preventDefault();
-    account.run(async () => {
-      const { error } = await sb.auth.updateUser({ password });
-      if (error) throw new Error(error.message);
-      setPassword("");
-    }, "Password changed.");
-  }
+  const text = (label: string, value: string, onChange: (v: string) => void, type = "text") => (
+    <Field label={label}><input className={input} type={type} value={value} onChange={(e) => onChange(e.target.value)} /></Field>
+  );
 
-  const text = (label: string, key: keyof typeof f, type = "text") => (
-    <Field label={label}><input className={input} type={type} required={key === "name"} value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })} /></Field>
+  const image = (label: string, url: string, onChange: (url: string) => void) => (
+    <div className="text-sm">
+      <p className="text-xs uppercase tracking-widest text-muted">{label}</p>
+      {url && (
+        <div className="my-2 flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={url} alt={label} className="h-20 max-w-40 object-contain" />
+          <button type="button" className={ghost} onClick={() => onChange("")}>Quitar</button>
+        </div>
+      )}
+      <input className="mt-1" type="file" accept="image/jpeg,image/png,image/webp" disabled={info.busy} onChange={(e) => {
+        const file = e.target.files?.[0];
+        if (file) info.run(async () => onChange(await uploadImage(sb, store.id, file)), "Imagen subida. Pulsa Guardar.");
+        e.target.value = "";
+      }} />
+    </div>
+  );
+
+  const banner = (key: "hero" | "promo", title: string) => (
+    <Panel title={title}>
+      <div className="space-y-3">
+        {text("Título", f[key].title, (v) => setF((o) => ({ ...o, [key]: { ...o[key], title: v } })))}
+        {text("Texto", f[key].text, (v) => setF((o) => ({ ...o, [key]: { ...o[key], text: v } })))}
+        <Field label="Lleva a">
+          <select className={input} value={f[key].categorySlug} onChange={(e) => setF((o) => ({ ...o, [key]: { ...o[key], categorySlug: e.target.value } }))}>
+            <option value="all">Todos los productos</option>
+            <option value="new">Novedades</option>
+            <option value="sale">Rebajas</option>
+            {main.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
+          </select>
+        </Field>
+        {key === "hero" && text("Antetítulo", f.hero.eyebrow, (v) => setF((o) => ({ ...o, hero: { ...o.hero, eyebrow: v } })))}
+        {key === "hero" && text("Texto del botón", f.hero.cta, (v) => setF((o) => ({ ...o, hero: { ...o.hero, cta: v } })))}
+        {image("Imagen", f[key].image ?? "", (url) => setF((o) => ({ ...o, [key]: { ...o[key], image: url } })))}
+      </div>
+    </Panel>
   );
 
   return (
     <>
-      <Title>Settings</Title>
-      <div className="grid gap-3 md:grid-cols-2">
-        <Panel title="Store information">
-          <form onSubmit={saveStore} className="space-y-3">
-            {text("Store name", "name")}
-            {text("Tagline", "tagline")}
-            {text("Contact email", "email", "email")}
-            {text("Phone", "phone", "tel")}
-            {text("Address", "address")}
-            {text("Homepage title", "heroTitle")}
-            {text("Homepage text", "heroText")}
-            {info.feedback}
-            <button className={button} disabled={info.busy}>Save</button>
-          </form>
-        </Panel>
-        <Panel title={`Account · ${email}`}>
-          <form onSubmit={savePassword} className="space-y-3">
-            <Field label="New password (8+ characters)"><input className={input} type="password" minLength={8} required autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+      <Title>Ajustes</Title>
+      <form onSubmit={save}>
+        <div className="grid gap-3 md:grid-cols-2">
+          <Panel title="Tienda">
+            <div className="space-y-3">
+              <Field label="Nombre"><input className={input} required value={name} onChange={(e) => setName(e.target.value)} /></Field>
+              {text("Lema", f.tagline, (v) => setF((o) => ({ ...o, tagline: v })))}
+              {image("Logo", f.logo, (url) => setF((o) => ({ ...o, logo: url })))}
+              {(["ink", "paper", "accent"] as const).map((k) => (
+                <label key={k} className="flex items-center justify-between text-sm">
+                  {{ ink: "Color del texto", paper: "Color de fondo", accent: "Color secundario" }[k]}
+                  <input type="color" value={f.colors[k]} onChange={(e) => setF((o) => ({ ...o, colors: { ...o.colors, [k]: e.target.value } }))} className="h-10 w-16" />
+                </label>
+              ))}
+              <button type="button" className={ghost} onClick={() => setF((o) => ({ ...o, colors: defaults.colors }))}>Colores originales</button>
+            </div>
+          </Panel>
+          <Panel title="Contacto y redes">
+            <div className="space-y-3">
+              {text("Correo", f.email, (v) => setF((o) => ({ ...o, email: v })), "email")}
+              {text("Teléfono", f.phone, (v) => setF((o) => ({ ...o, phone: v })), "tel")}
+              {text("Dirección", f.address, (v) => setF((o) => ({ ...o, address: v })))}
+              {(["instagram", "facebook", "tiktok"] as const).map((k) => (
+                <div key={k}>{text(`${k} (https://…)`, f.social[k], (v) => setF((o) => ({ ...o, social: { ...o.social, [k]: v.trim() } })), "url")}</div>
+              ))}
+            </div>
+          </Panel>
+          {banner("hero", "Banner principal")}
+          {banner("promo", "Banner de promoción")}
+          <Panel title="Categorías destacadas en portada">
+            {main.map((c) => (
+              <label key={c.id} className="flex items-center gap-2 py-1 text-sm">
+                <input type="checkbox" checked={f.featuredCategorySlugs.includes(c.slug)} onChange={(e) => setF((o) => ({ ...o, featuredCategorySlugs: e.target.checked ? [...o.featuredCategorySlugs, c.slug] : o.featuredCategorySlugs.filter((x) => x !== c.slug) }))} />
+                {c.name}
+              </label>
+            ))}
+          </Panel>
+        </div>
+        {info.feedback}
+        <button className={`${button} mt-3 w-full md:w-auto`} disabled={info.busy}>Guardar tienda</button>
+      </form>
+      <div className="mt-8">
+        <Panel title={`Cuenta · ${email}`}>
+          <form className="space-y-3" onSubmit={(e) => {
+            e.preventDefault();
+            account.run(async () => {
+              const { error } = await sb.auth.updateUser({ password });
+              if (error) throw new Error(error.message);
+              setPassword("");
+            }, "Contraseña cambiada.");
+          }}>
+            <Field label="Nueva contraseña (mínimo 8)"><input className={input} type="password" minLength={8} required autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
             {account.feedback}
-            <button className={button} disabled={account.busy}>Change password</button>
+            <button className={button} disabled={account.busy}>Cambiar contraseña</button>
           </form>
-          <p className="mt-6 text-sm text-muted">Logo, colors, banners and social links arrive in Phase 3.</p>
         </Panel>
       </div>
     </>

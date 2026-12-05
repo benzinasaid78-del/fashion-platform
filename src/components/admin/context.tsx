@@ -18,7 +18,7 @@ export interface Admin {
 export const AdminContext = createContext<Admin | null>(null);
 export function useAdmin() {
   const admin = useContext(AdminContext);
-  if (!admin) throw new Error("Not signed in");
+  if (!admin) throw new Error("Sin sesión");
   return admin;
 }
 
@@ -26,9 +26,9 @@ export function useAdmin() {
 export function unwrap<T = any>(result: { data: unknown; error: { message: string; code?: string } | null }): T {
   const e = result.error;
   if (e) {
-    if (e.code === "23505") throw new Error("That name or SKU is already used.");
-    if (e.code === "23503") throw new Error("This is still in use. Move or delete its products and subcategories first.");
-    if (e.code === "23514") throw new Error("A value is not allowed (check prices, stock and web names).");
+    if (e.code === "23505") throw new Error("Ese nombre o referencia ya existe.");
+    if (e.code === "23503") throw new Error("Está en uso. Mueve o elimina antes sus productos y subcategorías.");
+    if (e.code === "23514") throw new Error("Hay un valor no permitido (revisa precios, stock y fechas).");
     throw new Error(e.message);
   }
   return result.data as T;
@@ -66,7 +66,7 @@ export function useAction() {
       setMessage({ ok: true, text: success });
       return true;
     } catch (e) {
-      setMessage({ ok: false, text: e instanceof Error ? e.message : "Something went wrong" });
+      setMessage({ ok: false, text: e instanceof Error ? e.message : "Algo ha fallado" });
       return false;
     } finally {
       setBusy(false);

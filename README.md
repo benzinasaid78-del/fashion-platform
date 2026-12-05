@@ -1,22 +1,18 @@
-# Fashion Store Platform — Phase 2
+# Plataforma de tiendas de moda — Fase 3
 
-Next.js · TypeScript · Tailwind CSS · Supabase (Postgres, Auth, Storage) · Vercel
+Next.js · TypeScript · Tailwind CSS · Supabase · Vercel. Interfaz en español.
 
-## Setup
-1. Supabase > SQL Editor: run `supabase/schema.sql`, then `supabase/seed.sql` (demo store).
-2. Supabase > Authentication > Users: add your user.
-3. SQL Editor: put your email in `supabase/owner.sql` and run it.
-4. Vercel environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Redeploy.
+## Base de datos (SQL Editor, en este orden)
+`supabase/schema.sql` → `supabase/seed.sql` → `supabase/owner.sql` → `supabase/phase3.sql`
 
-## Pages
-- `/s/maren` — storefront (reads the database)
-- `/admin` — sign-in, products, photos, categories, inventory, basic settings
+## Variables en Vercel
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (clave pública; nunca la secreta).
 
-## Security
-Row Level Security limits every write to members of that store. Only the publishable key
-is used in the app. Never add the secret / service_role key.
+## Pedidos
+Sin pago online. `place_order` calcula precios y descuenta stock en la base de datos;
+anular un pedido devuelve las unidades. Límite: 10 unidades por artículo, 3 pedidos por
+teléfono y hora, 60 por tienda y hora.
 
-## Not included yet
-Orders, checkout, saved carts, promotions, charts, logo and color customization,
-newsletter, creating additional stores from the UI.
-Removed or replaced photos stay in Storage.
+## Pendiente
+Pruebas completas (fase 4), avisos de nuevos pedidos, protección anti-bots, páginas legales
+(privacidad, condiciones, cookies), alta de nuevas tiendas desde la interfaz.

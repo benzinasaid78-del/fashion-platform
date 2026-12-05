@@ -18,23 +18,23 @@ export function ProductView({ product }: { product: Product }) {
   const inBag = items.find((i) => i.variantId === variant?.id)?.quantity ?? 0;
 
   function addToBag() {
-    if (!color || !size) return setMessage("Please select a color and a size.");
-    if (!variant || variant.stock === 0) return setMessage("This combination is sold out.");
-    if (inBag >= variant.stock) return setMessage("All available units are already in your bag.");
-    add({ variantId: variant.id, slug: product.slug, name: product.name, color, size, price: finalPrice(product), max: variant.stock });
-    setMessage("Added to your bag.");
+    if (!color || !size) return setMessage("Elige un color y una talla.");
+    if (!variant || variant.stock === 0) return setMessage("Esta combinación está agotada.");
+    if (inBag >= Math.min(variant.stock, 10)) return setMessage("Ya tienes en la cesta todas las unidades disponibles.");
+    add({ variantId: variant.id, slug: product.slug, name: product.name, color, size, price: finalPrice(product), max: Math.min(variant.stock, 10) });
+    setMessage("Añadido a la cesta.");
   }
 
   return (
     <div className="grid gap-8 md:grid-cols-[1.3fr_1fr]">
       <div>
         <div className="aspect-[3/4]">
-          <ProductImage src={product.images[image]} shape={product.silhouette} color={shade.hex} label={`${product.name}, view ${image + 1}`} tone={image} />
+          <ProductImage src={product.images[image]} shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
         </div>
         {product.images.length > 1 && (
           <div className="mt-2 grid grid-cols-4 gap-2">
             {product.images.map((src, i) => (
-              <button key={src} onClick={() => setImage(i)} aria-label={`Show photo ${i + 1}`} aria-pressed={image === i} className={`aspect-[3/4] border ${image === i ? "border-ink" : "border-transparent"}`}>
+              <button key={src} onClick={() => setImage(i)} aria-label={`Ver foto ${i + 1}`} aria-pressed={image === i} className={`aspect-[3/4] border ${image === i ? "border-ink" : "border-transparent"}`}>
                 <ProductImage src={src} shape={product.silhouette} color={shade.hex} label="" />
               </button>
             ))}
@@ -56,7 +56,7 @@ export function ProductView({ product }: { product: Product }) {
           ))}
         </div>
 
-        <p className="mt-6 text-xs uppercase tracking-widest">Size</p>
+        <p className="mt-6 text-xs uppercase tracking-widest">Talla</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {product.sizes.map((s) => {
             const out = !product.variants.some((v) => v.size === s && (!color || v.color === color) && v.stock > 0);
@@ -69,11 +69,11 @@ export function ProductView({ product }: { product: Product }) {
         </div>
 
         <p className="mt-4 h-5 text-sm text-muted">
-          {variant && { out: "Sold out", low: `Only ${variant.stock} left`, ok: "In stock" }[stockLevel(variant.stock)]}
+          {variant && { out: "Agotado", low: `Solo quedan ${variant.stock}`, ok: "Disponible" }[stockLevel(variant.stock)]}
         </p>
-        <button onClick={addToBag} className="mt-3 w-full bg-ink py-4 text-xs uppercase tracking-[0.2em] text-paper">Add to bag</button>
+        <button onClick={addToBag} className="mt-3 w-full bg-ink py-4 text-xs uppercase tracking-[0.2em] text-paper">Añadir a la cesta</button>
         <p className="mt-3 h-5 text-sm" role="status">{message}</p>
-        <p className="mt-4 border-t border-line pt-4 text-xs text-muted">Reference: {product.sku}</p>
+        <p className="mt-4 border-t border-line pt-4 text-xs text-muted">Referencia: {product.sku}</p>
       </div>
     </div>
   );

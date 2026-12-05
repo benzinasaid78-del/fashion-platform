@@ -8,13 +8,14 @@ export interface Store {
   currency: string;
   locale: string;
   tagline: string;
+  logo?: string;
   email: string;
   phone: string;
   address: string;
   social: { instagram: string; facebook: string; tiktok: string };
   colors: { ink: string; paper: string; accent: string };
-  hero: { eyebrow: string; title: string; text: string; cta: string; categorySlug: string };
-  promo: { title: string; text: string; categorySlug: string };
+  hero: { eyebrow: string; title: string; text: string; cta: string; categorySlug: string; image?: string };
+  promo: { title: string; text: string; categorySlug: string; image?: string };
   featuredCategorySlugs: string[];
 }
 

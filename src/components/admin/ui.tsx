@@ -23,7 +23,7 @@ export const stockTone: Record<StockLevel, "plain" | "warn" | "bad"> = { ok: "pl
 
 /** Table on desktop, stacked cards on phones. */
 export function DataTable({ head, rows }: { head: string[]; rows: { key: string; cells: ReactNode[] }[] }) {
-  if (!rows.length) return <p className="py-10 text-center text-sm text-muted">Nothing to show yet.</p>;
+  if (!rows.length) return <p className="py-10 text-center text-sm text-muted">Todavía no hay datos.</p>;
   return (
     <>
       <table className="hidden w-full text-left text-sm md:table">
@@ -75,5 +75,5 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 }
 
 export function State({ error }: { error: string }) {
-  return error ? <p role="alert" className="border border-sale p-4 text-sm text-sale">{error}</p> : <p role="status" className="text-muted">Loading…</p>;
+  return error ? <p role="alert" className="border border-sale p-4 text-sm text-sale">{error}</p> : <p role="status" className="text-muted">Cargando…</p>;
 }

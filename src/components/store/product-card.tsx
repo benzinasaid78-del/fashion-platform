@@ -28,7 +28,7 @@ export function ProductCard({ product, base }: { product: Product; base: string 
           <ProductImage src={product.images[0]} shape={product.silhouette} color={product.colors[0].hex} label={product.name} />
         </div>
         {(soldOut || product.isNew) && (
-          <span className="absolute left-2 top-2 bg-surface px-2 py-1 text-[10px] uppercase tracking-widest">{soldOut ? "Sold out" : "New"}</span>
+          <span className="absolute left-2 top-2 bg-surface px-2 py-1 text-[10px] uppercase tracking-widest">{soldOut ? "Agotado" : "Nuevo"}</span>
         )}
       </div>
       <p className="mt-3">{product.name}</p>
@@ -38,7 +38,7 @@ export function ProductCard({ product, base }: { product: Product; base: string 
           <span key={c.name} title={c.name} className="h-3 w-3 border border-ink/20" style={{ background: c.hex }} />
         ))}
       </div>
-      <p className="mt-1 text-xs text-muted">{available.join(" · ") || "No sizes available"}</p>
+      <p className="mt-1 text-xs text-muted">{available.join(" · ") || "Sin tallas disponibles"}</p>
     </Link>
   );
 }

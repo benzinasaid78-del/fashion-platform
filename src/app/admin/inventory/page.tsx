@@ -16,7 +16,7 @@ export default function InventoryPage() {
   const [productId, setProductId] = useState("");
   const [variantId, setVariantId] = useState("");
   const [change, setChange] = useState("");
-  const [reason, setReason] = useState("Supplier delivery");
+  const [reason, setReason] = useState("Entrada de proveedor");
   const { busy, run, feedback } = useAction();
 
   if (!data) return <State error={error} />;
@@ -32,22 +32,22 @@ export default function InventoryPage() {
     e.preventDefault();
     await run(async () => {
       const delta = Number(change);
-      if (!Number.isInteger(delta) || delta === 0) throw new Error("Enter a whole number, for example 5 or -2.");
-      if (selected.stock + delta < 0) throw new Error("Stock cannot go below zero.");
-      unwrap(await sb.rpc("adjust_stock", { p_variant: selected.id, p_delta: delta, p_reason: reason.trim() || "Manual change" }));
+      if (!Number.isInteger(delta) || delta === 0) throw new Error("Escribe un número entero, por ejemplo 5 o -2.");
+      if (selected.stock + delta < 0) throw new Error("El stock no puede ser negativo.");
+      unwrap(await sb.rpc("adjust_stock", { p_variant: selected.id, p_delta: delta, p_reason: reason.trim() || "Cambio manual" }));
       setChange("");
       reload();
-    }, "Stock updated.");
+    }, "Stock actualizado.");
   }
 
   return (
     <>
-      <Title>Inventory</Title>
+      <Title>Inventario</Title>
       <div className="space-y-3">
-        <Panel title="Stock by color and size · tap a number to change it">
+        <Panel title="Stock por color y talla · toca una cifra para cambiarla">
           {product ? (
             <>
-              <select value={product.id} onChange={(e) => { setProductId(e.target.value); setVariantId(""); }} aria-label="Product" className="mb-4 w-full border border-line bg-paper p-2 md:w-80">
+              <select value={product.id} onChange={(e) => { setProductId(e.target.value); setVariantId(""); }} aria-label="Producto" className="mb-4 w-full border border-line bg-paper p-2 md:w-80">
                 {data.products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
               <div className="grid grid-cols-3 gap-2 md:grid-cols-6">
@@ -60,24 +60,24 @@ export default function InventoryPage() {
               </div>
               {selected && (
                 <form onSubmit={adjust} className="mt-4 grid gap-3 md:grid-cols-3">
-                  <Field label={`Add or remove (${selected.color} / ${selected.size})`}><input className={input} type="number" step="1" required placeholder="e.g. 5 or -2" value={change} onChange={(e) => setChange(e.target.value)} /></Field>
-                  <Field label="Reason"><input className={input} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
-                  <button className={`${button} self-end`} disabled={busy}>Update stock</button>
+                  <Field label={`Sumar o restar (${selected.color} / ${selected.size})`}><input className={input} type="number" step="1" required placeholder="p. ej. 5 o -2" value={change} onChange={(e) => setChange(e.target.value)} /></Field>
+                  <Field label="Motivo"><input className={input} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
+                  <button className={`${button} self-end`} disabled={busy}>Actualizar stock</button>
                 </form>
               )}
               {feedback}
             </>
-          ) : <p className="text-sm text-muted">Add a product first.</p>}
+          ) : <p className="text-sm text-muted">Añade antes un producto.</p>}
         </Panel>
-        <Panel title={`Stock alerts (${alerts.length}) · 15 most urgent`}>
+        <Panel title={`Alertas de stock (${alerts.length}) · 15 más urgentes`}>
           <DataTable
-            head={["Product", "Color", "Size", "Stock"]}
+            head={["Producto", "Color", "Talla", "Stock"]}
             rows={alerts.slice(0, 15).map(({ p, v }) => ({ key: v.id, cells: [p.name, v.color, v.size, <Badge key="b" tone={stockTone[stockLevel(v.stock)]}>{v.stock}</Badge>] }))}
           />
         </Panel>
-        <Panel title="Adjustment history (last 30)">
+        <Panel title="Historial (últimos 30)">
           <DataTable
-            head={["Date", "Product", "Variant", "Change", "Reason"]}
+            head={["Fecha", "Producto", "Variante", "Cambio", "Motivo"]}
             rows={data.history.map((a) => ({ key: String(a.id), cells: [date(a.created_at), a.product_name, `${a.color} / ${a.size}`, a.change > 0 ? `+${a.change}` : a.change, a.reason] }))}
           />
         </Panel>

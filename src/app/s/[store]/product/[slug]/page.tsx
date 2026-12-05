@@ -19,7 +19,7 @@ export default async function ProductPage({ params }: { params: Promise<{ store:
       <ProductView key={product.id} product={product} />
       {related.length > 0 && (
         <section className="mt-20">
-          <h2 className="mb-6 font-display text-3xl">You may also like</h2>
+          <h2 className="mb-6 font-display text-3xl">También te puede gustar</h2>
           <ProductGrid products={related} base={`/s/${store.slug}`} />
         </section>
       )}
