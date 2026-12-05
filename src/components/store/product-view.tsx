@@ -14,10 +14,21 @@ export function ProductView({ product, contact }: { product: Product; contact: {
   const variant = product.variants.find((v) => v.color === color && v.size === size);
   const question = [`Hola, quiero información sobre "${product.name}" (ref. ${product.sku})`, color && `color ${color}`, size && `talla ${size}`].filter(Boolean).join(", ") + ".";
   // placeholder demo contacts are never shown as real ones
-  const whatsapp = contact.whatsapp.replace(/\D/g, "");
-  const phone = contact.phone.includes("000 000") ? "" : contact.phone;
-  const email = contact.email.endsWith("@example.com") ? "" : contact.email;
+  const { whatsapp, phone, email } = contact;
+  const [shared, setShared] = useState("");
   const outline = "block w-full border border-ink py-3.5 text-center text-xs uppercase tracking-[0.2em]";
+
+  async function share() {
+    try {
+      if (navigator.share) await navigator.share({ title: product.name, url: window.location.href });
+      else {
+        await navigator.clipboard.writeText(window.location.href);
+        setShared("Enlace copiado.");
+      }
+    } catch {
+      // the visitor closed the share sheet, or the browser blocked copying
+    }
+  }
 
   function openWhatsApp() {
     window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(`${question}\n${window.location.href}`)}`, "_blank", "noopener");
@@ -74,6 +85,8 @@ export function ProductView({ product, contact }: { product: Product; contact: {
           {phone && <a href={`tel:${phone.replace(/\s/g, "")}`} className={outline}>Llamar a la tienda</a>}
           {email && <a href={`mailto:${email}?subject=${encodeURIComponent(`Consulta: ${product.name}`)}&body=${encodeURIComponent(question)}`} className={outline}>Preguntar por correo</a>}
           {!whatsapp && !phone && !email && <p className="text-sm text-muted">Visita la tienda para consultar este producto.</p>}
+          <button onClick={share} className="w-full py-2 text-sm underline">Compartir producto</button>
+          <p role="status" className="text-center text-sm text-muted">{shared}</p>
         </div>
         <p className="mt-4 border-t border-line pt-4 text-xs text-muted">Referencia: {product.sku}</p>
       </div>

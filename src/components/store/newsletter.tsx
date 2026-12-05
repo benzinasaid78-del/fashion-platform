@@ -25,6 +25,7 @@ export function Newsletter({ storeId }: { storeId: string }) {
         <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Tu correo" aria-label="Correo" className="min-w-0 flex-1 border border-line bg-surface px-4 py-3" />
         <button className="bg-ink px-5 text-xs uppercase tracking-widest text-paper">Apuntarme</button>
       </form>
+      <p className="mt-2 text-xs text-muted">Al apuntarte aceptas la política de privacidad.</p>
       <p role="status" className="mt-2 h-5 text-sm">{message}</p>
     </section>
   );

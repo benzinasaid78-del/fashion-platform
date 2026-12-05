@@ -17,3 +17,14 @@ export const PRODUCT_STATUS: Record<string, string> = { active: "Activo", draft:
 
 /** A category slug plus its subcategories. */
 export const categoryIds = (categories: Category[], id: string) => [id, ...categories.filter((c) => c.parentId === id).map((c) => c.id)];
+
+/** Contact channels, hiding the demo placeholders. */
+export function contacts(store: { whatsapp?: string; phone: string; email: string; address: string }) {
+  return {
+    whatsapp: (store.whatsapp ?? "").replace(/\D/g, ""),
+    phone: store.phone.includes("000 000") ? "" : store.phone,
+    email: store.email.endsWith("@example.com") ? "" : store.email,
+    address: store.address.startsWith("Demo address") ? "" : store.address,
+  };
+}
+export type Contacts = ReturnType<typeof contacts>;

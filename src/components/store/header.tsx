@@ -12,6 +12,7 @@ export function Header({ name, logo, base, categories }: { logo?: string; name: 
     ...categories.filter((c) => !c.parentId).map((c) => ({ label: c.name, href: `${base}/${c.slug}` })),
     { label: "Novedades", href: `${base}/new` },
     { label: "Rebajas", href: `${base}/sale` },
+    { label: "Contacto", href: `${base}/contacto` },
   ];
 
   function search(e: FormEvent) {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Category, Store } from "@/lib/types";
+import { contacts } from "@/lib/utils";
 
 export function Footer({ store, base, categories }: { store: Store; base: string; categories: Category[] }) {
   return (
@@ -15,9 +16,14 @@ export function Footer({ store, base, categories }: { store: Store; base: string
           ))}
         </ul>
         <address className="space-y-2 not-italic text-muted">
-          <p>{store.address}</p>
-          <p>{store.phone}</p>
-          <p>{store.email}</p>
+          <p>{contacts(store).address}</p>
+          <p>{contacts(store).phone}</p>
+          <p>{contacts(store).email}</p>
+          <p className="flex flex-wrap gap-4 underline">
+            <Link href={`${base}/contacto`}>Contacto</Link>
+            <Link href={`${base}/privacidad`}>Privacidad</Link>
+            <Link href={`${base}/aviso-legal`}>Aviso legal</Link>
+          </p>
           <p className="flex gap-4">
             {Object.entries(store.social).filter(([, url]) => url.startsWith("https://")).map(([name, url]) => (
               <a key={name} href={url} target="_blank" rel="noopener noreferrer" className="capitalize underline">{name}</a>

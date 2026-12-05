@@ -10,6 +10,10 @@ export interface Store {
   tagline: string;
   logo?: string;
   whatsapp?: string;
+  hours?: string;
+  mapUrl?: string;
+  legalName?: string;
+  taxId?: string;
   email: string;
   phone: string;
   address: string;

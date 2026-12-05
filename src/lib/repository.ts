@@ -20,6 +20,9 @@ export async function getStoreBySlug(slug: string): Promise<Store | null> {
   return {
     ...d,
     ...s,
+    email: s.email ?? "",
+    phone: s.phone ?? "",
+    address: s.address ?? "",
     hero: { ...d.hero, ...s.hero },
     promo: { ...d.promo, ...s.promo },
     social: { ...d.social, ...s.social },

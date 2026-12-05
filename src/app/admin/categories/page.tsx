@@ -21,6 +21,7 @@ export default function CategoriesPage() {
     const slug = [base?.slug, slugify(name)].filter(Boolean).join("-");
     const ok = await act(async () => {
       if (!slugify(name)) throw new Error("Usa letras latinas o números.");
+      if (["contacto", "privacidad", "aviso-legal", "all", "new", "sale", "cart", "product"].includes(slug)) throw new Error("Ese nombre está reservado. Usa otro.");
       unwrap(await sb.from("categories").insert({ store_id: store.id, parent_id: parent || null, name: name.trim(), slug, position: children(parent || null).length }));
     }, "Categoría añadida.");
     if (ok) setName("");

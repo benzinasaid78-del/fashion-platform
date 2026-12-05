@@ -18,6 +18,10 @@ export default function SettingsPage() {
     phone: s.phone ?? "",
     whatsapp: s.whatsapp ?? "",
     address: s.address ?? "",
+    hours: s.hours ?? "",
+    mapUrl: s.mapUrl ?? "",
+    legalName: s.legalName ?? "",
+    taxId: s.taxId ?? "",
     social: { ...defaults.social, ...s.social },
     colors: { ...defaults.colors, ...s.colors },
     hero: { image: "", ...defaults.hero, ...s.hero },
@@ -36,6 +40,7 @@ export default function SettingsPage() {
     e.preventDefault();
     info.run(async () => {
       if (Object.values(f.social).some((u) => u && !String(u).startsWith("https://"))) throw new Error("Las redes sociales deben empezar por https://");
+      if (f.mapUrl && !f.mapUrl.startsWith("https://")) throw new Error("El enlace del mapa debe empezar por https://");
       unwrap(await sb.from("stores").update({ name: name.trim(), settings: { ...s, ...f } }).eq("id", store.id));
       reloadStore();
     }, "Tienda guardada.");
@@ -111,6 +116,14 @@ export default function SettingsPage() {
               {(["instagram", "facebook", "tiktok"] as const).map((k) => (
                 <div key={k}>{text(`${k} (https://…)`, f.social[k], (v) => setF((o) => ({ ...o, social: { ...o.social, [k]: v.trim() } })), "url")}</div>
               ))}
+            </div>
+          </Panel>
+          <Panel title="Horario, mapa y datos legales">
+            <div className="space-y-3">
+              <Field label="Horario"><textarea className={input} rows={4} placeholder={"Lunes a viernes: 10:00 - 20:00\nSábado: 10:00 - 14:00"} value={f.hours} onChange={(e) => setF((o) => ({ ...o, hours: e.target.value }))} /></Field>
+              {text("Enlace de Google Maps (opcional)", f.mapUrl, (v) => setF((o) => ({ ...o, mapUrl: v.trim() })), "url")}
+              {text("Titular o razón social", f.legalName, (v) => setF((o) => ({ ...o, legalName: v })))}
+              {text("NIF / CIF", f.taxId, (v) => setF((o) => ({ ...o, taxId: v })))}
             </div>
           </Panel>
           {banner("hero", "Banner principal")}

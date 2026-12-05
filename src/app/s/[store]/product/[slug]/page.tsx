@@ -1,7 +1,20 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { contacts } from "@/lib/utils";
 import { ProductGrid } from "@/components/store/product-card";
 import { ProductView } from "@/components/store/product-view";
 import { getProducts, getStoreBySlug } from "@/lib/repository";
+
+// Gives WhatsApp and social networks a title, description and photo for shared links.
+export async function generateMetadata({ params }: { params: Promise<{ store: string; slug: string }> }): Promise<Metadata> {
+  const { store: storeSlug, slug } = await params;
+  const store = await getStoreBySlug(storeSlug);
+  const product = store ? (await getProducts(store.id)).find((p) => p.slug === slug) : undefined;
+  if (!store || !product) return {};
+  const title = `${product.name} · ${store.name}`;
+  const description = product.description.slice(0, 150);
+  return { title, description, openGraph: { title, description, images: product.images.slice(0, 1) } };
+}
 
 export default async function ProductPage({ params }: { params: Promise<{ store: string; slug: string }> }) {
   const { store: storeSlug, slug } = await params;
@@ -16,7 +29,7 @@ export default async function ProductPage({ params }: { params: Promise<{ store:
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 lg:px-8">
-      <ProductView key={product.id} product={product} contact={{ whatsapp: store.whatsapp ?? "", phone: store.phone, email: store.email }} />
+      <ProductView key={product.id} product={product} contact={contacts(store)} />
       {related.length > 0 && (
         <section className="mt-20">
           <h2 className="mb-6 font-display text-3xl">También te puede gustar</h2>
