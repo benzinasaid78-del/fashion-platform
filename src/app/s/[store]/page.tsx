@@ -62,7 +62,6 @@ export default async function Home({ params }: { params: Promise<{ store: string
         <Link href={`${base}/${store.promo.categorySlug}`} className="mt-8 inline-block border border-paper px-10 py-4 text-xs uppercase tracking-[0.2em]">Ver ofertas</Link>
       </section>
 
-      <Section title="Más vendidos" href={`${base}/all`} base={base} products={products.filter((p) => p.unitsSold > 0).sort((a, b) => b.unitsSold - a.unitsSold)} />
       <Section title="Ofertas" href={`${base}/sale`} base={base} products={products.filter((p) => discount(p) > 0)} />
 
       <Newsletter storeId={store.id} />

@@ -16,6 +16,7 @@ export default function SettingsPage() {
     logo: s.logo ?? "",
     email: s.email ?? "",
     phone: s.phone ?? "",
+    whatsapp: s.whatsapp ?? "",
     address: s.address ?? "",
     social: { ...defaults.social, ...s.social },
     colors: { ...defaults.colors, ...s.colors },
@@ -105,6 +106,7 @@ export default function SettingsPage() {
             <div className="space-y-3">
               {text("Correo", f.email, (v) => setF((o) => ({ ...o, email: v })), "email")}
               {text("Teléfono", f.phone, (v) => setF((o) => ({ ...o, phone: v })), "tel")}
+              {text("WhatsApp para consultas (con prefijo, p. ej. 34612345678)", f.whatsapp, (v) => setF((o) => ({ ...o, whatsapp: v })), "tel")}
               {text("Dirección", f.address, (v) => setF((o) => ({ ...o, address: v })))}
               {(["instagram", "facebook", "tiktok"] as const).map((k) => (
                 <div key={k}>{text(`${k} (https://…)`, f.social[k], (v) => setF((o) => ({ ...o, social: { ...o.social, [k]: v.trim() } })), "url")}</div>

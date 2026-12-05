@@ -45,14 +45,10 @@ export async function getProducts(storeId: string): Promise<Product[]> {
     check(
       await db.from("products").select("*, categories(slug), product_variants(*)").eq("store_id", storeId).eq("status", "active").order("created_at", { ascending: false }),
     ) ?? [];
-  const [promos, best] = await Promise.all([
-    db.from("promotions").select("*, categories(slug)").eq("store_id", storeId).eq("active", true).lte("starts_on", today()).gte("ends_on", today()),
-    db.rpc("best_sellers", { p_store: storeId }),
-  ]);
+  const promos = await db.from("promotions").select("*, categories(slug)").eq("store_id", storeId).eq("active", true).lte("starts_on", today()).gte("ends_on", today());
   const running: any[] = check(promos) ?? [];
-  const top: string[] = check(best) ?? [];
   return rows.map((r) => {
-    // same rule as current_price() in the database
+    // the best of the product's own sale price and any running promotion
     const slug: string = r.categories?.slug ?? "";
     const percent = Math.max(0, ...running.filter((p) => !p.category_id || slug === p.categories?.slug || slug.startsWith(`${p.categories?.slug}-`)).map((p) => p.percent));
     const price = Number(r.price);
@@ -73,7 +69,7 @@ export async function getProducts(storeId: string): Promise<Product[]> {
       status: r.status,
       featured: r.featured,
       isNew: r.is_new,
-      unitsSold: top.includes(r.id) ? top.length - top.indexOf(r.id) : 0, // ranking only
+      unitsSold: 0,
       createdAt: r.created_at,
       silhouette: r.silhouette,
       images: r.images ?? [],

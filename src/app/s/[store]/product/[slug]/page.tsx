@@ -16,7 +16,7 @@ export default async function ProductPage({ params }: { params: Promise<{ store:
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 lg:px-8">
-      <ProductView key={product.id} product={product} />
+      <ProductView key={product.id} product={product} contact={{ whatsapp: store.whatsapp ?? "", phone: store.phone, email: store.email }} />
       {related.length > 0 && (
         <section className="mt-20">
           <h2 className="mb-6 font-display text-3xl">También te puede gustar</h2>

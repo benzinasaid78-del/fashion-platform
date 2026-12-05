@@ -9,6 +9,7 @@ export interface Store {
   locale: string;
   tagline: string;
   logo?: string;
+  whatsapp?: string;
   email: string;
   phone: string;
   address: string;
@@ -69,27 +70,6 @@ export interface Product {
   colors: Color[];
   sizes: Size[];
   variants: Variant[];
-}
-
-export type OrderStatus = "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled";
-
-export interface OrderLine {
-  productId: ID;
-  name: string;
-  color: string;
-  size: Size;
-  quantity: number;
-  unitPrice: number;
-}
-
-export interface Order {
-  id: ID;
-  storeId: ID;
-  number: string;
-  customer: { name: string; email: string; city: string };
-  lines: OrderLine[];
-  status: OrderStatus;
-  createdAt: string;
 }
 
 export interface Promotion {

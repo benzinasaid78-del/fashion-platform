@@ -1,28 +1,26 @@
 "use client";
 import { useState } from "react";
-import { useCart } from "@/lib/cart";
 import type { Product } from "@/lib/types";
-import { finalPrice, stockLevel } from "@/lib/utils";
+import { stockLevel } from "@/lib/utils";
 import { ProductImage } from "./art";
 import { Price } from "./product-card";
 
-export function ProductView({ product }: { product: Product }) {
+export function ProductView({ product, contact }: { product: Product; contact: { whatsapp: string; phone: string; email: string } }) {
   const [color, setColor] = useState("");
   const [size, setSize] = useState("");
   const [image, setImage] = useState(0);
-  const [message, setMessage] = useState("");
-  const { add, items } = useCart();
 
   const shade = product.colors.find((c) => c.name === color) ?? product.colors[0];
   const variant = product.variants.find((v) => v.color === color && v.size === size);
-  const inBag = items.find((i) => i.variantId === variant?.id)?.quantity ?? 0;
+  const question = [`Hola, quiero información sobre "${product.name}" (ref. ${product.sku})`, color && `color ${color}`, size && `talla ${size}`].filter(Boolean).join(", ") + ".";
+  // placeholder demo contacts are never shown as real ones
+  const whatsapp = contact.whatsapp.replace(/\D/g, "");
+  const phone = contact.phone.includes("000 000") ? "" : contact.phone;
+  const email = contact.email.endsWith("@example.com") ? "" : contact.email;
+  const outline = "block w-full border border-ink py-3.5 text-center text-xs uppercase tracking-[0.2em]";
 
-  function addToBag() {
-    if (!color || !size) return setMessage("Elige un color y una talla.");
-    if (!variant || variant.stock === 0) return setMessage("Esta combinación está agotada.");
-    if (inBag >= Math.min(variant.stock, 10)) return setMessage("Ya tienes en la cesta todas las unidades disponibles.");
-    add({ variantId: variant.id, slug: product.slug, name: product.name, color, size, price: finalPrice(product), max: Math.min(variant.stock, 10) });
-    setMessage("Añadido a la cesta.");
+  function openWhatsApp() {
+    window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(`${question}\n${window.location.href}`)}`, "_blank", "noopener");
   }
 
   return (
@@ -50,7 +48,7 @@ export function ProductView({ product }: { product: Product }) {
         <p className="mt-8 text-xs uppercase tracking-widest">Color {color && `· ${color}`}</p>
         <div className="mt-3 flex gap-3">
           {product.colors.map((c) => (
-            <button key={c.name} onClick={() => { setColor(c.name); setMessage(""); }} aria-label={c.name} aria-pressed={color === c.name} className={`h-9 w-9 border p-0.5 ${color === c.name ? "border-ink" : "border-line"}`}>
+            <button key={c.name} onClick={() => { setColor(c.name); setSize(""); }} aria-label={c.name} aria-pressed={color === c.name} className={`h-9 w-9 border p-0.5 ${color === c.name ? "border-ink" : "border-line"}`}>
               <span className="block h-full w-full" style={{ background: c.hex }} />
             </button>
           ))}
@@ -61,7 +59,7 @@ export function ProductView({ product }: { product: Product }) {
           {product.sizes.map((s) => {
             const out = !product.variants.some((v) => v.size === s && (!color || v.color === color) && v.stock > 0);
             return (
-              <button key={s} disabled={out} onClick={() => { setSize(s); setMessage(""); }} aria-pressed={size === s} className={`min-w-12 border px-3 py-2 text-sm ${size === s ? "border-ink bg-ink text-paper" : "border-line"} disabled:text-muted disabled:line-through disabled:opacity-50`}>
+              <button key={s} disabled={out} onClick={() => setSize(s)} aria-pressed={size === s} className={`min-w-12 border px-3 py-2 text-sm ${size === s ? "border-ink bg-ink text-paper" : "border-line"} disabled:text-muted disabled:line-through disabled:opacity-50`}>
                 {s}
               </button>
             );
@@ -69,10 +67,14 @@ export function ProductView({ product }: { product: Product }) {
         </div>
 
         <p className="mt-4 h-5 text-sm text-muted">
-          {variant && { out: "Agotado", low: `Solo quedan ${variant.stock}`, ok: "Disponible" }[stockLevel(variant.stock)]}
+          {variant && { out: "Agotado", low: "Últimas unidades", ok: "Disponible" }[stockLevel(variant.stock)]}
         </p>
-        <button onClick={addToBag} className="mt-3 w-full bg-ink py-4 text-xs uppercase tracking-[0.2em] text-paper">Añadir a la cesta</button>
-        <p className="mt-3 h-5 text-sm" role="status">{message}</p>
+        <div className="mt-3 space-y-2">
+          {whatsapp && <button onClick={openWhatsApp} className="w-full bg-ink py-4 text-xs uppercase tracking-[0.2em] text-paper">Consultar por WhatsApp</button>}
+          {phone && <a href={`tel:${phone.replace(/\s/g, "")}`} className={outline}>Llamar a la tienda</a>}
+          {email && <a href={`mailto:${email}?subject=${encodeURIComponent(`Consulta: ${product.name}`)}&body=${encodeURIComponent(question)}`} className={outline}>Preguntar por correo</a>}
+          {!whatsapp && !phone && !email && <p className="text-sm text-muted">Visita la tienda para consultar este producto.</p>}
+        </div>
         <p className="mt-4 border-t border-line pt-4 text-xs text-muted">Referencia: {product.sku}</p>
       </div>
     </div>

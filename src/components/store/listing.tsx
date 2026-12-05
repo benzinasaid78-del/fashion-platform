@@ -27,7 +27,6 @@ export function Listing({ products, categories, base }: { products: Product[]; c
     .sort((a, b) =>
       sort === "price-asc" ? finalPrice(a) - finalPrice(b)
       : sort === "price-desc" ? finalPrice(b) - finalPrice(a)
-      : sort === "popular" ? b.unitsSold - a.unitsSold
       : b.createdAt.localeCompare(a.createdAt),
     );
 
@@ -50,7 +49,6 @@ export function Listing({ products, categories, base }: { products: Product[]; c
         <span className="text-muted">{shown.length} artículos</span>
         <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Ordenar" className="bg-transparent uppercase">
           <option value="newest">Novedades</option>
-          <option value="popular">Más vendidos</option>
           <option value="price-asc">Precio ↑</option>
           <option value="price-desc">Precio ↓</option>
         </select>

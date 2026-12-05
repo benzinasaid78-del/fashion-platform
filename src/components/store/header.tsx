@@ -2,14 +2,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { useCart } from "@/lib/cart";
 import type { Category } from "@/lib/types";
 
 export function Header({ name, logo, base, categories }: { logo?: string; name: string; base: string; categories: Category[] }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const router = useRouter();
-  const { count } = useCart();
   const links = [
     ...categories.filter((c) => !c.parentId).map((c) => ({ label: c.name, href: `${base}/${c.slug}` })),
     { label: "Novedades", href: `${base}/new` },
@@ -38,7 +36,6 @@ export function Header({ name, logo, base, categories }: { logo?: string; name: 
         <Link href={base} onClick={() => setOpen(false)} className="font-display text-3xl tracking-[0.3em]">{logo ? <img src={logo} alt={name} className="h-9 max-w-[160px] object-contain" /> : name}</Link>
         <div className="flex items-center gap-6 justify-self-end">
           <div className="hidden w-48 lg:block">{searchForm}</div>
-          <Link href={`${base}/cart`} className="text-xs uppercase tracking-widest">Cesta ({count})</Link>
         </div>
       </div>
       <nav className="hidden justify-center gap-8 pb-3 text-xs uppercase tracking-widest lg:flex">

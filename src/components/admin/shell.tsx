@@ -7,7 +7,6 @@ const nav = [
   ["Resumen", "/admin"],
   ["Productos", "/admin/products"],
   ["Inventario", "/admin/inventory"],
-  ["Pedidos", "/admin/orders"],
   ["Categorías", "/admin/categories"],
   ["Promociones", "/admin/promotions"],
   ["Ajustes", "/admin/settings"],

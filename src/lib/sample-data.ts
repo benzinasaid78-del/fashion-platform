@@ -1,5 +1,5 @@
 // DEMO DATA ONLY. The store, people, orders and figures below are fictional.
-import type { Category, Color, Order, OrderStatus, Product, Promotion, Silhouette, StockAdjustment, Store } from "./types";
+import type { Category, Color, Product, Promotion, Silhouette, StockAdjustment, Store } from "./types";
 
 const STORE = "store_demo";
 
@@ -110,27 +110,6 @@ export const products: Product[] = rows.map(([name, categoryId, silhouette, pric
         stock: flags.includes("o") ? 0 : (i * 5 + c * 7 + s * 3) % 11,
       })),
     ),
-  };
-});
-
-const people: [string, string][] = [["Demo Customer A", "Madrid"], ["Demo Customer B", "Barcelona"], ["Demo Customer C", "Valencia"], ["Demo Customer D", "Sevilla"]];
-const statuses: OrderStatus[] = ["pending", "confirmed", "processing", "shipped", "delivered", "delivered", "cancelled"];
-
-export const orders: Order[] = Array.from({ length: 14 }, (_, i) => {
-  const lines = Array.from({ length: (i % 3) + 1 }, (_, j) => {
-    const p = products[(i * 3 + j * 5) % 19];
-    const v = p.variants[(i + j) % p.variants.length];
-    return { productId: p.id, name: p.name, color: v.color, size: v.size, quantity: ((i + j) % 2) + 1, unitPrice: p.salePrice ?? p.price };
-  });
-  const [name, city] = people[i % people.length];
-  return {
-    id: `o${i + 1}`,
-    storeId: STORE,
-    number: `#${1042 - i}`,
-    customer: { name, city, email: `customer${(i % 4) + 1}@example.com` },
-    lines,
-    status: statuses[i % statuses.length],
-    createdAt: new Date(Date.UTC(2026, 11, 3 - Math.floor(i / 2), 10 + (i % 8))).toISOString(),
   };
 });
 

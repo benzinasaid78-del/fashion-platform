@@ -25,7 +25,7 @@ export function Footer({ store, base, categories }: { store: Store; base: string
           </p>
         </address>
       </div>
-      <p className="border-t border-line py-4 text-center text-xs text-muted">Sin pago online: la tienda confirma cada pedido.</p>
+      <p className="border-t border-line py-4 text-center text-xs text-muted">Catálogo online. Consulta disponibilidad con la tienda.</p>
     </footer>
   );
 }
