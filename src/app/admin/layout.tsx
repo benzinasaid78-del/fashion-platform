@@ -1,10 +1,9 @@
-import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { AdminShell } from "@/components/admin/shell";
-import { DEMO_STORE_ID, getStore } from "@/lib/repository";
+import { AuthGate } from "@/components/admin/auth-gate";
 
-export default async function AdminLayout({ children }: { children: ReactNode }) {
-  const store = await getStore(DEMO_STORE_ID);
-  if (!store) notFound();
-  return <AdminShell storeName={store.name} storeHref={`/s/${store.slug}`}>{children}</AdminShell>;
+export const metadata: Metadata = { title: "Store admin", robots: { index: false } };
+
+export default function AdminLayout({ children }: { children: ReactNode }) {
+  return <AuthGate>{children}</AuthGate>;
 }

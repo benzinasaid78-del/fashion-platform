@@ -65,3 +65,15 @@ export function Bars({ data, format = String }: { data: { label: string; value: 
     </ul>
   );
 }
+
+export const input = "mt-1 block w-full border border-line bg-paper p-2.5 text-base normal-case tracking-normal text-ink";
+export const button = "bg-ink px-5 py-3 text-xs uppercase tracking-widest text-paper disabled:opacity-40";
+export const ghost = "border border-line px-3 py-2 text-xs uppercase tracking-widest disabled:opacity-30";
+
+export function Field({ label, children }: { label: string; children: ReactNode }) {
+  return <label className="block text-xs uppercase tracking-widest text-muted">{label}{children}</label>;
+}
+
+export function State({ error }: { error: string }) {
+  return error ? <p role="alert" className="border border-sale p-4 text-sm text-sale">{error}</p> : <p role="status" className="text-muted">Loading…</p>;
+}

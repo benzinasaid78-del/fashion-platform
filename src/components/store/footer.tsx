@@ -20,7 +20,7 @@ export function Footer({ store, base, categories }: { store: Store; base: string
           <p>{store.email}</p>
         </address>
       </div>
-      <p className="border-t border-line py-4 text-center text-xs text-muted">Demonstration store with sample data. No orders or payments are processed.</p>
+      <p className="border-t border-line py-4 text-center text-xs text-muted">Demonstration store. No orders or payments are processed yet.</p>
     </footer>
   );
 }

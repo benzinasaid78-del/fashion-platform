@@ -1,29 +1,84 @@
-import { StockMatrix } from "@/components/admin/stock-matrix";
-import { Badge, DataTable, Panel, stockTone, Title } from "@/components/admin/ui";
-import { DEMO_STORE_ID, getAdjustments, getProducts } from "@/lib/repository";
+"use client";
+import { useState, type FormEvent } from "react";
+import { unwrap, useAction, useAdmin, useLoad } from "@/components/admin/context";
+import { loadProducts } from "@/components/admin/data";
+import { Badge, button, DataTable, Field, input, Panel, State, stockTone, Title } from "@/components/admin/ui";
 import { date, stockLevel } from "@/lib/utils";
 
-export default async function InventoryPage() {
-  const [products, adjustments] = await Promise.all([getProducts(DEMO_STORE_ID, { includeHidden: true }), getAdjustments(DEMO_STORE_ID)]);
-  const alerts = products
-    .flatMap((p) => p.variants.map((v) => ({ p, v })))
+const cell = { ok: "bg-paper", low: "bg-[#f3e2b8]", out: "bg-[#f2d5d0] text-sale" };
+
+export default function InventoryPage() {
+  const { sb, store } = useAdmin();
+  const { data, error, reload } = useLoad(async () => ({
+    products: await loadProducts(sb, store.id),
+    history: unwrap<any[]>(await sb.from("stock_adjustments").select("*").eq("store_id", store.id).order("id", { ascending: false }).limit(30)),
+  }));
+  const [productId, setProductId] = useState("");
+  const [variantId, setVariantId] = useState("");
+  const [change, setChange] = useState("");
+  const [reason, setReason] = useState("Supplier delivery");
+  const { busy, run, feedback } = useAction();
+
+  if (!data) return <State error={error} />;
+  const product = data.products.find((p) => p.id === productId) ?? data.products[0];
+  const variants: any[] = product?.product_variants ?? [];
+  const selected = variants.find((v) => v.id === variantId);
+  const alerts = data.products
+    .flatMap((p) => p.product_variants.map((v: any) => ({ p, v })))
     .filter(({ v }) => stockLevel(v.stock) !== "ok")
     .sort((a, b) => a.v.stock - b.v.stock);
+
+  async function adjust(e: FormEvent) {
+    e.preventDefault();
+    await run(async () => {
+      const delta = Number(change);
+      if (!Number.isInteger(delta) || delta === 0) throw new Error("Enter a whole number, for example 5 or -2.");
+      if (selected.stock + delta < 0) throw new Error("Stock cannot go below zero.");
+      unwrap(await sb.rpc("adjust_stock", { p_variant: selected.id, p_delta: delta, p_reason: reason.trim() || "Manual change" }));
+      setChange("");
+      reload();
+    }, "Stock updated.");
+  }
+
   return (
     <>
       <Title>Inventory</Title>
       <div className="space-y-3">
-        <Panel title="Stock by color and size"><StockMatrix products={products} /></Panel>
-        <Panel title={`Stock alerts (${alerts.length}) · showing the 15 most urgent`}>
+        <Panel title="Stock by color and size · tap a number to change it">
+          {product ? (
+            <>
+              <select value={product.id} onChange={(e) => { setProductId(e.target.value); setVariantId(""); }} aria-label="Product" className="mb-4 w-full border border-line bg-paper p-2 md:w-80">
+                {data.products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+              <div className="grid grid-cols-3 gap-2 md:grid-cols-6">
+                {variants.map((v) => (
+                  <button key={v.id} onClick={() => setVariantId(v.id)} aria-pressed={v.id === variantId} className={`border p-3 text-center text-sm ${cell[stockLevel(v.stock)]} ${v.id === variantId ? "border-ink" : "border-line"}`}>
+                    {v.color} / {v.size}
+                    <span className="block text-2xl">{v.stock}</span>
+                  </button>
+                ))}
+              </div>
+              {selected && (
+                <form onSubmit={adjust} className="mt-4 grid gap-3 md:grid-cols-3">
+                  <Field label={`Add or remove (${selected.color} / ${selected.size})`}><input className={input} type="number" step="1" required placeholder="e.g. 5 or -2" value={change} onChange={(e) => setChange(e.target.value)} /></Field>
+                  <Field label="Reason"><input className={input} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
+                  <button className={`${button} self-end`} disabled={busy}>Update stock</button>
+                </form>
+              )}
+              {feedback}
+            </>
+          ) : <p className="text-sm text-muted">Add a product first.</p>}
+        </Panel>
+        <Panel title={`Stock alerts (${alerts.length}) · 15 most urgent`}>
           <DataTable
             head={["Product", "Color", "Size", "Stock"]}
             rows={alerts.slice(0, 15).map(({ p, v }) => ({ key: v.id, cells: [p.name, v.color, v.size, <Badge key="b" tone={stockTone[stockLevel(v.stock)]}>{v.stock}</Badge>] }))}
           />
         </Panel>
-        <Panel title="Adjustment history">
+        <Panel title="Adjustment history (last 30)">
           <DataTable
             head={["Date", "Product", "Variant", "Change", "Reason"]}
-            rows={adjustments.map((a) => ({ key: a.id, cells: [date(a.createdAt), a.productName, `${a.color} / ${a.size}`, a.change > 0 ? `+${a.change}` : a.change, a.reason] }))}
+            rows={data.history.map((a) => ({ key: String(a.id), cells: [date(a.created_at), a.product_name, `${a.color} / ${a.size}`, a.change > 0 ? `+${a.change}` : a.change, a.reason] }))}
           />
         </Panel>
       </div>

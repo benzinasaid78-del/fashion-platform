@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import type { Product } from "@/lib/types";
 import { finalPrice, stockLevel } from "@/lib/utils";
-import { Art } from "./art";
+import { ProductImage } from "./art";
 import { Price } from "./product-card";
 
 export function ProductView({ product }: { product: Product }) {
@@ -29,15 +29,17 @@ export function ProductView({ product }: { product: Product }) {
     <div className="grid gap-8 md:grid-cols-[1.3fr_1fr]">
       <div>
         <div className="aspect-[3/4]">
-          <Art shape={product.silhouette} color={shade.hex} label={`${product.name}, view ${image + 1}`} tone={image} />
+          <ProductImage src={product.images[image]} shape={product.silhouette} color={shade.hex} label={`${product.name}, view ${image + 1}`} tone={image} />
         </div>
-        <div className="mt-2 grid grid-cols-4 gap-2">
-          {[0, 1, 2].map((i) => (
-            <button key={i} onClick={() => setImage(i)} aria-label={`Show view ${i + 1}`} aria-pressed={image === i} className={`aspect-[3/4] border ${image === i ? "border-ink" : "border-transparent"}`}>
-              <Art shape={product.silhouette} color={shade.hex} label="" tone={i} />
-            </button>
-          ))}
-        </div>
+        {product.images.length > 1 && (
+          <div className="mt-2 grid grid-cols-4 gap-2">
+            {product.images.map((src, i) => (
+              <button key={src} onClick={() => setImage(i)} aria-label={`Show photo ${i + 1}`} aria-pressed={image === i} className={`aspect-[3/4] border ${image === i ? "border-ink" : "border-transparent"}`}>
+                <ProductImage src={src} shape={product.silhouette} color={shade.hex} label="" />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       <div className="md:sticky md:top-32 md:self-start">
         <p className="text-xs uppercase tracking-widest text-muted">{product.brand}</p>

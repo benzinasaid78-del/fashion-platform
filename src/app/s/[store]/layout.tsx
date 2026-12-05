@@ -5,6 +5,9 @@ import { Header } from "@/components/store/header";
 import { CartProvider } from "@/lib/cart";
 import { getCategories, getStoreBySlug } from "@/lib/repository";
 
+// Always show the latest products and stock.
+export const dynamic = "force-dynamic";
+
 export default async function StoreLayout({ children, params }: { children: ReactNode; params: Promise<{ store: string }> }) {
   const store = await getStoreBySlug((await params).store);
   if (!store) notFound();

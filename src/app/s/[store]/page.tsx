@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Art } from "@/components/store/art";
+import { Art, ProductImage } from "@/components/store/art";
 import { ProductGrid } from "@/components/store/product-card";
 import { getCategories, getProducts, getStoreBySlug } from "@/lib/repository";
 import type { Product } from "@/lib/types";
@@ -45,7 +45,7 @@ export default async function Home({ params }: { params: Promise<{ store: string
           const sample = products.find((p) => p.categoryId.startsWith(slug));
           return category && sample ? (
             <Link key={slug} href={`${base}/${slug}`} className="relative block aspect-[3/4]">
-              <Art shape={sample.silhouette} color={sample.colors[0].hex} label={category.name} tone={i} />
+              <ProductImage src={sample.images[0]} shape={sample.silhouette} color={sample.colors[0].hex} label={category.name} tone={i} />
               <span className="absolute bottom-3 left-3 bg-surface px-4 py-2 text-xs uppercase tracking-widest">{category.name}</span>
             </Link>
           ) : null;
@@ -61,12 +61,12 @@ export default async function Home({ params }: { params: Promise<{ store: string
         <Link href={`${base}/${store.promo.categorySlug}`} className="mt-8 inline-block border border-paper px-10 py-4 text-xs uppercase tracking-[0.2em]">Shop the sale</Link>
       </section>
 
-      <Section title="Best sellers" href={`${base}/all`} base={base} products={[...products].sort((a, b) => b.unitsSold - a.unitsSold)} />
+      <Section title="Best sellers" href={`${base}/all`} base={base} products={products.filter((p) => p.unitsSold > 0).sort((a, b) => b.unitsSold - a.unitsSold)} />
       <Section title="Special offers" href={`${base}/sale`} base={base} products={products.filter((p) => discount(p) > 0)} />
 
       <section className="mx-auto mt-24 max-w-md px-4 text-center">
         <h2 className="font-display text-3xl">Newsletter</h2>
-        <p className="mt-2 text-sm text-muted">Sign-up opens once the store database is connected.</p>
+        <p className="mt-2 text-sm text-muted">Sign-up opens soon.</p>
         <div className="mt-5 flex">
           <input type="email" disabled placeholder="Your email" aria-label="Email" className="min-w-0 flex-1 border border-line bg-surface px-4 py-3 text-sm" />
           <button disabled className="bg-ink px-6 text-xs uppercase tracking-widest text-paper opacity-40">Subscribe</button>

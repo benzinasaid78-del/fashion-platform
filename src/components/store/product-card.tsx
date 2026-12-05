@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Product } from "@/lib/types";
 import { discount, finalPrice, money, totalStock } from "@/lib/utils";
-import { Art } from "./art";
+import { ProductImage } from "./art";
 
 export function Price({ product, className = "" }: { product: Product; className?: string }) {
   const off = discount(product);
@@ -25,7 +25,7 @@ export function ProductCard({ product, base }: { product: Product; base: string 
     <Link href={`${base}/product/${product.slug}`} className="group block text-sm">
       <div className="relative aspect-[3/4] overflow-hidden">
         <div className="h-full transition-transform duration-500 group-hover:scale-105">
-          <Art shape={product.silhouette} color={product.colors[0].hex} label={product.name} />
+          <ProductImage src={product.images[0]} shape={product.silhouette} color={product.colors[0].hex} label={product.name} />
         </div>
         {(soldOut || product.isNew) && (
           <span className="absolute left-2 top-2 bg-surface px-2 py-1 text-[10px] uppercase tracking-widest">{soldOut ? "Sold out" : "New"}</span>
