@@ -9,8 +9,8 @@
   --color-line: #e3ded6;
   --color-beige: #e8dfd1;
   --color-sale: #8f2f22;
-  --font-display: "Cormorant Garamond", "Times New Roman", serif;
-  --font-sans: "Jost", system-ui, sans-serif;
+  --font-display: "Lora", Georgia, "Times New Roman", serif;
+  --font-sans: "Lora", Georgia, "Times New Roman", serif;
 }
 
 body {
