@@ -28,7 +28,7 @@ export function Art({ shape, color, label, tone = 0 }: { shape: Silhouette; colo
 }
 
 /** Shows the uploaded photo, or the illustration when there is none. */
-export function ProductImage({ src, ...art }: { src?: string; shape: Silhouette; color: string; label: string; tone?: number }) {
+export function ProductImage({ src, imgClass = "", ...art }: { src?: string; imgClass?: string; shape: Silhouette; color: string; label: string; tone?: number }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return src ? <img src={src} alt={art.label} className="h-full w-full object-cover" /> : <Art {...art} />;
+  return src ? <img src={src} alt={art.label} className={`h-full w-full object-cover ${imgClass}`} /> : <Art {...art} />;
 }
