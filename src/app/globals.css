@@ -51,3 +51,5 @@ body {
   .reveal { opacity: 1; transform: none; transition: none; }
   .skeleton { animation: none; }
 }
+
+.late { opacity: 0; animation: fade-in 0.4s ease 0.5s forwards; }
