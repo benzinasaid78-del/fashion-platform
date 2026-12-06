@@ -70,3 +70,8 @@ body:has([data-zone="dark"]) .store-root {
   background: linear-gradient(#1a1a1d, #121214);
 }
 [data-zone="dark"] .zone-card img { object-fit: contain; mix-blend-mode: lighten; }
+
+/* Placeholder illustrations (products without a photo) become light line-art on the dark background. */
+[data-zone="dark"] svg[role="img"] > rect { fill: transparent; }
+[data-zone="dark"] svg[role="img"] > path { fill: #d9d4ca; stroke: none; }
+[data-zone="dark"] svg[role="img"] > ellipse { opacity: 0.35; }

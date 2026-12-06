@@ -58,7 +58,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   return (
     <DarkZone>
       <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_72%_35%,#3b3b40_0%,#17171a_55%,#0b0b0c_100%)]">
-        <div className="mx-auto grid min-h-[430px] max-w-7xl items-center px-5 py-14 sm:min-h-[520px] lg:px-8">
+        <div className="mx-auto grid min-h-[480px] max-w-7xl items-start px-5 py-14 sm:min-h-[520px] sm:items-center lg:px-8">
           <div className="relative z-10 max-w-[62%] sm:max-w-md">
             <h1 className="font-display text-[2.6rem] font-bold leading-[1.05] sm:text-7xl">{title}</h1>
             <p className="mt-3 hidden max-w-xs text-muted sm:block">Pisadas con carácter. Descubre la colección.</p>
@@ -68,7 +68,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         {lead && (
           <>
             <span aria-hidden className="pointer-events-none absolute bottom-10 right-[-6%] h-8 w-[66%] rounded-full bg-black/60 blur-2xl md:right-[6%] md:w-[46%]" />
-            <div className="pointer-events-none absolute bottom-12 right-[-10%] aspect-[4/3] w-[66%] md:right-[4%] md:w-[50%]">
+            <div className="pointer-events-none absolute bottom-6 right-[-8%] aspect-[4/3] w-[62%] md:right-[4%] md:w-[50%]">
               <ProductImage eager src={lead.images[0]} imgClass="object-contain mix-blend-lighten drop-shadow-2xl" shape={lead.silhouette} color={lead.colors[0].hex} label={lead.name} />
             </div>
           </>
