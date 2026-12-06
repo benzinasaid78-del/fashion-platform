@@ -36,7 +36,7 @@ export default async function Home({ params }: { params: Promise<{ store: string
           <Link href={`${base}/${store.hero.categorySlug}`} className="mt-8 self-start bg-ink px-10 py-4 text-xs uppercase tracking-[0.2em] text-paper">{store.hero.cta}</Link>
         </div>
         <div className="order-1 aspect-[4/5] max-md:landscape:aspect-[3/2] min-h-0 overflow-hidden md:order-2 md:aspect-auto md:overflow-visible">
-          <ProductImage src={store.hero.image} imgClass="object-top md:object-center" shape="jacket" color="#a98258" label={store.hero.title} tone={1} />
+          <ProductImage eager src={store.hero.image} imgClass="object-top md:object-center" shape="jacket" color="#a98258" label={store.hero.title} tone={1} />
         </div>
       </section>
 

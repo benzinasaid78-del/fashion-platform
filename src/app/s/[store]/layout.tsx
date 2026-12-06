@@ -6,8 +6,8 @@ import { Footer } from "@/components/store/footer";
 import { Header } from "@/components/store/header";
 import { getCategories, getStoreBySlug } from "@/lib/repository";
 
-// Always show the latest products and stock.
-export const dynamic = "force-dynamic";
+// Pages are cached for 30 s: fast for visitors, and changes from the dashboard appear within seconds.
+export const revalidate = 30;
 
 export async function generateMetadata({ params }: { params: Promise<{ store: string }> }): Promise<Metadata> {
   const store = await getStoreBySlug((await params).store);

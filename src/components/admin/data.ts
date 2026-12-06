@@ -23,11 +23,29 @@ export const slugify = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "")
 export const randomId = () => Math.random().toString(36).slice(2, 7);
 
 /** Uploads into this store's own folder and returns the public address. */
+/** Resizes to at most 1600 px and re-encodes as WebP, so photos weigh a few hundred KB instead of several MB. */
+async function shrink(file: File): Promise<Blob & { type: string }> {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k);
+    c.height = Math.round(bmp.height * k);
+    c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+    const blob: Blob | null = await new Promise((ok) => c.toBlob(ok, "image/webp", 0.82));
+    return blob && blob.type === "image/webp" && blob.size < file.size ? blob : file;
+  } catch {
+    return file; // never block an upload because of the optimisation
+  }
+}
+
 export async function uploadImage(sb: any, storeId: string, file: File): Promise<string> {
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Usa una imagen JPG, PNG o WebP.");
-  if (file.size > 5 * 1024 * 1024) throw new Error("La imagen supera 5 MB.");
-  const path = `${storeId}/${Date.now()}-${randomId()}.${file.type.split("/")[1]}`;
-  const { error } = await sb.storage.from("product-images").upload(path, file);
+  if (file.size > 25 * 1024 * 1024) throw new Error("La imagen supera 25 MB.");
+  const small = await shrink(file);
+  if (small.size > 5 * 1024 * 1024) throw new Error("La imagen supera 5 MB incluso reducida.");
+  const path = `${storeId}/${Date.now()}-${randomId()}.${small.type.split("/")[1]}`;
+  const { error } = await sb.storage.from("product-images").upload(path, small, { cacheControl: "31536000" });
   if (error) throw new Error(error.message);
   return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;
 }
