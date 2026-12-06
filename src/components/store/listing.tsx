@@ -7,7 +7,7 @@ import { ProductGrid } from "./product-card";
 const empty = { category: "", size: "", color: "", brand: "", max: "", inStock: false, sale: false };
 const unique = (list: string[]) => [...new Set(list)];
 
-export function Listing({ products, categories, base }: { products: Product[]; categories: Category[]; base: string }) {
+export function Listing({ products, categories, base, dark = false }: { products: Product[]; categories: Category[]; base: string; dark?: boolean }) {
   const [f, setF] = useState(empty);
   const [sort, setSort] = useState("newest");
   const [open, setOpen] = useState(false);
@@ -73,7 +73,7 @@ export function Listing({ products, categories, base }: { products: Product[]; c
         </div>
       )}
       <div className="pt-8">
-        {shown.length ? <ProductGrid products={shown} base={base} /> : <p className="py-20 text-center text-muted">No hay productos con esos filtros.</p>}
+        {shown.length ? <ProductGrid products={shown} base={base} dark={dark} /> : <p className="py-20 text-center text-muted">No hay productos con esos filtros.</p>}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { contacts } from "@/lib/utils";
+import { DarkZone, isShoes } from "@/components/store/dark-zone";
 import { ProductGrid } from "@/components/store/product-card";
 import { ProductView } from "@/components/store/product-view";
 import { getProducts, getStoreBySlug } from "@/lib/repository";
@@ -27,15 +28,17 @@ export default async function ProductPage({ params }: { params: Promise<{ store:
   const department = product.categoryId.split("-")[0];
   const related = products.filter((p) => p.id !== product.id && p.categoryId.startsWith(department)).slice(0, 4);
 
-  return (
+  const dark = isShoes(product.categoryId);
+  const page = (
     <div className="mx-auto max-w-7xl px-4 pt-6 lg:px-8">
       <ProductView key={product.id} product={product} contact={contacts(store)} />
       {related.length > 0 && (
         <section className="mt-20">
           <h2 className="mb-6 font-display text-3xl">También te puede gustar</h2>
-          <ProductGrid products={related} base={`/s/${store.slug}`} />
+          <ProductGrid products={related} base={`/s/${store.slug}`} dark={dark} />
         </section>
       )}
     </div>
   );
+  return dark ? <DarkZone>{page}</DarkZone> : page;
 }

@@ -48,12 +48,33 @@ export function ProductCard({ product, base }: { product: Product; base: string 
   );
 }
 
-export function ProductGrid({ products, base }: { products: Product[]; base: string }) {
+/** Dark rounded card: photo, then name and price on one line. */
+export function ProductTile({ product, base }: { product: Product; base: string }) {
+  const soldOut = totalStock(product) === 0;
   return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5">
+    <Link href={`${base}/product/${product.slug}`} className="group block rounded-2xl bg-surface p-2.5 transition-colors duration-500 hover:bg-[#1d1d1d] sm:p-3">
+      <div className="skeleton relative aspect-square overflow-hidden rounded-xl">
+        <div className="h-full transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]">
+          <ProductImage src={product.images[0]} shape={product.silhouette} color={product.colors[0].hex} label={product.name} />
+        </div>
+        {(soldOut || product.isNew) && (
+          <span className="absolute left-2 top-2 rounded-full bg-paper/80 px-2.5 py-1 text-[10px] uppercase tracking-widest backdrop-blur">{soldOut ? "Agotado" : "Nuevo"}</span>
+        )}
+      </div>
+      <div className="mt-3 flex flex-col gap-0.5 px-1 pb-1 text-xs uppercase tracking-wide sm:flex-row sm:items-baseline sm:justify-between sm:gap-2 sm:text-sm">
+        <span className="min-w-0 truncate">{product.name}</span>
+        <Price product={product} className="shrink-0 sm:justify-end" />
+      </div>
+    </Link>
+  );
+}
+
+export function ProductGrid({ products, base, dark = false }: { products: Product[]; base: string; dark?: boolean }) {
+  return (
+    <div className={dark ? "grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4" : "grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5"}>
       {products.map((p, i) => (
         <Reveal key={p.id} delay={(i % 4) * 90}>
-          <ProductCard product={p} base={base} />
+          {dark ? <ProductTile product={p} base={base} /> : <ProductCard product={p} base={base} />}
         </Reveal>
       ))}
     </div>
