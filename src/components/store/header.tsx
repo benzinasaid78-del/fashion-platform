@@ -41,11 +41,11 @@ export function Header({ name, logo, base, categories }: { logo?: string; name: 
       </div>
       <nav className="hidden justify-center gap-8 pb-3 text-xs uppercase tracking-widest lg:flex">
         {links.map((l) => (
-          <Link key={l.href} href={l.href} className="border-b border-transparent hover:border-ink">{l.label}</Link>
+          <Link key={l.href} href={l.href} className="lux-link border-b border-transparent hover:border-ink hover:opacity-70">{l.label}</Link>
         ))}
       </nav>
       {open && (
-        <nav className="h-[calc(100dvh-65px)] overflow-y-auto border-t border-line px-4 py-4 lg:hidden">
+        <nav className="menu-in h-[calc(100dvh-65px)] overflow-y-auto border-t border-line px-4 py-4 lg:hidden">
           {searchForm}
           {links.map((l) => (
             <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block border-b border-line py-4 font-display text-2xl">{l.label}</Link>

@@ -23,3 +23,31 @@ body {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
+
+/* ---- Motion: slow, soft, never flashy ---- */
+:root { --ease-lux: cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.skeleton {
+  background: linear-gradient(100deg, #ece6dc 30%, #f5f1ea 50%, #ece6dc 70%) 0 0 / 200% 100%;
+  animation: shimmer 2.2s linear infinite;
+}
+
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.9s var(--ease-lux), transform 0.9s var(--ease-lux); }
+.reveal.is-in { opacity: 1; transform: none; }
+
+.lux-link { transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease, opacity 0.3s ease; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-in { animation: page-in 0.7s var(--ease-lux) both; }
+  .rise { animation: page-in 0.9s var(--ease-lux) both; animation-delay: var(--d, 0s); }
+  .menu-in { animation: fade-in 0.35s ease both; }
+  html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .skeleton { animation: none; }
+}

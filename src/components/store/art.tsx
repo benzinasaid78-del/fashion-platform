@@ -1,4 +1,6 @@
+"use client";
 // Placeholder illustrations used until real product photos are uploaded.
+import { useEffect, useRef, useState } from "react";
 import type { Silhouette } from "@/lib/types";
 
 const shapes: Record<Silhouette, string> = {
@@ -29,6 +31,24 @@ export function Art({ shape, color, label, tone = 0 }: { shape: Silhouette; colo
 
 /** Shows the uploaded photo, or the illustration when there is none. */
 export function ProductImage({ src, imgClass = "", eager = false, ...art }: { src?: string; imgClass?: string; eager?: boolean; shape: Silhouette; color: string; label: string; tone?: number }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return src ? <img src={src} alt={art.label} loading={eager ? "eager" : "lazy"} decoding="async" fetchPriority={eager ? "high" : "auto"} className={`h-full w-full object-cover ${imgClass}`} /> : <Art {...art} />;
+  const ref = useRef<HTMLImageElement>(null);
+  const [ready, setReady] = useState(false);
+  // a photo that was already cached never fires onLoad again
+  useEffect(() => {
+    if (ref.current?.complete) setReady(true);
+  }, [src]);
+  if (!src) return <Art {...art} />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      ref={ref}
+      src={src}
+      alt={art.label}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      fetchPriority={eager ? "high" : "auto"}
+      onLoad={() => setReady(true)}
+      className={`h-full w-full object-cover transition-opacity duration-700 ease-out ${ready ? "opacity-100" : "opacity-0"} ${imgClass}`}
+    />
+  );
 }
