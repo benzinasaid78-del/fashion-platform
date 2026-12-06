@@ -48,7 +48,7 @@ export function ProductImage({ src, imgClass = "", eager = false, ...art }: { sr
       decoding="async"
       fetchPriority={eager ? "high" : "auto"}
       onLoad={() => setReady(true)}
-      className={`h-full w-full object-cover transition-opacity duration-700 ease-out ${ready ? "opacity-100" : "opacity-0"} ${imgClass}`}
+      className={`h-full w-full ${imgClass.includes("object-contain") ? "" : "object-cover"} transition-opacity duration-700 ease-out ${ready ? "opacity-100" : "opacity-0"} ${imgClass}`}
     />
   );
 }

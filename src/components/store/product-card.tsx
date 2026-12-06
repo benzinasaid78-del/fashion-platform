@@ -48,22 +48,27 @@ export function ProductCard({ product, base }: { product: Product; base: string 
   );
 }
 
-/** Dark rounded card: photo, then name and price on one line. */
+/** Dark card: shoe on a soft floor shadow, then name (left) and price (right). */
 export function ProductTile({ product, base }: { product: Product; base: string }) {
   const soldOut = totalStock(product) === 0;
+  const off = discount(product);
   return (
-    <Link href={`${base}/product/${product.slug}`} className="group block rounded-2xl bg-surface p-2.5 transition-colors duration-500 hover:bg-[#1d1d1d] sm:p-3">
-      <div className="skeleton relative aspect-square overflow-hidden rounded-xl">
-        <div className="h-full transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]">
-          <ProductImage src={product.images[0]} shape={product.silhouette} color={product.colors[0].hex} label={product.name} />
+    <Link href={`${base}/product/${product.slug}`} className="group block rounded-3xl border border-white/10 bg-gradient-to-b from-[#1a1a1d] to-[#121214] p-3 transition-colors duration-500 hover:border-white/25">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+        <div className="h-full transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]">
+          <ProductImage src={product.images[0]} imgClass="object-contain mix-blend-lighten" shape={product.silhouette} color={product.colors[0].hex} label={product.name} />
         </div>
+        <span aria-hidden className="pointer-events-none absolute inset-x-[14%] bottom-1.5 h-2.5 rounded-full bg-black/50 blur-md" />
         {(soldOut || product.isNew) && (
-          <span className="absolute left-2 top-2 rounded-full bg-paper/80 px-2.5 py-1 text-[10px] uppercase tracking-widest backdrop-blur">{soldOut ? "Agotado" : "Nuevo"}</span>
+          <span className="absolute left-1 top-1 rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-[10px] uppercase tracking-widest backdrop-blur">{soldOut ? "Agotado" : "Nuevo"}</span>
         )}
       </div>
-      <div className="mt-3 flex flex-col gap-0.5 px-1 pb-1 text-xs uppercase tracking-wide sm:flex-row sm:items-baseline sm:justify-between sm:gap-2 sm:text-sm">
-        <span className="min-w-0 truncate">{product.name}</span>
-        <Price product={product} className="shrink-0 sm:justify-end" />
+      <div className="mt-3 flex items-start justify-between gap-2 px-1 pb-1 font-bold uppercase leading-snug">
+        <span className="min-w-0 text-[13px] sm:text-base">{product.name}</span>
+        <span className="shrink-0 text-right text-[15px] sm:text-lg">
+          <span className={off ? "text-sale" : ""}>{money(finalPrice(product))}</span>
+          {off > 0 && <s className="block text-[11px] font-normal text-muted">{money(product.price)}</s>}
+        </span>
       </div>
     </Link>
   );

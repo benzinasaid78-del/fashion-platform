@@ -38,24 +38,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const dark = isShoes(slug);
   const lead = products[0];
   const page = (
-    <div className="mx-auto max-w-7xl px-4 pt-10 lg:px-8">
-      {dark ? (
-        <section className="grid grid-cols-[1.15fr_1fr] items-center gap-4 overflow-hidden rounded-3xl bg-surface p-5 sm:p-8 md:gap-10 md:p-12">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.3em] text-muted sm:text-xs">{store.name}</p>
-            <h1 className="mt-2 font-display text-4xl leading-tight sm:text-6xl">{title}</h1>
-            <p className="mt-3 hidden max-w-sm text-muted sm:block">Pisadas con carácter. Descubre la colección.</p>
-            <a href="#productos" className="lux-link mt-5 inline-flex items-center gap-2 rounded-full border border-ink px-5 py-2.5 text-sm hover:bg-ink hover:text-paper">Ver colección <span aria-hidden>→</span></a>
-          </div>
-          {lead && (
-            <div className="skeleton aspect-square overflow-hidden rounded-2xl md:aspect-[16/10]">
-              <ProductImage eager src={lead.images[0]} shape={lead.silhouette} color={lead.colors[0].hex} label={lead.name} />
-            </div>
-          )}
-        </section>
-      ) : (
-        <h1 className="font-display text-5xl">{title}</h1>
-      )}
+    <div className={`mx-auto max-w-7xl px-4 lg:px-8 ${dark ? "pt-6" : "pt-10"}`}>
+      {!dark && <h1 className="font-display text-5xl">{title}</h1>}
       {subs.length > 0 && (
         <nav className="mt-5 flex gap-5 overflow-x-auto whitespace-nowrap pb-2 text-sm">
           <Link href={`${base}/${parentId}`} className={slug === parentId ? "underline" : "text-muted"}>Todo</Link>
@@ -70,5 +54,28 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       </div>
     </div>
   );
-  return dark ? <DarkZone>{page}</DarkZone> : page;
+  if (!dark) return page;
+  return (
+    <DarkZone>
+      <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_72%_35%,#3b3b40_0%,#17171a_55%,#0b0b0c_100%)]">
+        <div className="mx-auto grid min-h-[430px] max-w-7xl items-center px-5 py-14 sm:min-h-[520px] lg:px-8">
+          <div className="relative z-10 max-w-[62%] sm:max-w-md">
+            <h1 className="font-display text-[2.6rem] font-bold leading-[1.05] sm:text-7xl">{title}</h1>
+            <p className="mt-3 hidden max-w-xs text-muted sm:block">Pisadas con carácter. Descubre la colección.</p>
+            <a href="#productos" className="lux-link mt-8 inline-flex items-center gap-3 rounded-full border-2 border-white/20 px-7 py-3.5 text-lg font-medium hover:border-white/60">Ver colección <span aria-hidden>→</span></a>
+          </div>
+        </div>
+        {lead && (
+          <>
+            <span aria-hidden className="pointer-events-none absolute bottom-10 right-[-6%] h-8 w-[66%] rounded-full bg-black/60 blur-2xl md:right-[6%] md:w-[46%]" />
+            <div className="pointer-events-none absolute bottom-12 right-[-10%] aspect-[4/3] w-[66%] md:right-[4%] md:w-[50%]">
+              <ProductImage eager src={lead.images[0]} imgClass="object-contain mix-blend-lighten drop-shadow-2xl" shape={lead.silhouette} color={lead.colors[0].hex} label={lead.name} />
+            </div>
+          </>
+        )}
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0b0b0c] to-transparent" />
+      </section>
+      {page}
+    </DarkZone>
+  );
 }

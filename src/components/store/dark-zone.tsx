@@ -14,7 +14,7 @@ const dark = {
 /** Shoes: a dark, full-width band between the light header and footer. */
 export function DarkZone({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-[70vh] bg-paper pb-20 text-ink" style={dark}>
+    <div data-zone="dark" className="min-h-[70vh] bg-paper pb-20 text-ink" style={dark}>
       {children}
     </div>
   );

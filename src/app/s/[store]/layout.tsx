@@ -23,7 +23,7 @@ export default async function StoreLayout({ children, params }: { children: Reac
   const { whatsapp } = contacts(store);
   return (
     // the owner's brand colours override the design tokens
-    <div className="bg-paper text-ink" style={{ "--color-ink": store.colors.ink, "--color-paper": store.colors.paper, "--color-beige": store.colors.accent } as CSSProperties}>
+    <div className="store-root bg-paper text-ink" style={{ "--color-ink": store.colors.ink, "--color-paper": store.colors.paper, "--color-beige": store.colors.accent } as CSSProperties}>
       <Header logo={store.logo} name={store.name} base={base} categories={categories} />
       <main>{children}</main>
       <Footer store={store} base={base} categories={categories} />

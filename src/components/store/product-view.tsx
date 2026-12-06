@@ -37,7 +37,7 @@ export function ProductView({ product, contact }: { product: Product; contact: {
   return (
     <div className="grid gap-8 md:grid-cols-[1.3fr_1fr]">
       <div>
-        <div className="skeleton aspect-[3/4] overflow-hidden">
+        <div className="skeleton zone-card aspect-[3/4] overflow-hidden">
           <ProductImage key={product.images[image] ?? image} src={product.images[image]} shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
         </div>
         {product.images.length > 1 && (

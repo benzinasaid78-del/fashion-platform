@@ -53,3 +53,20 @@ body {
 }
 
 .late { opacity: 0; animation: fade-in 0.4s ease 0.5s forwards; }
+
+/* Dark zone (shoes): while such a page is shown, the whole store frame turns dark with it. */
+body:has([data-zone="dark"]) .store-root {
+  --color-paper: #0b0b0c !important;
+  --color-ink: #f5f3ef !important;
+  --color-surface: #161618 !important;
+  --color-muted: #9b978f !important;
+  --color-line: #2a2a2d !important;
+  --color-beige: #1c1c1f !important;
+  --color-sale: #f08a73 !important;
+}
+[data-zone="dark"] .zone-card {
+  border-radius: 1.5rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: linear-gradient(#1a1a1d, #121214);
+}
+[data-zone="dark"] .zone-card img { object-fit: contain; mix-blend-mode: lighten; }
