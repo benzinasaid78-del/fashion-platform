@@ -68,7 +68,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         {lead && (
           <>
             <span aria-hidden className="pointer-events-none absolute bottom-10 right-[-6%] h-8 w-[66%] rounded-full bg-black/60 blur-2xl md:right-[6%] md:w-[46%]" />
-            <div className="pointer-events-none absolute bottom-6 right-[-8%] aspect-[4/3] w-[62%] md:right-[4%] md:w-[50%]">
+            <div className="pointer-events-none absolute bottom-6 right-[1%] aspect-[4/3] w-[58%] md:right-[4%] md:w-[50%]">
               <ProductImage eager src={lead.images[0]} imgClass="object-contain mix-blend-lighten drop-shadow-2xl" shape={lead.silhouette} color={lead.colors[0].hex} label={lead.name} />
             </div>
           </>

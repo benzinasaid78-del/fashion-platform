@@ -47,9 +47,9 @@ export default async function Home({ params }: { params: Promise<{ store: string
           const sample = products.find((p) => p.categoryId.startsWith(slug));
           return category && sample ? (
             <Reveal key={slug} delay={i * 90}>
-              <Link href={`${base}/${slug}`} className="group relative block aspect-[3/4] overflow-hidden">
+              <Link href={`${base}/${slug}`} className={`group relative block aspect-[3/4] overflow-hidden ${slug === "shoes" ? "bg-beige" : ""}`}>
                 <div className="h-full transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]">
-                  <ProductImage src={sample.images[0]} shape={sample.silhouette} color={sample.colors[0].hex} label={category.name} tone={i} />
+                  <ProductImage imgClass={slug === "shoes" ? "object-contain mix-blend-multiply p-2" : ""} src={sample.images[0]} shape={sample.silhouette} color={sample.colors[0].hex} label={category.name} tone={i} />
                 </div>
                 <span className="lux-link absolute bottom-3 left-3 bg-surface px-4 py-2 text-xs uppercase tracking-widest group-hover:bg-ink group-hover:text-paper">{category.name}</span>
               </Link>

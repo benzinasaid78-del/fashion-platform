@@ -1,3 +1,4 @@
+import { cutoutLightBackground } from "@/lib/cutout";
 import { unwrap } from "./context";
 
 export async function loadCategories(sb: any, storeId: string): Promise<any[]> {
@@ -39,12 +40,21 @@ async function shrink(file: File): Promise<Blob & { type: string }> {
   }
 }
 
-export async function uploadImage(sb: any, storeId: string, file: File): Promise<string> {
+/** cutout: removes a plain light background (for shoes on the dark page). Falls back to a normal upload if the photo has none. */
+export async function uploadImage(sb: any, storeId: string, file: File, opts: { cutout?: boolean } = {}): Promise<string> {
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Usa una imagen JPG, PNG o WebP.");
   if (file.size > 25 * 1024 * 1024) throw new Error("La imagen supera 25 MB.");
-  const small = await shrink(file);
+  let small: Blob | null = null;
+  if (opts.cutout) {
+    try {
+      small = await cutoutLightBackground(file);
+    } catch {
+      small = null;
+    }
+  }
+  if (!small) small = await shrink(file);
   if (small.size > 5 * 1024 * 1024) throw new Error("La imagen supera 5 MB incluso reducida.");
-  const path = `${storeId}/${Date.now()}-${randomId()}.${small.type.split("/")[1]}`;
+  const path = `${storeId}/${Date.now()}-${randomId()}.${small.type.split("/")[1] || "jpeg"}`;
   const { error } = await sb.storage.from("product-images").upload(path, small, { cacheControl: "31536000" });
   if (error) throw new Error(error.message);
   return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;

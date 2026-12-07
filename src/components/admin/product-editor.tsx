@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { unwrap, useAction, useAdmin } from "./context";
-import { categoryLabel, randomId, slugify } from "./data";
+import { categoryLabel, randomId, slugify, uploadImage } from "./data";
 import { button, Field, ghost, input, Panel } from "./ui";
 
 const SHAPES = ["tee", "shirt", "dress", "knit", "jacket", "trousers", "skirt", "shoe", "bag", "belt", "hat", "watch"];
@@ -32,6 +32,12 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
   const [stock, setStock] = useState<Record<string, string>>({});
   const [images, setImages] = useState<string[]>(product?.images ?? []);
   const { busy, run, feedback } = useAction();
+  // shoes live on a dark page: offer to remove a plain white photo background, on by default for them
+  const chosen = categories.find((c) => c.id === f.category_id);
+  const parent = categories.find((c) => c.id === chosen?.parent_id);
+  const isShoe = [chosen?.slug, parent?.slug].some((s) => s === "shoes" || s?.startsWith("shoes-"));
+  const [cutPref, setCutPref] = useState<boolean | null>(null);
+  const cut = cutPref ?? isShoe;
 
   const set = (patch: Partial<typeof f>) => setF((old) => ({ ...old, ...patch }));
   const sizes = [...new Set(sizeText.split(",").map((s) => s.trim()).filter(Boolean))];
@@ -43,12 +49,8 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
     if (!files?.length) return;
     run(async () => {
       for (const file of Array.from(files)) {
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error(`${file.name}: usa JPG, PNG o WebP.`);
-        if (file.size > 5 * 1024 * 1024) throw new Error(`${file.name}: supera 5 MB.`);
-        const path = `${store.id}/${Date.now()}-${randomId()}.${file.type.split("/")[1]}`;
-        const { error } = await sb.storage.from("product-images").upload(path, file);
-        if (error) throw new Error(error.message);
-        const url = sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+        // resized, converted and (for shoes) cut out in the browser before uploading
+        const url = await uploadImage(sb, store.id, file, { cutout: cut });
         setImages((list) => [...list, url]);
       }
     }, "Fotos subidas. Pulsa Guardar para conservarlas.");
@@ -139,6 +141,10 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
             </div>
           ))}
         </div>
+        <label className="mt-3 flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1" checked={cut} onChange={(e) => setCutPref(e.target.checked)} />
+          <span>Quitar el fondo blanco de la foto (recomendado para calzado). Si la foto no tiene un fondo blanco liso, se sube tal cual.</span>
+        </label>
         <input className="mt-3 text-sm" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
       </Panel>
 
