@@ -65,7 +65,9 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
       if (f.sale_price !== "" && Number(f.sale_price) >= Number(f.price)) throw new Error("El precio rebajado debe ser menor que el precio.");
       const rows = named.flatMap((c) =>
         sizes.map((size) => {
-          const units = Number(stock[key(c.name, size)] || 0);
+          const old = existing(c.name, size);
+          const typed = stock[key(c.name, size)];
+          const units = Number(typed === undefined || typed === "" ? (old ? old.stock : 0) : typed);
           if (!Number.isInteger(units) || units < 0) throw new Error("El stock debe ser un número entero, 0 o más.");
           return { color: c.name, color_hex: c.hex, size, stock: units };
         }),
@@ -88,6 +90,13 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
           p_variants: rows,
         }),
       );
+      // stock of combinations that already existed is changed one by one, so every change is logged in Inventario
+      for (const r of rows) {
+        const old = existing(r.color, r.size);
+        if (old && r.stock !== old.stock) {
+          unwrap(await sb.rpc("adjust_stock", { p_variant: old.id, p_delta: r.stock - old.stock, p_reason: "Cambio desde la ficha del producto" }));
+        }
+      }
     }, "Guardado");
     if (ok) onDone(true);
   }
@@ -166,14 +175,14 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
       </Panel>
 
       <Panel title="Stock por combinación">
-        <p className="mb-3 text-xs text-muted">Indica el stock inicial de las combinaciones nuevas. El stock existente se cambia en Inventario, para que quede registrado.</p>
+        <p className="mb-3 text-xs text-muted">Escribe las unidades de cada combinación. Los cambios de stock quedan registrados en el historial de Inventario.</p>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
           {named.flatMap((c) =>
             sizes.map((size) => {
               const v = existing(c.name, size);
               return (
                 <Field key={key(c.name, size)} label={`${c.name} / ${size}`}>
-                  <input className={input} type="number" min="0" step="1" inputMode="numeric" placeholder="0" disabled={Boolean(v)} value={v ? v.stock : stock[key(c.name, size)] ?? ""} onChange={(e) => setStock({ ...stock, [key(c.name, size)]: e.target.value })} />
+                  <input className={input} type="number" min="0" step="1" inputMode="numeric" placeholder="0" value={stock[key(c.name, size)] ?? (v ? String(v.stock) : "")} onChange={(e) => setStock({ ...stock, [key(c.name, size)]: e.target.value })} />
                 </Field>
               );
             }),
