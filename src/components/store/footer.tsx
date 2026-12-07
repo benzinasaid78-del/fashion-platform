@@ -5,7 +5,7 @@ import { contacts } from "@/lib/utils";
 export function Footer({ store, base, categories }: { store: Store; base: string; categories: Category[] }) {
   return (
     <footer className="mt-24 border-t border-line">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 text-sm md:grid-cols-3 lg:px-8">
+      <div className="mx-auto grid max-w-none gap-10 px-4 py-14 text-sm md:grid-cols-3 lg:px-8 xl:px-12">
         <div>
           <p className="font-display text-3xl tracking-[0.3em]">{store.name}</p>
           <p className="mt-3 text-muted">{store.tagline}</p>

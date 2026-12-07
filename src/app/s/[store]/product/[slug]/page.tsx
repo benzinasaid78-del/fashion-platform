@@ -30,7 +30,7 @@ export default async function ProductPage({ params }: { params: Promise<{ store:
 
   const dark = isShoes(product.categoryId);
   const page = (
-    <div className="mx-auto max-w-7xl px-4 pt-6 lg:px-8">
+    <div className="mx-auto max-w-none px-4 pt-6 lg:px-8 xl:px-12">
       <ProductView key={product.id} product={product} contact={contacts(store)} />
       {related.length > 0 && (
         <section className="mt-20">

@@ -11,7 +11,7 @@ import { discount } from "@/lib/utils";
 function Section({ title, href, products, base }: { title: string; href: string; products: Product[]; base: string }) {
   if (!products.length) return null;
   return (
-    <section className="mx-auto mt-20 max-w-7xl px-4 lg:px-8">
+    <section className="mx-auto mt-20 max-w-none px-4 lg:px-8 xl:px-12">
       <Reveal className="mb-6 flex items-end justify-between">
         <h2 className="font-display text-4xl">{title}</h2>
         <Link href={href} className="lux-link text-xs uppercase tracking-widest underline underline-offset-4 hover:opacity-60">Ver todo</Link>
@@ -41,7 +41,7 @@ export default async function Home({ params }: { params: Promise<{ store: string
         </div>
       </section>
 
-      <section className="mx-auto mt-16 grid max-w-7xl grid-cols-2 gap-3 px-4 md:grid-cols-4 lg:px-8">
+      <section className="mx-auto mt-16 grid max-w-none grid-cols-2 gap-3 px-4 md:grid-cols-4 lg:px-8 xl:px-12">
         {store.featuredCategorySlugs.map((slug, i) => {
           const category = categories.find((c) => c.slug === slug);
           const sample = products.find((p) => p.categoryId.startsWith(slug));

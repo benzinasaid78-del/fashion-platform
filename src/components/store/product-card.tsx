@@ -76,7 +76,7 @@ export function ProductTile({ product, base }: { product: Product; base: string 
 
 export function ProductGrid({ products, base, dark = false }: { products: Product[]; base: string; dark?: boolean }) {
   return (
-    <div className={dark ? "grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4" : "grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5"}>
+    <div className={dark ? "grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4 2xl:grid-cols-5" : "grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 2xl:grid-cols-5"}>
       {products.map((p, i) => (
         <Reveal key={p.id} delay={(i % 4) * 90}>
           {dark ? <ProductTile product={p} base={base} /> : <ProductCard product={p} base={base} />}

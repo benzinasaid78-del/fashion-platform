@@ -38,7 +38,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const dark = isShoes(slug);
   const lead = products[0];
   const page = (
-    <div className={`mx-auto max-w-7xl px-4 lg:px-8 ${dark ? "pt-6" : "pt-10"}`}>
+    <div className={`mx-auto max-w-none px-4 lg:px-8 xl:px-12 ${dark ? "pt-6" : "pt-10"}`}>
       {!dark && <h1 className="font-display text-5xl">{title}</h1>}
       {subs.length > 0 && (
         <nav className="mt-5 flex gap-5 overflow-x-auto whitespace-nowrap pb-2 text-sm">
@@ -58,7 +58,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   return (
     <DarkZone>
       <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_72%_35%,#3b3b40_0%,#17171a_55%,#0b0b0c_100%)]">
-        <div className="mx-auto grid min-h-[480px] max-w-7xl items-start px-5 py-14 sm:min-h-[520px] sm:items-center lg:px-8">
+        <div className="mx-auto grid min-h-[480px] max-w-none items-start px-5 py-14 sm:min-h-[520px] sm:items-center lg:px-8 xl:px-12">
           <div className="relative z-10 max-w-[62%] sm:max-w-md">
             <h1 className="font-display text-[2.6rem] font-bold leading-[1.05] sm:text-7xl">{title}</h1>
             <p className="mt-3 hidden max-w-xs text-muted sm:block">Pisadas con carácter. Descubre la colección.</p>

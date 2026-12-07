@@ -30,7 +30,7 @@ export function Header({ name, logo, base, categories }: { logo?: string; name: 
 
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-paper">
-      <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 py-4 lg:px-8">
+      <div className="mx-auto grid max-w-none grid-cols-[1fr_auto_1fr] items-center px-4 py-4 lg:px-8 xl:px-12">
         <button onClick={() => setOpen(!open)} aria-expanded={open} className="justify-self-start text-xs uppercase tracking-widest lg:invisible">
           {open ? "Cerrar" : "Menú"}
         </button>
