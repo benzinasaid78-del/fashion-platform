@@ -67,3 +67,6 @@ body:has([data-zone="shoes"]) .store-root {
 /* White studio photos melt into the light-grey panels (multiply makes white disappear). */
 [data-zone="shoes"] .zone-card { border-radius: 1.25rem; background: #f4f4f4; }
 [data-zone="shoes"] .zone-card img { object-fit: contain; mix-blend-mode: multiply; }
+
+/* Photos: the soft panel behind them is transparent inside the shoes zone, which has its own light-grey panels. */
+[data-zone="shoes"] .photo-panel { background: transparent !important; }

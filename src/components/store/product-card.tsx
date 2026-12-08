@@ -28,8 +28,10 @@ export function ProductCard({ product, base }: { product: Product; base: string 
         <div className="h-full transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]">
           <ProductImage src={product.images[0]} shape={product.silhouette} color={product.colors[0].hex} label={product.name} />
           {product.images[1] && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={product.images[1]} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 ease-out md:group-hover:opacity-100" />
+            <div className="absolute inset-0 bg-[#efebe4] opacity-0 transition-opacity duration-700 ease-out md:group-hover:opacity-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={product.images[1]} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain mix-blend-multiply" />
+            </div>
           )}
         </div>
         {(soldOut || product.isNew) && (

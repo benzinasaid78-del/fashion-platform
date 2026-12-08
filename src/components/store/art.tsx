@@ -30,6 +30,10 @@ export function Art({ shape, color, label, tone = 0 }: { shape: Silhouette; colo
 }
 
 /** Shows the uploaded photo, or the illustration when there is none. */
+/**
+ * A product photo is always shown whole, never cropped: it is fitted inside its frame on a soft panel,
+ * and a white photo background melts into that panel. Banner photos (imgClass with its own object-*) still fill their frame.
+ */
 export function ProductImage({ src, imgClass = "", eager = false, ...art }: { src?: string; imgClass?: string; eager?: boolean; shape: Silhouette; color: string; label: string; tone?: number }) {
   const ref = useRef<HTMLImageElement>(null);
   const [ready, setReady] = useState(false);
@@ -38,17 +42,20 @@ export function ProductImage({ src, imgClass = "", eager = false, ...art }: { sr
     if (ref.current?.complete) setReady(true);
   }, [src]);
   if (!src) return <Art {...art} />;
+  const fills = /(^|\s)(md:)?object-(cover|top|bottom|left|right|center)/.test(imgClass);
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      ref={ref}
-      src={src}
-      alt={art.label}
-      loading={eager ? "eager" : "lazy"}
-      decoding="async"
-      fetchPriority={eager ? "high" : "auto"}
-      onLoad={() => setReady(true)}
-      className={`h-full w-full ${imgClass.includes("object-contain") ? "" : "object-cover"} transition-opacity duration-700 ease-out ${ready ? "opacity-100" : "opacity-0"} ${imgClass}`}
-    />
+    <div className={`photo-panel h-full w-full ${!fills && ready ? "bg-[#efebe4]" : ""}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={ref}
+        src={src}
+        alt={art.label}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        fetchPriority={eager ? "high" : "auto"}
+        onLoad={() => setReady(true)}
+        className={`h-full w-full ${fills ? "object-cover" : "object-contain mix-blend-multiply"} transition-opacity duration-700 ease-out ${ready ? "opacity-100" : "opacity-0"} ${imgClass}`}
+      />
+    </div>
   );
 }
