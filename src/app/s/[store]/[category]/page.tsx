@@ -57,23 +57,19 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   if (!dark) return page;
   return (
     <DarkZone>
-      <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_72%_35%,#3b3b40_0%,#17171a_55%,#0b0b0c_100%)]">
-        <div className="mx-auto grid min-h-[480px] max-w-none items-start px-5 py-14 sm:min-h-[520px] sm:items-center lg:px-8 xl:px-12">
-          <div className="relative z-10 max-w-[62%] sm:max-w-md">
-            <h1 className="font-display text-[2.6rem] font-bold leading-[1.05] sm:text-7xl">{title}</h1>
+      <section className="relative overflow-hidden bg-surface">
+        <div className="mx-auto grid min-h-[360px] max-w-none items-start px-5 py-12 sm:min-h-[460px] sm:items-center lg:px-8 xl:px-12">
+          <div className="relative z-10 max-w-[58%] sm:max-w-md">
+            <h1 className="font-display text-[2.4rem] font-bold leading-[1.05] sm:text-7xl">{title}</h1>
             <p className="mt-3 hidden max-w-xs text-muted sm:block">Pisadas con carácter. Descubre la colección.</p>
-            <a href="#productos" className="lux-link mt-8 inline-flex items-center gap-3 rounded-full border-2 border-white/20 px-7 py-3.5 text-lg font-medium hover:border-white/60">Ver colección <span aria-hidden>→</span></a>
+            <a href="#productos" className="lux-link mt-7 inline-flex items-center gap-3 rounded-full bg-ink px-7 py-3.5 text-base font-medium text-paper hover:opacity-80">Ver colección <span aria-hidden>→</span></a>
           </div>
         </div>
         {lead && (
-          <>
-            <span aria-hidden className="pointer-events-none absolute bottom-10 right-[-6%] h-8 w-[66%] rounded-full bg-black/60 blur-2xl md:right-[6%] md:w-[46%]" />
-            <div className="pointer-events-none absolute bottom-6 right-[1%] aspect-[4/3] w-[58%] md:right-[4%] md:w-[50%]">
-              <ProductImage eager src={lead.images[0]} imgClass="object-contain mix-blend-lighten drop-shadow-2xl" shape={lead.silhouette} color={lead.colors[0].hex} label={lead.name} />
-            </div>
-          </>
+          <div className="zone-card pointer-events-none absolute bottom-4 right-[-6%] aspect-[4/3] w-[62%] !bg-transparent md:right-[4%] md:w-[50%]">
+            <ProductImage eager src={lead.images[0]} imgClass="object-contain" shape={lead.silhouette} color={lead.colors[0].hex} label={lead.name} />
+          </div>
         )}
-        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0b0b0c] to-transparent" />
       </section>
       {page}
     </DarkZone>

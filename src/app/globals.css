@@ -54,24 +54,16 @@ body {
 
 .late { opacity: 0; animation: fade-in 0.4s ease 0.5s forwards; }
 
-/* Dark zone (shoes): while such a page is shown, the whole store frame turns dark with it. */
-body:has([data-zone="dark"]) .store-root {
-  --color-paper: #0b0b0c !important;
-  --color-ink: #f5f3ef !important;
-  --color-surface: #161618 !important;
-  --color-muted: #9b978f !important;
-  --color-line: #2a2a2d !important;
-  --color-beige: #1c1c1f !important;
-  --color-sale: #f08a73 !important;
+/* Shoes zone: while a shoe page is shown, the whole store frame turns clean white, light grey and black. */
+body:has([data-zone="shoes"]) .store-root {
+  --color-paper: #ffffff !important;
+  --color-ink: #111111 !important;
+  --color-surface: #f4f4f4 !important;
+  --color-muted: #6b6b6b !important;
+  --color-line: #dedede !important;
+  --color-beige: #f4f4f4 !important;
+  --color-sale: #c8372d !important;
 }
-[data-zone="dark"] .zone-card {
-  border-radius: 1.5rem;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  background: linear-gradient(#1a1a1d, #121214);
-}
-[data-zone="dark"] .zone-card img { object-fit: contain; mix-blend-mode: lighten; }
-
-/* Placeholder illustrations (products without a photo) become light line-art on the dark background. */
-[data-zone="dark"] svg[role="img"] > rect { fill: transparent; }
-[data-zone="dark"] svg[role="img"] > path { fill: #d9d4ca; stroke: none; }
-[data-zone="dark"] svg[role="img"] > ellipse { opacity: 0.35; }
+/* White studio photos melt into the light-grey panels (multiply makes white disappear). */
+[data-zone="shoes"] .zone-card { border-radius: 1.25rem; background: #f4f4f4; }
+[data-zone="shoes"] .zone-card img { object-fit: contain; mix-blend-mode: multiply; }
