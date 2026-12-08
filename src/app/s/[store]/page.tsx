@@ -29,15 +29,12 @@ export default async function Home({ params }: { params: Promise<{ store: string
 
   return (
     <>
-      <section className="grid bg-beige md:min-h-[75vh] md:grid-cols-2">
-        <div className="rise order-2 flex flex-col justify-center px-6 py-12 md:order-1 lg:px-20">
+      <section className="bg-beige">
+        <div className="rise mx-auto flex min-h-[48vh] max-w-3xl flex-col items-center justify-center px-6 py-16 text-center sm:py-24">
           <p className="text-xs uppercase tracking-[0.3em]">{store.hero.eyebrow}</p>
-          <h1 className="mt-4 font-display text-6xl leading-none lg:text-8xl">{store.hero.title}</h1>
-          <p className="mt-6 max-w-sm text-muted">{store.hero.text}</p>
-          <Link href={`${base}/${store.hero.categorySlug}`} className="lux-link mt-8 self-start bg-ink px-10 py-4 text-xs uppercase tracking-[0.2em] text-paper hover:opacity-80">{store.hero.cta}</Link>
-        </div>
-        <div className="skeleton order-1 aspect-[4/5] max-md:landscape:aspect-[3/2] min-h-0 overflow-hidden md:order-2 md:aspect-auto md:overflow-visible">
-          <ProductImage eager src={store.hero.image} imgClass="object-top md:object-center" shape="jacket" color="#a98258" label={store.hero.title} tone={1} />
+          <h1 className="mt-4 font-display text-5xl leading-[1.05] sm:text-7xl lg:text-8xl">{store.hero.title}</h1>
+          <p className="mt-6 max-w-md text-muted">{store.hero.text}</p>
+          <Link href={`${base}/${store.hero.categorySlug}`} className="lux-link mt-9 bg-ink px-10 py-4 text-xs uppercase tracking-[0.2em] text-paper hover:opacity-80">{store.hero.cta}</Link>
         </div>
       </section>
 

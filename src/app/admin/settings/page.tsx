@@ -83,7 +83,7 @@ export default function SettingsPage() {
         </Field>
         {key === "hero" && text("Antetítulo", f.hero.eyebrow, (v) => setF((o) => ({ ...o, hero: { ...o.hero, eyebrow: v } })))}
         {key === "hero" && text("Texto del botón", f.hero.cta, (v) => setF((o) => ({ ...o, hero: { ...o.hero, cta: v } })))}
-        {image("Imagen", f[key].image ?? "", (url) => setF((o) => ({ ...o, [key]: { ...o[key], image: url } })))}
+        {key === "promo" && image("Imagen", f[key].image ?? "", (url) => setF((o) => ({ ...o, [key]: { ...o[key], image: url } })))}
       </div>
     </Panel>
   );
