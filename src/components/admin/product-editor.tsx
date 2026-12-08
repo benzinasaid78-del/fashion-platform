@@ -25,8 +25,11 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
     is_new: Boolean(product?.is_new),
     silhouette: product?.silhouette ?? "tee",
   });
-  const [colors, setColors] = useState<{ name: string; hex: string }[]>(
-    product ? [...new Map<string, { name: string; hex: string }>(variants.map((v) => [v.color, { name: v.color, hex: v.color_hex }])).values()] : [{ name: "Negro", hex: "#1d1c1a" }],
+  type Shade = { name: string; hex: string; images: string[] };
+  const [colors, setColors] = useState<Shade[]>(
+    product
+      ? [...new Map<string, Shade>(variants.map((v) => [v.color, { name: v.color, hex: v.color_hex, images: product.colorImages?.[v.color] ?? [] }])).values()]
+      : [{ name: "Negro", hex: "#1d1c1a", images: [] }],
   );
   const [sizeText, setSizeText] = useState(product ? [...new Set(variants.map((v) => v.size))].join(", ") : PRESETS[0]);
   const [stock, setStock] = useState<Record<string, string>>({});
@@ -41,13 +44,15 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
   const existing = (color: string, size: string) => variants.find((v) => v.color === color && v.size === size);
   const discount = Number(f.price) > 0 && f.sale_price !== "" ? Math.round((1 - Number(f.sale_price) / Number(f.price)) * 100) : 0;
 
-  function upload(files: FileList | null) {
+  // target: undefined = general photos, otherwise the index of a colour
+  function upload(files: FileList | null, target?: number) {
     if (!files?.length) return;
     run(async () => {
       for (const file of Array.from(files)) {
-        // resized, converted and (for shoes) cut out in the browser before uploading
+        // resized and converted in the browser before uploading
         const url = await uploadImage(sb, store.id, file, { cutout: cut });
-        setImages((list) => [...list, url]);
+        if (target === undefined) setImages((list) => [...list, url]);
+        else setColors((list) => list.map((c, j) => (j === target ? { ...c, images: [...c.images, url] } : c)));
       }
     }, "Fotos subidas. Pulsa Guardar para conservarlas.");
   }
@@ -82,6 +87,7 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
             sale_price: f.sale_price === "" ? null : Number(f.sale_price),
             slug: `${slugify(f.name) || "product"}-${randomId()}`, // used only when creating
             images,
+            color_images: Object.fromEntries(named.filter((c) => c.images.length).map((c) => [c.name, c.images])),
           },
           p_variants: rows,
         }),
@@ -135,7 +141,8 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
         </div>
       </Panel>
 
-      <Panel title="Fotos (la primera es la principal)">
+      <Panel title="Fotos generales (la primera es la principal)">
+        <p className="mb-3 text-xs text-muted">Se muestran en todos los colores que no tengan fotos propias. Las fotos de cada color se añaden más abajo, en "Colores y tallas".</p>
         <div className="grid grid-cols-3 gap-2 md:grid-cols-6">
           {images.map((src, i) => (
             <div key={src} className="text-center text-xs">
@@ -155,13 +162,29 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
 
       <Panel title="Colores y tallas">
         {colors.map((c, i) => (
-          <div key={i} className="mb-2 flex gap-2">
-            <input type="color" aria-label="Tono" value={c.hex} onChange={(e) => setColors(colors.map((x, j) => (j === i ? { ...x, hex: e.target.value } : x)))} className="h-11 w-12" />
-            <input aria-label="Nombre del color" placeholder="Nombre del color" value={c.name} onChange={(e) => setColors(colors.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} className="min-w-0 flex-1 border border-line bg-paper p-2" />
-            <button type="button" className={ghost} disabled={colors.length === 1} onClick={() => setColors(colors.filter((_, j) => j !== i))}>Quitar</button>
+          <div key={i} className="mb-4 border-b border-line pb-4">
+            <div className="flex gap-2">
+              <input type="color" aria-label="Tono" value={c.hex} onChange={(e) => setColors(colors.map((x, j) => (j === i ? { ...x, hex: e.target.value } : x)))} className="h-11 w-12" />
+              <input aria-label="Nombre del color" placeholder="Nombre del color" value={c.name} onChange={(e) => setColors(colors.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} className="min-w-0 flex-1 border border-line bg-paper p-2" />
+              <button type="button" className={ghost} disabled={colors.length === 1} onClick={() => setColors(colors.filter((_, j) => j !== i))}>Quitar</button>
+            </div>
+            <p className="mt-3 text-xs text-muted">Fotos de {c.name.trim() || "este color"} (si no hay, se usan las generales)</p>
+            {c.images.length > 0 && (
+              <div className="mt-2 grid grid-cols-4 gap-2 md:grid-cols-8">
+                {c.images.map((src, k) => (
+                  <div key={src} className="text-center text-xs">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={`Foto ${k + 1} de ${c.name}`} className="aspect-[3/4] w-full object-cover" />
+                    {k > 0 && <button type="button" className="mr-2 underline" onClick={() => setColors(colors.map((x, j) => (j === i ? { ...x, images: [src, ...x.images.filter((y) => y !== src)] } : x)))}>Principal</button>}
+                    <button type="button" className="underline" onClick={() => setColors(colors.map((x, j) => (j === i ? { ...x, images: x.images.filter((y) => y !== src) } : x)))}>Quitar</button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <input className="mt-2 text-sm" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy} onChange={(ev) => { upload(ev.target.files, i); ev.target.value = ""; }} />
           </div>
         ))}
-        <button type="button" className={ghost} onClick={() => setColors([...colors, { name: "", hex: "#cbb99c" }])}>+ Color</button>
+        <button type="button" className={ghost} onClick={() => setColors([...colors, { name: "", hex: "#cbb99c", images: [] }])}>+ Color</button>
         <div className="mt-5">
           <Field label="Tallas, separadas por comas"><input className={input} value={sizeText} onChange={(e) => setSizeText(e.target.value)} /></Field>
           <div className="mt-2 flex flex-wrap gap-2">

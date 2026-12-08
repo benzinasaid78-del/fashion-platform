@@ -11,6 +11,9 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
   const [size, setSize] = useState("");
   const [image, setImage] = useState(0);
 
+  // a colour with its own photos shows those, otherwise the general ones
+  const own = product.colorImages?.[color];
+  const photos = own && own.length ? own : product.images;
   const shade = product.colors.find((c) => c.name === color) ?? product.colors[0];
   const variant = product.variants.find((v) => v.color === color && v.size === size);
   const question = [`Hola, quiero información sobre "${product.name}" (ref. ${product.sku})`, color && `color ${color}`, size && `talla ${size}`].filter(Boolean).join(", ") + ".";
@@ -41,11 +44,11 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
       <div className="grid gap-8 md:grid-cols-[1.4fr_1fr] md:gap-12">
         <div>
           <div className="skeleton zone-card aspect-[5/4] overflow-hidden">
-            <ProductImage key={product.images[image] ?? image} src={product.images[image]} imgClass="object-contain" shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
+            <ProductImage key={photos[image] ?? image} src={photos[image]} imgClass="object-contain" shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
           </div>
-          {product.images.length > 1 && (
+          {photos.length > 1 && (
             <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-              {product.images.map((src, i) => (
+              {photos.map((src, i) => (
                 <button key={src} onClick={() => setImage(i)} aria-label={`Ver foto ${i + 1}`} aria-pressed={image === i} className={`lux-link zone-card h-20 w-20 shrink-0 overflow-hidden border-2 sm:h-24 sm:w-24 ${image === i ? "border-ink" : "border-transparent"}`}>
                   <ProductImage src={src} imgClass="object-contain" shape={product.silhouette} color={shade.hex} label="" />
                 </button>
@@ -68,7 +71,7 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
           </div>
           <div className="mt-3 flex flex-wrap gap-3">
             {product.colors.map((c) => (
-              <button key={c.name} onClick={() => { setColor(c.name); setSize(""); }} aria-label={c.name} aria-pressed={color === c.name} className={`lux-link h-11 w-11 rounded-full p-1 ${color === c.name ? "ring-2 ring-ink" : "ring-1 ring-line"}`}>
+              <button key={c.name} onClick={() => { setColor(c.name); setSize(""); setImage(0); }} aria-label={c.name} aria-pressed={color === c.name} className={`lux-link h-11 w-11 rounded-full p-1 ${color === c.name ? "ring-2 ring-ink" : "ring-1 ring-line"}`}>
                 <span className="block h-full w-full rounded-full ring-1 ring-black/10" style={{ background: c.hex }} />
               </button>
             ))}
@@ -107,11 +110,11 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
     <div className="grid gap-8 md:grid-cols-[1.3fr_1fr]">
       <div>
         <div className="skeleton zone-card aspect-[3/4] overflow-hidden">
-          <ProductImage key={product.images[image] ?? image} src={product.images[image]} shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
+          <ProductImage key={photos[image] ?? image} src={photos[image]} shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
         </div>
-        {product.images.length > 1 && (
+        {photos.length > 1 && (
           <div className="mt-2 grid grid-cols-4 gap-2">
-            {product.images.map((src, i) => (
+            {photos.map((src, i) => (
               <button key={src} onClick={() => setImage(i)} aria-label={`Ver foto ${i + 1}`} aria-pressed={image === i} className={`lux-link aspect-[3/4] border ${image === i ? "border-ink" : "border-transparent opacity-70 hover:opacity-100"}`}>
                 <ProductImage src={src} shape={product.silhouette} color={shade.hex} label="" />
               </button>
@@ -128,7 +131,7 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
         <p className="mt-8 text-xs uppercase tracking-widest">Color {color && `· ${color}`}</p>
         <div className="mt-3 flex gap-3">
           {product.colors.map((c) => (
-            <button key={c.name} onClick={() => { setColor(c.name); setSize(""); }} aria-label={c.name} aria-pressed={color === c.name} className={`lux-link h-9 w-9 border p-0.5 ${color === c.name ? "border-ink" : "border-line"}`}>
+            <button key={c.name} onClick={() => { setColor(c.name); setSize(""); setImage(0); }} aria-label={c.name} aria-pressed={color === c.name} className={`lux-link h-9 w-9 border p-0.5 ${color === c.name ? "border-ink" : "border-line"}`}>
               <span className="block h-full w-full" style={{ background: c.hex }} />
             </button>
           ))}

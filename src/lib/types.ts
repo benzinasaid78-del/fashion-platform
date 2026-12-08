@@ -71,6 +71,8 @@ export interface Product {
   silhouette: Silhouette;
   /** Real photo URLs. Empty in the demo: an illustration is drawn instead. */
   images: string[];
+  /** Photos of one colour (keyed by colour name); a colour without its own photos shows the general ones. */
+  colorImages?: Record<string, string[]>;
   colors: Color[];
   sizes: Size[];
   variants: Variant[];
