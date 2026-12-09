@@ -5,6 +5,15 @@
  * (the soft floor shadow) becomes a translucent black shadow instead of a grey patch.
  */
 export async function cutoutLightBackground(file: Blob, maxSide = 1400): Promise<Blob | null> {
+  return fitProduct(file, maxSide);
+}
+
+/**
+ * Finds the product in a studio photo, removes the plain light background, crops tightly around the
+ * product (keeping its soft shadow) and adds an even margin, so every product fills its frame the same way.
+ * Returns a transparent WebP, or null when the photo has no plain light background (then it is uploaded as is).
+ */
+export async function fitProduct(file: Blob, maxSide = 1400): Promise<Blob | null> {
   const bmp = await createImageBitmap(file);
   const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
   const w = Math.round(bmp.width * k);
@@ -73,5 +82,33 @@ export async function cutoutLightBackground(file: Blob, maxSide = 1400): Promise
     }
   }
   ctx.putImageData(img, 0, 0);
-  return new Promise((ok) => canvas.toBlob(ok, "image/png"));
+
+  // bounding box of what is left (solid product pixels; the faint shadow only extends it a little)
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (d[(y * w + x) * 4 + 3] > 90) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+  }
+  if (x1 < 0) return null;
+  const bw = x1 - x0 + 1;
+  const bh = y1 - y0 + 1;
+  if ((bw * bh) / (w * h) < 0.02) return null; // nothing recognisable: do not touch the photo
+  const pad = Math.round(Math.max(bw, bh) * 0.07);
+  const cx = Math.max(0, x0 - pad);
+  const cy = Math.max(0, y0 - pad);
+  const cw = Math.min(w, x1 + pad + 1) - cx;
+  const ch = Math.min(h, y1 + pad + 1) - cy;
+  const out = document.createElement("canvas");
+  out.width = cw;
+  out.height = ch;
+  out.getContext("2d")!.drawImage(canvas, cx, cy, cw, ch, 0, 0, cw, ch);
+  const webp: Blob | null = await new Promise((ok) => out.toBlob(ok, "image/webp", 0.9));
+  if (webp && webp.type === "image/webp") return webp;
+  return new Promise((ok) => out.toBlob(ok, "image/png"));
 }

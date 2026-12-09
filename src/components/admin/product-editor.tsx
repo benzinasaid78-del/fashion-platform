@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { unwrap, useAction, useAdmin } from "./context";
-import { categoryLabel, randomId, slugify, uploadImage } from "./data";
+import { categoryLabel, randomId, refitImage, slugify, uploadImage } from "./data";
 import { button, Field, ghost, input, Panel } from "./ui";
 
 const SHAPES = ["tee", "shirt", "dress", "knit", "jacket", "trousers", "skirt", "shoe", "bag", "belt", "hat", "watch"];
@@ -35,8 +35,8 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
   const [stock, setStock] = useState<Record<string, string>>({});
   const [images, setImages] = useState<string[]>(product?.images ?? []);
   const { busy, run, feedback } = useAction();
-  // optional: remove a plain white photo background (the shoe pages already blend white photos into their light-grey panels)
-  const [cut, setCut] = useState(false);
+  // on by default: find the product, remove a plain white background and crop around it so it fills the frame
+  const [cut, setCut] = useState(true);
 
   const set = (patch: Partial<typeof f>) => setF((old) => ({ ...old, ...patch }));
   const sizes = [...new Set(sizeText.split(",").map((s) => s.trim()).filter(Boolean))];
@@ -55,6 +55,21 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
         else setColors((list) => list.map((c, j) => (j === target ? { ...c, images: [...c.images, url] } : c)));
       }
     }, "Fotos subidas. Pulsa Guardar para conservarlas.");
+  }
+
+  // fits the photos that were already uploaded; they are only replaced when you press Guardar
+  function refitAll() {
+    run(async () => {
+      const cache = new Map<string, string>();
+      const one = async (u: string) => {
+        if (!cache.has(u)) cache.set(u, await refitImage(sb, store.id, u));
+        return cache.get(u)!;
+      };
+      const g = await Promise.all(images.map(one));
+      const cs = await Promise.all(colors.map(async (c) => ({ ...c, images: await Promise.all(c.images.map(one)) })));
+      setImages(g);
+      setColors(cs);
+    }, "Fotos ajustadas. Pulsa Guardar para conservarlas.");
   }
 
   async function save(e: FormEvent) {
@@ -155,8 +170,9 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
         </div>
         <label className="mt-3 flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" checked={cut} onChange={(e) => setCut(e.target.checked)} />
-          <span>Quitar el fondo blanco de la foto (opcional). Si la foto no tiene un fondo blanco liso, se sube tal cual.</span>
+          <span>Ajustar la foto automáticamente: detecta el producto, quita el fondo blanco liso y lo centra y agranda dentro del marco. Si la foto no tiene un fondo liso, se sube tal cual.</span>
         </label>
+        <button type="button" className={`${ghost} mt-3`} disabled={busy || (!images.length && !colors.some((c) => c.images.length))} onClick={refitAll}>Ajustar las fotos ya subidas</button>
         <input className="mt-3 text-sm" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
       </Panel>
 

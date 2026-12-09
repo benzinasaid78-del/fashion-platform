@@ -1,4 +1,4 @@
-import { cutoutLightBackground } from "@/lib/cutout";
+import { fitProduct } from "@/lib/cutout";
 import { unwrap } from "./context";
 
 export async function loadCategories(sb: any, storeId: string): Promise<any[]> {
@@ -47,7 +47,7 @@ export async function uploadImage(sb: any, storeId: string, file: File, opts: { 
   let small: Blob | null = null;
   if (opts.cutout) {
     try {
-      small = await cutoutLightBackground(file);
+      small = await fitProduct(file);
     } catch {
       small = null;
     }
@@ -58,4 +58,21 @@ export async function uploadImage(sb: any, storeId: string, file: File, opts: { 
   const { error } = await sb.storage.from("product-images").upload(path, small, { cacheControl: "31536000" });
   if (error) throw new Error(error.message);
   return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+}
+
+/** Re-processes a photo that is already uploaded (fit the product to the frame). Returns the same address if nothing changes. */
+export async function refitImage(sb: any, storeId: string, url: string): Promise<string> {
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) return url;
+    const blob = await res.blob();
+    const fitted = await fitProduct(blob);
+    if (!fitted || fitted.size > 5 * 1024 * 1024) return url;
+    const path = `${storeId}/${Date.now()}-${randomId()}.${fitted.type.split("/")[1] || "webp"}`;
+    const { error } = await sb.storage.from("product-images").upload(path, fitted, { cacheControl: "31536000" });
+    if (error) return url;
+    return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+  } catch {
+    return url;
+  }
 }
