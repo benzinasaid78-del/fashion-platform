@@ -1,5 +1,5 @@
 "use client";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties, type TouchEvent } from "react";
 import type { Product } from "@/lib/types";
 import { stockLevel } from "@/lib/utils";
 import { ProductImage } from "./art";
@@ -15,6 +15,27 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
   const own = product.colorImages?.[color];
   const photos = own && own.length ? own : product.images;
   const shade = product.colors.find((c) => c.name === color) ?? product.colors[0];
+  // swipe the big photo left or right to change photo (vertical scrolling stays free)
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const go = (d: number) => setImage((i) => Math.max(0, Math.min(photos.length - 1, i + d)));
+  const swipe = {
+    onTouchStart: (e: TouchEvent) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; },
+    onTouchEnd: (e: TouchEvent) => {
+      const t = touch.current;
+      touch.current = null;
+      if (!t || photos.length < 2) return;
+      const dx = e.changedTouches[0].clientX - t.x;
+      const dy = e.changedTouches[0].clientY - t.y;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) go(dx < 0 ? 1 : -1);
+    },
+  };
+  const dots = photos.length > 1 && (
+    <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5" aria-hidden>
+      {photos.map((_, i) => (
+        <span key={i} className={`h-1.5 rounded-full transition-all duration-300 ${i === image ? "w-5 bg-ink" : "w-1.5 bg-ink/30"}`} />
+      ))}
+    </div>
+  );
   const variant = product.variants.find((v) => v.color === color && v.size === size);
   const question = [`Hola, quiero información sobre "${product.name}" (ref. ${product.sku})`, color && `color ${color}`, size && `talla ${size}`].filter(Boolean).join(", ") + ".";
   // placeholder demo contacts are never shown as real ones
@@ -43,13 +64,14 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
     return (
       <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:gap-12">
         <div>
-          <div className="skeleton zone-card aspect-[5/4] overflow-hidden">
+          <div className="skeleton zone-card relative aspect-[5/4] overflow-hidden [touch-action:pan-y]" {...swipe}>
             <ProductImage key={photos[image] ?? image} src={photos[image]} imgClass="object-contain" shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
+            {dots}
           </div>
           {photos.length > 1 && (
             <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
               {photos.map((src, i) => (
-                <button key={src} onClick={() => setImage(i)} aria-label={`Ver foto ${i + 1}`} aria-pressed={image === i} className={`lux-link zone-card h-20 w-20 shrink-0 overflow-hidden border-2 sm:h-24 sm:w-24 ${image === i ? "border-ink" : "border-transparent"}`}>
+                <button key={src} ref={(el) => { if (el && image === i) el.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }} onClick={() => setImage(i)} aria-label={`Ver foto ${i + 1}`} aria-pressed={image === i} className={`lux-link zone-card h-20 w-20 shrink-0 overflow-hidden border-2 sm:h-24 sm:w-24 ${image === i ? "border-ink" : "border-transparent"}`}>
                   <ProductImage src={src} imgClass="object-contain" shape={product.silhouette} color={shade.hex} label="" />
                 </button>
               ))}
@@ -109,8 +131,9 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
   return (
     <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div>
-        <div className="skeleton zone-card aspect-[3/4] overflow-hidden">
+        <div className="skeleton zone-card relative aspect-[3/4] overflow-hidden [touch-action:pan-y]" {...swipe}>
           <ProductImage key={photos[image] ?? image} src={photos[image]} shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
+          {dots}
         </div>
         {photos.length > 1 && (
           <div className="mt-2 grid grid-cols-4 gap-2">
