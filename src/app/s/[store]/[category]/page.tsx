@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DarkZone, isShoes } from "@/components/store/dark-zone";
-import { ProductImage } from "@/components/store/art";
 import { Listing } from "@/components/store/listing";
 import { getCategories, getProducts, getStoreBySlug } from "@/lib/repository";
 import { categoryIds, discount } from "@/lib/utils";
@@ -36,10 +35,9 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const subs = categories.filter((c) => parentId && c.parentId === parentId);
 
   const dark = isShoes(slug);
-  const lead = products[0];
   const page = (
-    <div className={`mx-auto max-w-none px-4 lg:px-8 xl:px-12 ${dark ? "pt-6" : "pt-10"}`}>
-      {!dark && <h1 className="font-display text-5xl">{title}</h1>}
+    <div className={`mx-auto max-w-none px-4 lg:px-8 xl:px-12 pt-10`}>
+      <h1 className="font-display text-5xl">{title}</h1>
       {subs.length > 0 && (
         <nav className="mt-5 flex gap-5 overflow-x-auto whitespace-nowrap pb-2 text-sm">
           <Link href={`${base}/${parentId}`} className={slug === parentId ? "underline" : "text-muted"}>Todo</Link>
@@ -54,24 +52,5 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       </div>
     </div>
   );
-  if (!dark) return page;
-  return (
-    <DarkZone>
-      <section className="relative overflow-hidden bg-surface">
-        <div className="mx-auto grid min-h-[360px] max-w-none items-start px-5 py-12 sm:min-h-[460px] sm:items-center lg:px-8 xl:px-12">
-          <div className="relative z-10 max-w-[58%] sm:max-w-md">
-            <h1 className="font-display text-[2.4rem] font-bold leading-[1.05] sm:text-7xl">{title}</h1>
-            <p className="mt-3 hidden max-w-xs text-muted sm:block">Pisadas con carácter. Descubre la colección.</p>
-            <a href="#productos" className="lux-link mt-7 inline-flex items-center gap-3 rounded-full bg-ink px-7 py-3.5 text-base font-medium text-paper hover:opacity-80">Ver colección <span aria-hidden>→</span></a>
-          </div>
-        </div>
-        {lead && (
-          <div className="zone-card pointer-events-none absolute bottom-4 right-[-6%] aspect-[4/3] w-[62%] !bg-transparent md:right-[4%] md:w-[50%]">
-            <ProductImage eager src={lead.images[0]} imgClass="object-contain" shape={lead.silhouette} color={lead.colors[0].hex} label={lead.name} />
-          </div>
-        )}
-      </section>
-      {page}
-    </DarkZone>
-  );
+  return dark ? <DarkZone>{page}</DarkZone> : page;
 }
