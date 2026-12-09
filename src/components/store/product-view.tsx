@@ -41,7 +41,7 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
   if (shoe) {
     const btn = "lux-link block w-full rounded-xl py-4 text-center text-sm font-semibold";
     return (
-      <div className="grid gap-8 md:grid-cols-[1.4fr_1fr] md:gap-12">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:gap-12">
         <div>
           <div className="skeleton zone-card aspect-[5/4] overflow-hidden">
             <ProductImage key={photos[image] ?? image} src={photos[image]} imgClass="object-contain" shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
@@ -107,7 +107,7 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
   }
 
   return (
-    <div className="grid gap-8 md:grid-cols-[1.3fr_1fr]">
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div>
         <div className="skeleton zone-card aspect-[3/4] overflow-hidden">
           <ProductImage key={photos[image] ?? image} src={photos[image]} shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />

@@ -70,3 +70,6 @@ body:has([data-zone="shoes"]) .store-root {
 
 /* Photos: the soft panel behind them is transparent inside the shoes zone, which has its own light-grey panels. */
 [data-zone="shoes"] .photo-panel { background: transparent !important; }
+
+/* Never let a wide child (thumbnail strips, grids) widen the page on phones */
+.store-root { overflow-x: clip; }
