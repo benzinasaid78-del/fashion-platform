@@ -1,4 +1,5 @@
 "use client";
+import { InstallApp } from "@/components/pwa";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -24,6 +25,7 @@ export function AdminShell({ storeName, storeHref, onSignOut, children }: { stor
             <button onClick={onSignOut} className="uppercase underline">Salir</button>
           </div>
         </div>
+        <InstallApp label="Instalar la app" className="px-4 pb-2 text-xs uppercase tracking-widest" />
         <nav className="flex gap-1 overflow-x-auto px-2 pb-2 lg:block">
           {nav.map(([label, href]) => (
             <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={`block whitespace-nowrap px-3 py-2.5 text-sm ${path === href ? "bg-ink text-paper" : "hover:bg-beige"}`}>

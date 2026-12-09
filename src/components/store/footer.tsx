@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InstallApp } from "@/components/pwa";
 import type { Category, Store } from "@/lib/types";
 import { contacts } from "@/lib/utils";
 
@@ -31,6 +32,7 @@ export function Footer({ store, base, categories }: { store: Store; base: string
           </p>
         </address>
       </div>
+      <InstallApp label="Instalar la app" className="pb-4 text-center text-xs uppercase tracking-widest" />
       <p className="border-t border-line py-4 text-center text-xs text-muted">Catálogo online. Consulta disponibilidad con la tienda.</p>
     </footer>
   );

@@ -12,7 +12,7 @@ export const revalidate = 30;
 export async function generateMetadata({ params }: { params: Promise<{ store: string }> }): Promise<Metadata> {
   const store = await getStoreBySlug((await params).store);
   if (!store) return {};
-  return { title: store.name, description: store.tagline, openGraph: { title: store.name, description: store.tagline, images: store.hero.image ? [store.hero.image] : [] } };
+  return { title: store.name, description: store.tagline, manifest: `/s/${store.slug}/manifest.webmanifest`, icons: { apple: `/s/${store.slug}/icon?s=192` }, appleWebApp: { capable: true, title: store.name, statusBarStyle: "default" }, openGraph: { title: store.name, description: store.tagline, images: store.hero.image ? [store.hero.image] : [] } };
 }
 
 export default async function StoreLayout({ children, params }: { children: ReactNode; params: Promise<{ store: string }> }) {
