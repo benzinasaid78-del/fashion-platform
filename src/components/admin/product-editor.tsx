@@ -28,7 +28,7 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
   type Shade = { name: string; hex: string; images: string[] };
   const [colors, setColors] = useState<Shade[]>(
     product
-      ? [...new Map<string, Shade>(variants.map((v) => [v.color, { name: v.color, hex: v.color_hex, images: product.colorImages?.[v.color] ?? [] }])).values()]
+      ? [...new Map<string, Shade>(variants.map((v) => [v.color, { name: v.color, hex: v.color_hex, images: product.color_images?.[v.color] ?? [] }])).values()]
       : [{ name: "Negro", hex: "#1d1c1a", images: [] }],
   );
   const [sizeText, setSizeText] = useState(product ? [...new Set(variants.map((v) => v.size))].join(", ") : PRESETS[0]);
@@ -162,7 +162,7 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
           {images.map((src, i) => (
             <div key={src} className="text-center text-xs">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={`Foto ${i + 1}`} className="aspect-[3/4] w-full object-cover" />
+              <img src={src} alt={`Foto ${i + 1}`} className="aspect-[3/4] w-full bg-[#efebe4] object-contain" />
               {i > 0 && <button type="button" className="mr-2 underline" onClick={() => setImages([src, ...images.filter((x) => x !== src)])}>Principal</button>}
               <button type="button" className="underline" onClick={() => setImages(images.filter((x) => x !== src))}>Quitar</button>
             </div>
@@ -190,7 +190,7 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
                 {c.images.map((src, k) => (
                   <div key={src} className="text-center text-xs">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt={`Foto ${k + 1} de ${c.name}`} className="aspect-[3/4] w-full object-cover" />
+                    <img src={src} alt={`Foto ${k + 1} de ${c.name}`} className="aspect-[3/4] w-full bg-[#efebe4] object-contain" />
                     {k > 0 && <button type="button" className="mr-2 underline" onClick={() => setColors(colors.map((x, j) => (j === i ? { ...x, images: [src, ...x.images.filter((y) => y !== src)] } : x)))}>Principal</button>}
                     <button type="button" className="underline" onClick={() => setColors(colors.map((x, j) => (j === i ? { ...x, images: x.images.filter((y) => y !== src) } : x)))}>Quitar</button>
                   </div>
