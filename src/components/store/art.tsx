@@ -34,7 +34,7 @@ export function Art({ shape, color, label, tone = 0 }: { shape: Silhouette; colo
  * A product photo is always shown whole, never cropped: it is fitted inside its frame on a soft panel,
  * and a white photo background melts into that panel. Banner photos (imgClass with its own object-*) still fill their frame.
  */
-export function ProductImage({ src, imgClass = "", eager = false, ...art }: { src?: string; imgClass?: string; eager?: boolean; shape: Silhouette; color: string; label: string; tone?: number }) {
+export function ProductImage({ src, imgClass = "", eager = false, zoom = 1, ...art }: { src?: string; imgClass?: string; eager?: boolean; zoom?: number; shape: Silhouette; color: string; label: string; tone?: number }) {
   const ref = useRef<HTMLImageElement>(null);
   const [ready, setReady] = useState(false);
   // a photo that was already cached never fires onLoad again
@@ -54,6 +54,7 @@ export function ProductImage({ src, imgClass = "", eager = false, ...art }: { sr
         decoding="async"
         fetchPriority={eager ? "high" : "auto"}
         onLoad={() => setReady(true)}
+        style={zoom !== 1 ? { transform: `scale(${zoom})` } : undefined}
         className={`h-full w-full ${fills ? "object-cover" : "object-contain mix-blend-multiply"} transition-opacity duration-700 ease-out ${ready ? "opacity-100" : "opacity-0"} ${imgClass}`}
       />
     </div>

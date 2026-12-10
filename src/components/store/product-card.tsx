@@ -26,7 +26,7 @@ export function ProductCard({ product, base }: { product: Product; base: string 
     <Link href={`${base}/product/${product.slug}`} className="group block text-sm">
       <div className="skeleton relative aspect-[3/4] overflow-hidden">
         <div className="h-full transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]">
-          <ProductImage src={product.images[0]} shape={product.silhouette} color={product.colors[0].hex} label={product.name} />
+          <ProductImage zoom={product.imageZoom?.[product.images[0]]} src={product.images[0]} shape={product.silhouette} color={product.colors[0].hex} label={product.name} />
           {product.images[1] && (
             <div className="absolute inset-0 bg-[#efebe4] opacity-0 transition-opacity duration-700 ease-out md:group-hover:opacity-100">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -58,7 +58,7 @@ export function ProductTile({ product, base }: { product: Product; base: string 
     <Link href={`${base}/product/${product.slug}`} className="group block">
       <div className="zone-card relative aspect-[5/4] overflow-hidden">
         <div className="h-full transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]">
-          <ProductImage src={product.images[0]} imgClass="object-contain" shape={product.silhouette} color={product.colors[0].hex} label={product.name} />
+          <ProductImage zoom={product.imageZoom?.[product.images[0]]} src={product.images[0]} imgClass="object-contain" shape={product.silhouette} color={product.colors[0].hex} label={product.name} />
         </div>
         {(soldOut || product.isNew || off > 0) && (
           <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-paper">{soldOut ? "Agotado" : off > 0 ? `-${off}%` : "Nuevo"}</span>

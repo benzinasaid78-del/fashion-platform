@@ -34,6 +34,9 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
   const [sizeText, setSizeText] = useState(product ? [...new Set(variants.map((v) => v.size))].join(", ") : PRESETS[0]);
   const [stock, setStock] = useState<Record<string, string>>({});
   const [images, setImages] = useState<string[]>(product?.images ?? []);
+  // zoom of each photo inside its frame (1 = normal); the preview below moves live with the slider
+  const [zoom, setZoom] = useState<Record<string, number>>(product?.image_zoom ?? {});
+  const zoomOf = (src: string) => zoom[src] ?? 1;
   const { busy, run, feedback } = useAction();
   // on by default: find the product, remove a plain white background and crop around it so it fills the frame
   const [cut, setCut] = useState(true);
@@ -102,6 +105,7 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
             sale_price: f.sale_price === "" ? null : Number(f.sale_price),
             slug: `${slugify(f.name) || "product"}-${randomId()}`, // used only when creating
             images,
+            image_zoom: Object.fromEntries(Object.entries(zoom).filter(([u, z]) => z !== 1 && (images.includes(u) || named.some((c) => c.images.includes(u))))),
             color_images: Object.fromEntries(named.filter((c) => c.images.length).map((c) => [c.name, c.images])),
           },
           p_variants: rows,
@@ -161,8 +165,14 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
         <div className="grid grid-cols-3 gap-2 md:grid-cols-6">
           {images.map((src, i) => (
             <div key={src} className="text-center text-xs">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={`Foto ${i + 1}`} className="aspect-[3/4] w-full bg-[#efebe4] object-contain" />
+              <div className="aspect-[3/4] w-full overflow-hidden bg-[#efebe4]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt="" className="h-full w-full object-contain mix-blend-multiply" style={{ transform: `scale(${zoomOf(src)})` }} />
+              </div>
+              <label className="mt-1 block text-[10px] text-muted">
+                Zoom {Math.round(zoomOf(src) * 100)}%
+                <input type="range" min={50} max={160} step={5} value={Math.round(zoomOf(src) * 100)} className="w-full" onChange={(e) => setZoom({ ...zoom, [src]: Number(e.target.value) / 100 })} />
+              </label>
               {i > 0 && <button type="button" className="mr-2 underline" onClick={() => setImages([src, ...images.filter((x) => x !== src)])}>Principal</button>}
               <button type="button" className="underline" onClick={() => setImages(images.filter((x) => x !== src))}>Quitar</button>
             </div>
@@ -186,11 +196,17 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
             </div>
             <p className="mt-3 text-xs text-muted">Fotos de {c.name.trim() || "este color"} (si no hay, se usan las generales)</p>
             {c.images.length > 0 && (
-              <div className="mt-2 grid grid-cols-4 gap-2 md:grid-cols-8">
+              <div className="mt-2 grid grid-cols-3 gap-2 md:grid-cols-6">
                 {c.images.map((src, k) => (
                   <div key={src} className="text-center text-xs">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt={`Foto ${k + 1} de ${c.name}`} className="aspect-[3/4] w-full bg-[#efebe4] object-contain" />
+                    <div className="aspect-[3/4] w-full overflow-hidden bg-[#efebe4]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt="" className="h-full w-full object-contain mix-blend-multiply" style={{ transform: `scale(${zoomOf(src)})` }} />
+                    </div>
+                    <label className="mt-1 block text-[10px] text-muted">
+                      Zoom {Math.round(zoomOf(src) * 100)}%
+                      <input type="range" min={50} max={160} step={5} value={Math.round(zoomOf(src) * 100)} className="w-full" onChange={(e) => setZoom({ ...zoom, [src]: Number(e.target.value) / 100 })} />
+                    </label>
                     {k > 0 && <button type="button" className="mr-2 underline" onClick={() => setColors(colors.map((x, j) => (j === i ? { ...x, images: [src, ...x.images.filter((y) => y !== src)] } : x)))}>Principal</button>}
                     <button type="button" className="underline" onClick={() => setColors(colors.map((x, j) => (j === i ? { ...x, images: x.images.filter((y) => y !== src) } : x)))}>Quitar</button>
                   </div>

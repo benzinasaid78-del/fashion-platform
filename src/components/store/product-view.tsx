@@ -65,14 +65,14 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:gap-12">
         <div>
           <div className="skeleton zone-card relative aspect-[5/4] overflow-hidden [touch-action:pan-y]" {...swipe}>
-            <ProductImage key={photos[image] ?? image} src={photos[image]} imgClass="object-contain" shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
+            <ProductImage key={photos[image] ?? image} zoom={product.imageZoom?.[photos[image]]} src={photos[image]} imgClass="object-contain" shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
             {dots}
           </div>
           {photos.length > 1 && (
             <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
               {photos.map((src, i) => (
                 <button key={src} ref={(el) => { if (el && image === i) el.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }} onClick={() => setImage(i)} aria-label={`Ver foto ${i + 1}`} aria-pressed={image === i} className={`lux-link zone-card h-20 w-20 shrink-0 overflow-hidden border-2 sm:h-24 sm:w-24 ${image === i ? "border-ink" : "border-transparent"}`}>
-                  <ProductImage src={src} imgClass="object-contain" shape={product.silhouette} color={shade.hex} label="" />
+                  <ProductImage zoom={product.imageZoom?.[src]} src={src} imgClass="object-contain" shape={product.silhouette} color={shade.hex} label="" />
                 </button>
               ))}
             </div>
@@ -132,14 +132,14 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
     <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div>
         <div className="skeleton zone-card relative aspect-[3/4] overflow-hidden [touch-action:pan-y]" {...swipe}>
-          <ProductImage key={photos[image] ?? image} src={photos[image]} shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
+          <ProductImage key={photos[image] ?? image} zoom={product.imageZoom?.[photos[image]]} src={photos[image]} shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
           {dots}
         </div>
         {photos.length > 1 && (
           <div className="mt-2 grid grid-cols-4 gap-2">
             {photos.map((src, i) => (
               <button key={src} onClick={() => setImage(i)} aria-label={`Ver foto ${i + 1}`} aria-pressed={image === i} className={`lux-link aspect-[3/4] border ${image === i ? "border-ink" : "border-transparent opacity-70 hover:opacity-100"}`}>
-                <ProductImage src={src} shape={product.silhouette} color={shade.hex} label="" />
+                <ProductImage zoom={product.imageZoom?.[src]} src={src} shape={product.silhouette} color={shade.hex} label="" />
               </button>
             ))}
           </div>

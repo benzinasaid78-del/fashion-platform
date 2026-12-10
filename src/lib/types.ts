@@ -73,6 +73,8 @@ export interface Product {
   images: string[];
   /** Photos of one colour (keyed by colour name); a colour without its own photos shows the general ones. */
   colorImages?: Record<string, string[]>;
+  /** zoom of each photo inside its frame, by photo address (1 = normal) */
+  imageZoom?: Record<string, number>;
   colors: Color[];
   sizes: Size[];
   variants: Variant[];

@@ -80,6 +80,7 @@ export const getProducts = cache(async (storeId: string): Promise<Product[]> => 
       silhouette: r.silhouette,
       images: r.images ?? [],
       colorImages: r.color_images ?? {},
+      imageZoom: r.image_zoom ?? {},
       colors: [...new Map(variants.map((v) => [v.color, { name: v.color, hex: v.color_hex }])).values()],
       sizes: [...new Set<string>(variants.map((v) => v.size))],
       variants: variants.map((v) => ({ id: v.id, color: v.color, size: v.size, stock: v.stock })),
