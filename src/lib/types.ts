@@ -22,6 +22,16 @@ export interface Store {
   hero: { eyebrow: string; title: string; text: string; cta: string; categorySlug: string; image?: string };
   promo: { title: string; text: string; categorySlug: string; image?: string };
   featuredCategorySlugs: string[];
+  /** Interactive clothing rack on the home page; managed from /admin/rack (stored in stores.settings.rack). */
+  rack?: Partial<RackSettings>;
+}
+
+export interface RackSettings {
+  enabled: boolean;
+  title: string;
+  subtitle: string;
+  /** Product ids, in the order they hang on the rail. */
+  productIds: ID[];
 }
 
 export interface Category {

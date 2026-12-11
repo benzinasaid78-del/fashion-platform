@@ -10,6 +10,7 @@ const nav = [
   ["Inventario", "/admin/inventory"],
   ["Categorías", "/admin/categories"],
   ["Promociones", "/admin/promotions"],
+  ["Percha", "/admin/rack"],
   ["Ajustes", "/admin/settings"],
 ];
 

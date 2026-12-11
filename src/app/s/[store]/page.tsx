@@ -4,7 +4,9 @@ import { ProductImage } from "@/components/store/art";
 import { Reveal } from "@/components/store/reveal";
 import { Newsletter } from "@/components/store/newsletter";
 import { ProductGrid } from "@/components/store/product-card";
+import { ClothingRack } from "@/components/store/clothing-rack";
 import { getCategories, getProducts, getStoreBySlug } from "@/lib/repository";
+import { rackProducts, readRack } from "@/lib/rack";
 import type { Product } from "@/lib/types";
 import { discount } from "@/lib/utils";
 
@@ -26,6 +28,8 @@ export default async function Home({ params }: { params: Promise<{ store: string
   if (!store) notFound();
   const [products, categories] = await Promise.all([getProducts(store.id), getCategories(store.id)]);
   const base = `/s/${store.slug}`;
+  const rack = readRack(store.rack);
+  const rackItems = rackProducts(rack, products);
 
   return (
     <>
@@ -54,6 +58,8 @@ export default async function Home({ params }: { params: Promise<{ store: string
           ) : null;
         })}
       </section>
+
+      {rackItems.length > 0 && <ClothingRack title={rack.title} subtitle={rack.subtitle} products={rackItems} base={base} />}
 
       <Section title="Novedades" href={`${base}/new`} base={base} products={products.filter((p) => p.isNew)} />
       <Section title="Destacados" href={`${base}/all`} base={base} products={products.filter((p) => p.featured)} />

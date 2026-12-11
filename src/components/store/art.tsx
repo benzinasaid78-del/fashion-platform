@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Silhouette } from "@/lib/types";
 
-const shapes: Record<Silhouette, string> = {
+export const shapes: Record<Silhouette, string> = {
   dress: "M82 50h36l-4 45 36 150H50L86 95z",
   tee: "M70 70l30 8 30-8 35 30-18 25-14-9v109H67V116l-14 9-18-25z",
   shirt: "M72 62l28 18 28-18 28 20 12 130-22 3-9-83v100H63V132l-9 83-22-3 12-130z",
