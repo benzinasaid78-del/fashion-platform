@@ -41,6 +41,9 @@ body {
 
 .lux-link { transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease, opacity 0.3s ease; }
 
+/* no pinch or double-tap zoom; scrolling is unaffected */
+html { touch-action: pan-x pan-y; }
+
 @media (prefers-reduced-motion: no-preference) {
   .page-in { animation: page-in 0.7s var(--ease-lux) both; }
   .rise { animation: page-in 0.9s var(--ease-lux) both; animation-delay: var(--d, 0s); }

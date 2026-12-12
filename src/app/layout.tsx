@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { PwaRegister } from "@/components/pwa";
 import "./globals.css";
@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Tienda de moda",
   description: "Tiendas online de ropa.",
 };
+
+// The site behaves like an app: no pinch-zoom or double-tap zoom.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
