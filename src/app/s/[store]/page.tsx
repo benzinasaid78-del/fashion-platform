@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ProductImage } from "@/components/store/art";
 import { Reveal } from "@/components/store/reveal";
 import { Newsletter } from "@/components/store/newsletter";
 import { CategoryTabs } from "@/components/store/category-tabs";
@@ -46,23 +45,6 @@ export default async function Home({ params }: { params: Promise<{ store: string
       </div>
 
       {rack.length > 0 && <ClothingRack title={store.rack?.title || "Selección de temporada"} products={rack} photos={store.rack?.photos ?? {}} base={base} />}
-
-      <section className="mx-auto mt-16 grid max-w-none grid-cols-2 gap-3 px-4 md:grid-cols-4 lg:px-8 xl:px-12">
-        {store.featuredCategorySlugs.map((slug, i) => {
-          const category = categories.find((c) => c.slug === slug);
-          const sample = products.find((p) => p.categoryId.startsWith(slug));
-          return category && (category.image || sample) ? (
-            <Reveal key={slug} delay={i * 90}>
-              <Link href={`${base}/${slug}`} className="group relative block aspect-[3/4] overflow-hidden">
-                <div className="h-full transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]">
-                  <ProductImage src={category.image ?? sample?.images[0]} imgClass={category.image ? "object-cover" : ""} shape={sample?.silhouette ?? "tee"} color={sample?.colors[0].hex ?? "#cbb99c"} label={category.name} tone={i} />
-                </div>
-                <span className="lux-link absolute bottom-3 left-3 bg-surface px-4 py-2 text-xs uppercase tracking-widest group-hover:bg-ink group-hover:text-paper">{category.name}</span>
-              </Link>
-            </Reveal>
-          ) : null;
-        })}
-      </section>
 
       <Section title="Novedades" href={`${base}/new`} base={base} products={products.filter((p) => p.isNew)} />
       <Section title="Destacados" href={`${base}/all`} base={base} products={products.filter((p) => p.featured)} />
