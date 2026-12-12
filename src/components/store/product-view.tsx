@@ -139,7 +139,7 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
           <div className="mt-2 grid grid-cols-4 gap-2">
             {photos.map((src, i) => (
               <button key={src} onClick={() => setImage(i)} aria-label={`Ver foto ${i + 1}`} aria-pressed={image === i} className={`lux-link aspect-[3/4] border ${image === i ? "border-ink" : "border-transparent opacity-70 hover:opacity-100"}`}>
-                <ProductImage zoom={product.imageZoom?.[src]} src={src} shape={product.silhouette} color={shade.hex} label="" />
+                <ProductImage smart zoom={product.imageZoom?.[src]} src={src} shape={product.silhouette} color={shade.hex} label="" />
               </button>
             ))}
           </div>

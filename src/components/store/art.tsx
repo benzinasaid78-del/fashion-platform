@@ -37,50 +37,36 @@ export function Art({ shape, color, label, tone = 0 }: { shape: Silhouette; colo
  * and a white photo background melts into that panel. Banner photos (imgClass with its own object-*) still fill their frame.
  */
 /**
- * Studio photos often have a light grey background that is a little darker than the frame, which shows as a box.
- * We read the colour along the photo's border; when it is a plain, light, neutral background we brighten the photo just
- * enough for that background to become white, and the multiply blend then lets the frame colour show through.
- * Returns the brightness factor to apply, or 1 when the photo should be left alone (transparent, busy or dark border).
+ * True for a full photograph (model, close-up, detail): it has no transparency and its corners are not a plain light studio
+ * background. Those fill a thumbnail edge to edge; cut-outs and studio shots stay whole on the panel.
  */
-function backgroundLift(img: HTMLImageElement): number {
+function isScene(img: HTMLImageElement): boolean {
   try {
-    const w = 64;
+    const w = 24;
     const h = Math.max(8, Math.round((w * img.naturalHeight) / Math.max(1, img.naturalWidth)));
     const c = document.createElement("canvas");
     c.width = w;
     c.height = h;
     const ctx = c.getContext("2d", { willReadFrequently: true });
-    if (!ctx) return 1;
+    if (!ctx) return false;
     ctx.drawImage(img, 0, 0, w, h);
-    const d = ctx.getImageData(0, 0, w, h).data;
-    const ring: number[][] = [];
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        if (x > 1 && x < w - 2 && y > 1 && y < h - 2) continue;
-        const i = (y * w + x) * 4;
-        ring.push([d[i], d[i + 1], d[i + 2], d[i + 3]]);
-      }
-    }
-    if (ring.some((p) => p[3] < 250)) return 1; // already transparent: nothing to fix
-    const mean = [0, 1, 2].map((k) => ring.reduce((t, p) => t + p[k], 0) / ring.length);
-    const spread = Math.max(...ring.map((p) => Math.max(Math.abs(p[0] - mean[0]), Math.abs(p[1] - mean[1]), Math.abs(p[2] - mean[2]))));
-    const lum = (mean[0] + mean[1] + mean[2]) / 3;
-    const tint = Math.max(...mean) - Math.min(...mean);
-    if (spread > 14 || lum < 175 || tint > 14) return 1; // busy, dark or coloured background
-    return Math.min(1.3, Math.max(1, 255 / lum));
+    const px = [[1, 1], [w - 2, 1], [1, h - 2], [w - 2, h - 2]].map(([x, y]) => ctx.getImageData(x, y, 1, 1).data);
+    if (px.some((d) => d[3] < 250)) return false; // transparent corner: a cut-out
+    const light = px.every((d) => d[0] > 205 && d[1] > 205 && d[2] > 205 && Math.max(d[0], d[1], d[2]) - Math.min(d[0], d[1], d[2]) < 24);
+    return !light;
   } catch {
-    return 1; // the picture could not be read (other website): keep it as it is
+    return false; // could not be read: keep the photo whole
   }
 }
 
-export function ProductImage({ src, imgClass = "", eager = false, zoom = 1, ...art }: { src?: string; imgClass?: string; eager?: boolean; zoom?: number; shape: Silhouette; color: string; label: string; tone?: number }) {
+export function ProductImage({ src, imgClass = "", eager = false, zoom = 1, smart = false, ...art }: { src?: string; imgClass?: string; eager?: boolean; zoom?: number; smart?: boolean; shape: Silhouette; color: string; label: string; tone?: number }) {
   const ref = useRef<HTMLImageElement>(null);
   const [ready, setReady] = useState(false);
-  const [lift, setLift] = useState(1);
-  const [cors, setCors] = useState(true); // needed to read the border colour; dropped if the host refuses it
+  const [scene, setScene] = useState(false);
+  const [cors, setCors] = useState(smart); // needed to look at the pixels; dropped if the host refuses it
   const loaded = () => {
     setReady(true);
-    if (ref.current) setLift(backgroundLift(ref.current));
+    if (smart && cors && ref.current) setScene(isScene(ref.current));
   };
   // a photo that was already cached never fires onLoad again
   useEffect(() => {
@@ -88,7 +74,7 @@ export function ProductImage({ src, imgClass = "", eager = false, zoom = 1, ...a
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src, cors]);
   if (!src) return <Art {...art} />;
-  const fills = /(^|\s)(md:)?object-(cover|top|bottom|left|right|center)/.test(imgClass);
+  const fills = scene || /(^|\s)(md:)?object-(cover|top|bottom|left|right|center)/.test(imgClass);
   return (
     <div className={`photo-panel h-full w-full ${!fills && ready ? "bg-[#efebe4]" : ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -102,7 +88,7 @@ export function ProductImage({ src, imgClass = "", eager = false, zoom = 1, ...a
         crossOrigin={cors ? "anonymous" : undefined}
         onError={() => cors && setCors(false)}
         onLoad={loaded}
-        style={zoom !== 1 || lift !== 1 ? { transform: zoom !== 1 ? `scale(${zoom})` : undefined, filter: lift !== 1 ? `brightness(${lift.toFixed(3)})` : undefined } : undefined}
+        style={zoom !== 1 ? { transform: `scale(${zoom})` } : undefined}
         className={`h-full w-full ${fills ? "object-cover" : "object-contain mix-blend-multiply"} transition-opacity duration-700 ease-out ${ready ? "opacity-100" : "opacity-0"} ${imgClass}`}
       />
     </div>
