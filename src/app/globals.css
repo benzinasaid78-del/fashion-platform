@@ -23,6 +23,8 @@ body {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
+/* the search field draws its own ring on the rounded box around it */
+form[role="search"] input:focus-visible { outline: none; }
 
 /* ---- Motion: slow, soft, never flashy ---- */
 :root { --ease-lux: cubic-bezier(0.22, 1, 0.36, 1); }

@@ -24,9 +24,26 @@ export function Header({ name, logo, base, categories }: { logo?: string; name: 
   }
 
   const searchForm = (
-    <form onSubmit={search} role="search" className="flex border-b border-ink">
-      <input autoFocus={finder} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar" aria-label="Buscar productos" className="w-full min-w-0 bg-transparent py-1 text-sm outline-none" />
-      <button className="text-xs uppercase tracking-widest">Ir</button>
+    <form onSubmit={search} role="search" className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 transition-colors focus-within:border-ink">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-muted">
+        <circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" />
+      </svg>
+      <input
+        type="search"
+        enterKeyHint="search"
+        autoComplete="off"
+        autoFocus={finder}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Buscar productos"
+        aria-label="Buscar productos"
+        className="h-11 w-full min-w-0 appearance-none bg-transparent text-base outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+      />
+      {query && (
+        <button type="button" onClick={() => setQuery("")} aria-label="Borrar" className="flex h-8 w-8 shrink-0 items-center justify-center text-muted">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      )}
     </form>
   );
 
@@ -40,7 +57,7 @@ export function Header({ name, logo, base, categories }: { logo?: string; name: 
         </button>
         <Link href={base} onClick={() => setOpen(false)} className="font-display text-3xl tracking-[0.3em]">{logo ? <img src={logo} alt={name} className="h-9 max-w-[160px] object-contain" /> : name}</Link>
         <div className="flex items-center gap-6 justify-self-end">
-          <div className="hidden w-48 lg:block">{searchForm}</div>
+          <div className="hidden w-64 lg:block">{searchForm}</div>
           <button onClick={() => { setFinder(!finder); setOpen(false); }} aria-expanded={finder} aria-label="Buscar" className="-mr-2 flex h-10 w-10 items-center justify-center lg:hidden">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" />
