@@ -32,14 +32,31 @@ export default async function Home({ params }: { params: Promise<{ store: string
 
   return (
     <>
-      <section className="bg-beige">
-        <div className="rise mx-auto flex min-h-[48vh] max-w-3xl flex-col items-center justify-center px-6 py-16 text-center sm:py-24">
-          <p className="text-xs uppercase tracking-[0.3em]">{store.hero.eyebrow}</p>
-          <h1 className="mt-4 font-display text-5xl leading-[1.05] sm:text-7xl lg:text-8xl">{store.hero.title}</h1>
-          <p className="mt-6 max-w-md text-muted">{store.hero.text}</p>
-          <Link href={`${base}/${store.hero.categorySlug}`} className="lux-link mt-9 bg-ink px-10 py-4 text-xs uppercase tracking-[0.2em] text-paper hover:opacity-80">{store.hero.cta}</Link>
-        </div>
-      </section>
+      {store.hero.image ? (
+        // The banner picture carries its own text, so there is no extra title or button; the whole picture links to the collection.
+        <section className="bg-beige">
+          <h1 className="sr-only">{store.hero.title}</h1>
+          <Link href={`${base}/${store.hero.categorySlug}`} aria-label={store.hero.cta || store.hero.title} className="block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={store.hero.image}
+              alt={`${store.hero.eyebrow} ${store.hero.title}`.trim()}
+              fetchPriority="high"
+              decoding="async"
+              className="rise aspect-[4/5] w-full object-cover object-center sm:aspect-[16/9] sm:max-h-[82vh]"
+            />
+          </Link>
+        </section>
+      ) : (
+        <section className="bg-beige">
+          <div className="rise mx-auto flex min-h-[48vh] max-w-3xl flex-col items-center justify-center px-6 py-16 text-center sm:py-24">
+            <p className="text-xs uppercase tracking-[0.3em]">{store.hero.eyebrow}</p>
+            <h1 className="mt-4 font-display text-5xl leading-[1.05] sm:text-7xl lg:text-8xl">{store.hero.title}</h1>
+            <p className="mt-6 max-w-md text-muted">{store.hero.text}</p>
+            <Link href={`${base}/${store.hero.categorySlug}`} className="lux-link mt-9 bg-ink px-10 py-4 text-xs uppercase tracking-[0.2em] text-paper hover:opacity-80">{store.hero.cta}</Link>
+          </div>
+        </section>
+      )}
 
       {rack.length > 0 && <ClothingRack title={store.rack?.title || "Selección de temporada"} products={rack} photos={store.rack?.photos ?? {}} base={base} />}
 
