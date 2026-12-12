@@ -2,8 +2,8 @@
 import { useState, type FormEvent } from "react";
 import { unwrap, useAction, useAdmin, useLoad } from "@/components/admin/context";
 import { Dropdown } from "@/components/store/dropdown";
-import { categoryOptions, loadCategories, slugify, uploadImage } from "@/components/admin/data";
-import { button, Field, ghost, input, Panel, PickField, State, Title } from "@/components/admin/ui";
+import { categoryOptions, loadCategories, slugify } from "@/components/admin/data";
+import { button, Field, input, Panel, PickField, State, Title } from "@/components/admin/ui";
 
 export default function CategoriesPage() {
   const { sb, store } = useAdmin();
@@ -46,36 +46,17 @@ export default function CategoriesPage() {
     }, "Orden actualizado.");
   }
 
-  // the picture of a category is chosen by the owner and has nothing to do with the products inside it
-  function setPicture(c: any, file?: File) {
-    if (!file) return;
-    act(async () => {
-      const url = await uploadImage(sb, store.id, file);
-      unwrap(await sb.from("categories").update({ image: url }).eq("id", c.id));
-    }, "Foto de la categoría guardada.");
-  }
-
-  const row = (c: any, index: number, total: number) => (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2 text-sm">
-      <span className="flex items-center gap-3">
-        {c.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.image} alt="" className="h-14 w-11 object-cover" />
-        ) : (
-          <span className="grid h-14 w-11 place-items-center bg-[#efebe4] text-[10px] text-muted">sin foto</span>
-        )}
-        {c.name}
-      </span>
-      <span className="flex flex-wrap gap-1">
-        <label className={`${ghost} cursor-pointer`}>
-          {c.image ? "Cambiar foto" : "Foto"}
-          <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={busy} onChange={(e) => { setPicture(c, e.target.files?.[0]); e.target.value = ""; }} />
-        </label>
-        {c.image && <button className={ghost} disabled={busy} onClick={() => act(async () => unwrap(await sb.from("categories").update({ image: null }).eq("id", c.id)), "Foto quitada.")}>Quitar foto</button>}
-        <button className={ghost} aria-label="Subir" disabled={busy || index === 0} onClick={() => move(c, -1)}>↑</button>
-        <button className={ghost} aria-label="Bajar" disabled={busy || index === total - 1} onClick={() => move(c, 1)}>↓</button>
-        <button className={ghost} disabled={busy} onClick={() => rename(c)}>Editar</button>
-        <button className={ghost} aria-label="Eliminar" disabled={busy} onClick={() => remove(c)}>✕</button>
+  const iconBtn = "grid h-10 w-10 place-items-center border border-line text-base transition-colors hover:bg-ink hover:text-paper disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-ink";
+  const row = (c: any, index: number, total: number, main: boolean) => (
+    <div className={`flex items-center justify-between gap-3 py-2 ${main ? "" : "border-t border-line"}`}>
+      <span className={`min-w-0 truncate ${main ? "font-display text-xl" : "text-sm"}`}>{c.name}</span>
+      <span className="flex shrink-0 gap-1">
+        <button className={iconBtn} aria-label="Subir" disabled={busy || index === 0} onClick={() => move(c, -1)}>↑</button>
+        <button className={iconBtn} aria-label="Bajar" disabled={busy || index === total - 1} onClick={() => move(c, 1)}>↓</button>
+        <button className={iconBtn} aria-label="Cambiar nombre" disabled={busy} onClick={() => rename(c)}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
+        </button>
+        <button className={iconBtn} aria-label="Eliminar" disabled={busy} onClick={() => remove(c)}>✕</button>
       </span>
     </div>
   );
@@ -93,14 +74,20 @@ export default function CategoriesPage() {
         </form>
       </Panel>
       {feedback}
-      <p className="mt-3 text-xs text-muted">La foto de cada categoría se elige aquí y es independiente de los productos. Las categorías destacadas de la portada la usan (vertical, proporción 3:4). Si no hay foto, se usa la de un producto.</p>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
-        {children(null).map((c, i, all) => (
-          <Panel key={c.id}>
-            <div className="font-medium">{row(c, i, all.length)}</div>
-            <div className="pl-3">{children(c.id).map((s, j, subs) => <div key={s.id}>{row(s, j, subs.length)}</div>)}</div>
-          </Panel>
-        ))}
+        {children(null).map((c, i, all) => {
+          const subs = children(c.id);
+          return (
+            <Panel key={c.id}>
+              {row(c, i, all.length, true)}
+              {subs.length > 0 && (
+                <div className="ml-1 mt-1 border-l-2 border-line pl-3">
+                  {subs.map((s, j) => <div key={s.id}>{row(s, j, subs.length, false)}</div>)}
+                </div>
+              )}
+            </Panel>
+          );
+        })}
       </div>
     </>
   );
