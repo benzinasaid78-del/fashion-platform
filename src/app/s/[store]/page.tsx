@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { ProductImage } from "@/components/store/art";
 import { Reveal } from "@/components/store/reveal";
 import { Newsletter } from "@/components/store/newsletter";
+import { CategoryTabs } from "@/components/store/category-tabs";
+import { Listing } from "@/components/store/listing";
 import { ClothingRack } from "@/components/store/clothing-rack";
 import { ProductGrid } from "@/components/store/product-card";
 import { getCategories, getProducts, getStoreBySlug } from "@/lib/repository";
@@ -30,12 +32,23 @@ export default async function Home({ params }: { params: Promise<{ store: string
   // products picked in Ajustes, in the owner's order; only active products reach this list
   const rack = store.rack?.enabled ? (store.rack.productIds ?? []).map((id) => products.find((p) => p.id === id)).filter((p): p is Product => !!p) : [];
 
+  const top = categories.filter((c) => !c.parentId).sort((a, b) => a.order - b.order);
+
   return (
     <>
+      {/* the store opens on the category bar with the products right below it; the banner and the rest come after */}
+      <div className="mx-auto max-w-none px-4 pt-2 lg:px-8 xl:px-12">
+        <h1 className="sr-only">{store.name}</h1>
+        <CategoryTabs tabs={[{ href: base, label: "Todo", active: true }, ...top.map((c) => ({ href: `${base}/${c.slug}`, label: c.name, active: false }))]} />
+        <div id="productos" className="mt-4 scroll-mt-28">
+          <Listing products={products} categories={categories} base={base} />
+        </div>
+      </div>
+
       {store.hero.image ? (
         // The banner picture carries its own text, so there is no extra title or button; the whole picture links to the collection.
-        <section className="bg-beige">
-          <h1 className="sr-only">{store.hero.title}</h1>
+        <section className="mt-20 bg-beige">
+          <h2 className="sr-only">{store.hero.title}</h2>
           <Link href={`${base}/${store.hero.categorySlug}`} aria-label={store.hero.cta || store.hero.title} className="block">
             {/* a separate picture for phones when the owner uploaded one; otherwise the same picture, centred */}
             <picture>
@@ -52,10 +65,10 @@ export default async function Home({ params }: { params: Promise<{ store: string
           </Link>
         </section>
       ) : (
-        <section className="bg-beige">
+        <section className="mt-20 bg-beige">
           <div className="rise mx-auto flex min-h-[48vh] max-w-3xl flex-col items-center justify-center px-6 py-16 text-center sm:py-24">
             <p className="text-xs uppercase tracking-[0.3em]">{store.hero.eyebrow}</p>
-            <h1 className="mt-4 font-display text-5xl leading-[1.05] sm:text-7xl lg:text-8xl">{store.hero.title}</h1>
+            <h2 className="mt-4 font-display text-5xl leading-[1.05] sm:text-7xl lg:text-8xl">{store.hero.title}</h2>
             <p className="mt-6 max-w-md text-muted">{store.hero.text}</p>
             <Link href={`${base}/${store.hero.categorySlug}`} className="lux-link mt-9 bg-ink px-10 py-4 text-xs uppercase tracking-[0.2em] text-paper hover:opacity-80">{store.hero.cta}</Link>
           </div>
