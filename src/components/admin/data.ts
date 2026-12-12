@@ -76,3 +76,14 @@ export async function refitImage(sb: any, storeId: string, url: string): Promise
     return url;
   }
 }
+
+/** Every main category followed by its own sub-categories, in the owner's order: [id, label, label, depth]. */
+export const categoryOptions = (categories: any[], mainOnly = false): [string, string, string, number][] => {
+  const byOrder = (a: any, b: any) => (a.position ?? 0) - (b.position ?? 0) || String(a.name).localeCompare(String(b.name));
+  const out: [string, string, string, number][] = [];
+  for (const m of categories.filter((c) => !c.parent_id).sort(byOrder)) {
+    out.push([m.id, m.name, m.name, 0]);
+    if (!mainOnly) for (const c of categories.filter((x) => x.parent_id === m.id).sort(byOrder)) out.push([c.id, c.name, `${m.name} · ${c.name}`, 1]);
+  }
+  return out;
+};

@@ -74,6 +74,16 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   return <label className="block text-xs uppercase tracking-widest text-muted">{label}{children}</label>;
 }
 
+/** Like Field, but for a custom dropdown: a <div>, so clicks inside the list are not forwarded to its button. */
+export function PickField({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="block text-xs uppercase tracking-widest text-muted">
+      {label}
+      <div className="mt-1">{children}</div>
+    </div>
+  );
+}
+
 export function State({ error }: { error: string }) {
   return error ? <p role="alert" className="border border-sale p-4 text-sm text-sale">{error}</p> : <p role="status" className="text-muted">Cargando…</p>;
 }

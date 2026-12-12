@@ -3,7 +3,8 @@ import { useState, type FormEvent } from "react";
 import { unwrap, useAction, useAdmin, useLoad } from "@/components/admin/context";
 import { loadCategories, loadProducts, uploadImage } from "@/components/admin/data";
 import { RackPanel, type RackSettings } from "@/components/admin/rack-panel";
-import { button, Field, ghost, input, Panel, State, Title } from "@/components/admin/ui";
+import { Dropdown } from "@/components/store/dropdown";
+import { button, Field, ghost, input, Panel, PickField, State, Title } from "@/components/admin/ui";
 import { stores } from "@/lib/sample-data";
 
 const defaults = stores[0];
@@ -76,14 +77,9 @@ export default function SettingsPage() {
       <div className="space-y-3">
         {text("Título", f[key].title, (v) => setF((o) => ({ ...o, [key]: { ...o[key], title: v } })))}
         {text("Texto", f[key].text, (v) => setF((o) => ({ ...o, [key]: { ...o[key], text: v } })))}
-        <Field label="Lleva a">
-          <select className={input} value={f[key].categorySlug} onChange={(e) => setF((o) => ({ ...o, [key]: { ...o[key], categorySlug: e.target.value } }))}>
-            <option value="all">Todos los productos</option>
-            <option value="new">Novedades</option>
-            <option value="sale">Rebajas</option>
-            {main.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
-          </select>
-        </Field>
+        <PickField label="Lleva a">
+          <Dropdown label="Lleva a" value={f[key].categorySlug} onChange={(v) => setF((o) => ({ ...o, [key]: { ...o[key], categorySlug: v } }))} options={[["all", "Todos los productos"], ["new", "Novedades"], ["sale", "Rebajas"], ...main.map((c) => [c.slug, c.name] as [string, string])]} />
+        </PickField>
         {key === "hero" && text("Antetítulo", f.hero.eyebrow, (v) => setF((o) => ({ ...o, hero: { ...o.hero, eyebrow: v } })))}
         {key === "hero" && text("Texto del botón", f.hero.cta, (v) => setF((o) => ({ ...o, hero: { ...o.hero, cta: v } })))}
         {key === "hero" && image("Imagen del banner para móvil (vertical 4:5, p. ej. 1080×1350; opcional)", f.hero.mobileImage ?? "", (url) => setF((o) => ({ ...o, hero: { ...o.hero, mobileImage: url } })))}

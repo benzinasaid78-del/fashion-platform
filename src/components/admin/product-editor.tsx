@@ -1,8 +1,9 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { unwrap, useAction, useAdmin } from "./context";
-import { categoryLabel, randomId, refitImage, slugify, uploadImage } from "./data";
-import { button, Field, ghost, input, Panel } from "./ui";
+import { categoryOptions, randomId, refitImage, slugify, uploadImage } from "./data";
+import { Dropdown } from "@/components/store/dropdown";
+import { button, Field, ghost, input, Panel, PickField } from "./ui";
 
 const SHAPES = ["tee", "shirt", "dress", "knit", "jacket", "trousers", "skirt", "shoe", "bag", "belt", "hat", "watch"];
 const PRESETS = ["XS, S, M, L, XL, XXL", "36, 37, 38, 39, 40, 41, 42, 43, 44", "4Y, 6Y, 8Y, 10Y", "Talla única"];
@@ -129,12 +130,9 @@ export function ProductEditor({ product, categories, onDone }: { product: any; c
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Nombre"><input className={input} required value={f.name} onChange={(e) => set({ name: e.target.value })} /></Field>
           <Field label="Referencia (SKU)"><input className={input} required value={f.sku} onChange={(e) => set({ sku: e.target.value })} /></Field>
-          <Field label="Categoría">
-            <select className={input} required value={f.category_id} onChange={(e) => set({ category_id: e.target.value })}>
-              <option value="">Elegir…</option>
-              {categories.map((c) => <option key={c.id} value={c.id}>{categoryLabel(categories, c.id)}</option>)}
-            </select>
-          </Field>
+          <PickField label="Categoría">
+            <Dropdown label="Categoría" value={f.category_id} onChange={(v) => set({ category_id: v })} options={[["", "Elegir categoría…"], ...categoryOptions(categories)]} />
+          </PickField>
           <Field label="Marca"><input className={input} value={f.brand} onChange={(e) => set({ brand: e.target.value })} /></Field>
           <Field label={`Precio (${store.currency})`}><input className={input} type="number" min="0" step="0.01" required value={f.price} onChange={(e) => set({ price: e.target.value })} /></Field>
           <Field label={`Precio rebajado (opcional)${discount > 0 ? ` · −${discount}%` : ""}`}><input className={input} type="number" min="0" step="0.01" value={f.sale_price} onChange={(e) => set({ sale_price: e.target.value })} /></Field>

@@ -1,8 +1,9 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { unwrap, useAction, useAdmin, useLoad } from "@/components/admin/context";
-import { loadCategories, slugify, uploadImage } from "@/components/admin/data";
-import { button, Field, ghost, input, Panel, State, Title } from "@/components/admin/ui";
+import { Dropdown } from "@/components/store/dropdown";
+import { categoryOptions, loadCategories, slugify, uploadImage } from "@/components/admin/data";
+import { button, Field, ghost, input, Panel, PickField, State, Title } from "@/components/admin/ui";
 
 export default function CategoriesPage() {
   const { sb, store } = useAdmin();
@@ -85,12 +86,9 @@ export default function CategoriesPage() {
       <Panel title="Añadir categoría">
         <form onSubmit={create} className="grid gap-3 md:grid-cols-3">
           <Field label="Nombre"><input className={input} required value={name} onChange={(e) => setName(e.target.value)} /></Field>
-          <Field label="Dentro de">
-            <select className={input} value={parent} onChange={(e) => setParent(e.target.value)}>
-              <option value="">Categoría principal</option>
-              {children(null).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </Field>
+          <PickField label="Dentro de">
+            <Dropdown label="Dentro de" value={parent} onChange={setParent} options={[["", "Categoría principal"], ...categoryOptions(data, true).map(([v, l]) => [v, l] as [string, string])]} />
+          </PickField>
           <button className={`${button} self-end`} disabled={busy}>Añadir</button>
         </form>
       </Panel>

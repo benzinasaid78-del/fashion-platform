@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
-type Option = [value: string, label: string, short?: string];
+/** depth 1 = an indented sub-item under a bold heading (depth 0 or none) */
+type Option = [value: string, label: string, short?: string, depth?: number];
 
 /**
  * Styled dropdown that replaces the browser's own select list, so it matches the shop.
@@ -57,7 +58,7 @@ export function Dropdown({ value, options, onChange, label, variant = "field", a
             : "lux-link flex items-center gap-2 uppercase tracking-widest"
         }
       >
-        <span className="truncate">{variant === "bare" ? current[2] ?? current[1] : current[1]}</span>
+        <span className="truncate">{current[2] ?? current[1]}</span>
         <svg viewBox="0 0 12 8" className={`h-2 w-3 shrink-0 transition-transform duration-300 ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
           <path d="M1 1.5 6 6.5l5-5" />
         </svg>
@@ -69,14 +70,15 @@ export function Dropdown({ value, options, onChange, label, variant = "field", a
           aria-label={label}
           className={`dd-in absolute z-40 mt-2 max-h-72 min-w-full overflow-auto rounded-2xl border border-line bg-surface p-1.5 text-sm normal-case tracking-normal shadow-[0_18px_40px_-12px_rgba(0,0,0,0.25)] ${align === "right" ? "right-0" : "left-0"} ${variant === "bare" ? "min-w-[14rem]" : ""}`}
         >
-          {options.map(([v, text], i) => (
+          {options.map(([v, text, , depth], i) => (
             <li
               key={v}
               role="option"
               aria-selected={v === value}
               onPointerEnter={() => setHot(i)}
               onClick={() => pick(v)}
-              className={`flex cursor-pointer items-center justify-between gap-4 whitespace-nowrap rounded-xl px-3.5 py-3 transition-colors ${i === hot ? "bg-ink/[0.06]" : ""} ${v === value ? "font-semibold" : ""}`}
+              style={depth ? { paddingLeft: "1.75rem" } : undefined}
+              className={`flex cursor-pointer items-center justify-between gap-4 whitespace-nowrap rounded-xl px-3.5 py-3 transition-colors ${i === hot ? "bg-ink/[0.06]" : ""} ${v === value ? "font-semibold" : depth === 0 ? "font-medium" : depth ? "text-muted" : ""}`}
             >
               <span>{text}</span>
               {v === value && (
