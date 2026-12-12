@@ -42,7 +42,7 @@ export const getCategories = cache(async (storeId: string): Promise<Category[]> 
   if (!db) return demo.categories.filter((c) => c.storeId === storeId);
   const rows: any[] = check(await db.from("categories").select("*").eq("store_id", storeId).order("position")) ?? [];
   const slugs = new Map<string, string>(rows.map((r) => [r.id, r.slug]));
-  return rows.map((r) => ({ id: r.slug, storeId, parentId: r.parent_id ? slugs.get(r.parent_id) ?? null : null, name: r.name, slug: r.slug, order: r.position }));
+  return rows.map((r) => ({ id: r.slug, storeId, parentId: r.parent_id ? slugs.get(r.parent_id) ?? null : null, name: r.name, slug: r.slug, order: r.position, image: r.image || undefined }));
 });
 
 export const getProducts = cache(async (storeId: string): Promise<Product[]> => {

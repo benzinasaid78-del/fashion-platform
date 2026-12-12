@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from "react";
 import type { Category, Product } from "@/lib/types";
 import { discount, finalPrice, totalStock } from "@/lib/utils";
+import { Dropdown } from "./dropdown";
 import { ProductGrid } from "./product-card";
 
 const empty = { category: "", size: "", color: "", brand: "", max: "", inStock: false, sale: false };
@@ -32,26 +33,26 @@ export function Listing({ products, categories, base, dark = false }: { products
 
   const select = (label: string, key: "category" | "size" | "color" | "brand", options: [string, string][]): ReactNode =>
     options.length > 1 && (
-      <label className="block text-xs uppercase tracking-widest">
-        {label}
-        <select value={f[key]} onChange={(e) => set({ [key]: e.target.value })} className="mt-1 block w-full border border-line bg-surface p-2 text-sm normal-case tracking-normal">
-          <option value="">Todos</option>
-          {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-        </select>
-      </label>
+      <div className="block text-xs uppercase tracking-widest">
+        <span className="mb-1 block">{label}</span>
+        <Dropdown label={label} value={f[key]} onChange={(v) => set({ [key]: v })} options={[["", "Todos"], ...options]} />
+      </div>
     );
-  const plain = (list: string[]) => unique(list).map((x) => [x, x] as [string, string]);
+  const plain = (list: string[]) => unique(list.filter(Boolean)).map((x) => [x, x] as [string, string]);
 
   return (
     <div>
       <div className="flex items-center justify-between border-y border-line py-3 text-xs uppercase tracking-widest">
-        <button onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Ocultar filtros" : "Filtros"}</button>
-        <span className="text-muted">{shown.length} artículos</span>
-        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Ordenar" className="bg-transparent uppercase">
-          <option value="newest">Novedades</option>
-          <option value="price-asc">Precio ↑</option>
-          <option value="price-desc">Precio ↓</option>
-        </select>
+        <button onClick={() => setOpen(!open)} aria-expanded={open} className="whitespace-nowrap">{open ? "Ocultar filtros" : "Filtros"}</button>
+        <span className="whitespace-nowrap text-muted">{shown.length} artículos</span>
+        <Dropdown
+          variant="bare"
+          align="right"
+          label="Ordenar"
+          value={sort}
+          onChange={setSort}
+          options={[["newest", "Novedades"], ["price-asc", "Precio: de menor a mayor", "Precio ↑"], ["price-desc", "Precio: de mayor a menor", "Precio ↓"]]}
+        />
       </div>
       {open && (
         <div className="grid grid-cols-2 gap-4 border-b border-line py-5 md:grid-cols-4">

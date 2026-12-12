@@ -68,11 +68,11 @@ export default async function Home({ params }: { params: Promise<{ store: string
         {store.featuredCategorySlugs.map((slug, i) => {
           const category = categories.find((c) => c.slug === slug);
           const sample = products.find((p) => p.categoryId.startsWith(slug));
-          return category && sample ? (
+          return category && (category.image || sample) ? (
             <Reveal key={slug} delay={i * 90}>
               <Link href={`${base}/${slug}`} className="group relative block aspect-[3/4] overflow-hidden">
                 <div className="h-full transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]">
-                  <ProductImage src={sample.images[0]} shape={sample.silhouette} color={sample.colors[0].hex} label={category.name} tone={i} />
+                  <ProductImage src={category.image ?? sample?.images[0]} imgClass={category.image ? "object-cover" : ""} shape={sample?.silhouette ?? "tee"} color={sample?.colors[0].hex ?? "#cbb99c"} label={category.name} tone={i} />
                 </div>
                 <span className="lux-link absolute bottom-3 left-3 bg-surface px-4 py-2 text-xs uppercase tracking-widest group-hover:bg-ink group-hover:text-paper">{category.name}</span>
               </Link>

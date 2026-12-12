@@ -43,6 +43,8 @@ export interface Category {
   name: string;
   slug: string;
   order: number;
+  /** picture chosen by the owner for this category (home page tiles) */
+  image?: string;
 }
 
 export type Size = string;

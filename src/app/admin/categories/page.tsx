@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { unwrap, useAction, useAdmin, useLoad } from "@/components/admin/context";
-import { loadCategories, slugify } from "@/components/admin/data";
+import { loadCategories, slugify, uploadImage } from "@/components/admin/data";
 import { button, Field, ghost, input, Panel, State, Title } from "@/components/admin/ui";
 
 export default function CategoriesPage() {
@@ -45,10 +45,32 @@ export default function CategoriesPage() {
     }, "Orden actualizado.");
   }
 
+  // the picture of a category is chosen by the owner and has nothing to do with the products inside it
+  function setPicture(c: any, file?: File) {
+    if (!file) return;
+    act(async () => {
+      const url = await uploadImage(sb, store.id, file);
+      unwrap(await sb.from("categories").update({ image: url }).eq("id", c.id));
+    }, "Foto de la categoría guardada.");
+  }
+
   const row = (c: any, index: number, total: number) => (
-    <div className="flex items-center justify-between gap-2 border-b border-line py-2 text-sm">
-      <span>{c.name}</span>
-      <span className="flex gap-1">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2 text-sm">
+      <span className="flex items-center gap-3">
+        {c.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={c.image} alt="" className="h-14 w-11 object-cover" />
+        ) : (
+          <span className="grid h-14 w-11 place-items-center bg-[#efebe4] text-[10px] text-muted">sin foto</span>
+        )}
+        {c.name}
+      </span>
+      <span className="flex flex-wrap gap-1">
+        <label className={`${ghost} cursor-pointer`}>
+          {c.image ? "Cambiar foto" : "Foto"}
+          <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={busy} onChange={(e) => { setPicture(c, e.target.files?.[0]); e.target.value = ""; }} />
+        </label>
+        {c.image && <button className={ghost} disabled={busy} onClick={() => act(async () => unwrap(await sb.from("categories").update({ image: null }).eq("id", c.id)), "Foto quitada.")}>Quitar foto</button>}
         <button className={ghost} aria-label="Subir" disabled={busy || index === 0} onClick={() => move(c, -1)}>↑</button>
         <button className={ghost} aria-label="Bajar" disabled={busy || index === total - 1} onClick={() => move(c, 1)}>↓</button>
         <button className={ghost} disabled={busy} onClick={() => rename(c)}>Editar</button>
@@ -73,6 +95,7 @@ export default function CategoriesPage() {
         </form>
       </Panel>
       {feedback}
+      <p className="mt-3 text-xs text-muted">La foto de cada categoría se elige aquí y es independiente de los productos. Las categorías destacadas de la portada la usan (vertical, proporción 3:4). Si no hay foto, se usa la de un producto.</p>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         {children(null).map((c, i, all) => (
           <Panel key={c.id}>

@@ -100,3 +100,11 @@ body:has([data-zone="shoes"]) .store-root {
   }
   .rack-info { animation: rack-info 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes dd-in {
+    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  .dd-in { animation: dd-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: top; }
+}
