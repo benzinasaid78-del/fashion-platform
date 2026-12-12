@@ -74,13 +74,28 @@ body:has([data-zone="shoes"]) .store-root {
 /* Never let a wide child (thumbnail strips, grids) widen the page on phones */
 .store-root { overflow-x: clip; }
 
-/* ---- Clothing rack (home page) ---- */
-@keyframes rack-swing { 0% { transform: rotate(0); } 22% { transform: rotate(2.4deg); } 48% { transform: rotate(-1.7deg); } 72% { transform: rotate(0.8deg); } 100% { transform: rotate(0); } }
-@keyframes rack-info { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.rack-scroll { scrollbar-width: none; }
-.rack-scroll::-webkit-scrollbar { display: none; }
-.rack-hang { transform-origin: 50% 3%; }
+/* Clothing rack on the home page */
+.rack-rail {
+  background: linear-gradient(#f6f4f0, #c4bfb6 42%, #8f8a81 58%, #d6d2ca);
+  box-shadow: 0 8px 12px -6px rgb(0 0 0 / 0.28);
+}
+.rack-scroll {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+.rack-hang { transform-origin: 50% 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .rack-swing { animation: rack-swing 1.3s var(--ease-lux) both; }
-  .rack-info { animation: rack-info 0.5s var(--ease-lux) both; }
+  @keyframes rack-sway {
+    0% { transform: rotate(0); }
+    20% { transform: rotate(3.4deg); }
+    45% { transform: rotate(-2.4deg); }
+    70% { transform: rotate(1.2deg); }
+    100% { transform: rotate(0); }
+  }
+  .rack-sway { animation: rack-sway 1.5s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes rack-info {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  .rack-info { animation: rack-info 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
 }

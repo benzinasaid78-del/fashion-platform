@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Silhouette } from "@/lib/types";
 
-export const shapes: Record<Silhouette, string> = {
+const shapes: Record<Silhouette, string> = {
   dress: "M82 50h36l-4 45 36 150H50L86 95z",
   tee: "M70 70l30 8 30-8 35 30-18 25-14-9v109H67V116l-14 9-18-25z",
   shirt: "M72 62l28 18 28-18 28 20 12 130-22 3-9-83v100H63V132l-9 83-22-3 12-130z",
@@ -17,6 +17,8 @@ export const shapes: Record<Silhouette, string> = {
   hat: "M65 170q0-70 35-70t35 70zM25 170h150q-10 22-75 22t-75-22z",
   watch: "M85 50h30v60H85zM85 190h30v60H85zM100 105a45 45 0 1 0 .1 0z",
 };
+
+export const silhouettePath = (s: Silhouette) => shapes[s];
 
 export function Art({ shape, color, label, tone = 0 }: { shape: Silhouette; color: string; label: string; tone?: number }) {
   const backgrounds = ["#ebe6de", "#e2d9ca", "#d9d6d0"];

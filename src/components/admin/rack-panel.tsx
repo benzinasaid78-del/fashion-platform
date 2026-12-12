@@ -1,0 +1,75 @@
+"use client";
+import { ghost, input, Panel } from "./ui";
+
+export type RackSettings = { enabled: boolean; title: string; productIds: string[] };
+
+const MAX = 12;
+
+/** Owner controls for the home-page clothing rack: on/off, title, which products and in what order. */
+export function RackPanel({ value, onChange, products }: { value: RackSettings; onChange: (v: RackSettings) => void; products: any[] }) {
+  const active = products.filter((p) => p.status === "active");
+  const picked = value.productIds.map((id) => active.find((p) => p.id === id)).filter(Boolean) as any[];
+  const rest = active.filter((p) => !value.productIds.includes(p.id));
+  const set = (ids: string[]) => onChange({ ...value, productIds: ids });
+  const move = (i: number, d: number) => {
+    const ids = [...value.productIds];
+    const j = i + d;
+    if (j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    set(ids);
+  };
+  const opaque = (p: any) => !!p.images?.[0] && /\.(jpe?g)(\?|$)/i.test(p.images[0]);
+
+  const thumb = (p: any) =>
+    p.images?.[0] ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={p.images[0]} alt="" className="h-14 w-11 shrink-0 bg-[#efebe4] object-contain" />
+    ) : (
+      <span className="grid h-14 w-11 shrink-0 place-items-center bg-[#efebe4] text-[10px] text-muted">sin foto</span>
+    );
+
+  return (
+    <Panel title="Percha de ropa en portada">
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={value.enabled} onChange={(e) => onChange({ ...value, enabled: e.target.checked })} />
+        Mostrar la percha en la página principal
+      </label>
+      <label className="mt-3 block text-xs uppercase tracking-widest text-muted">
+        Título
+        <input className={`${input} mt-1 normal-case tracking-normal`} value={value.title} maxLength={60} onChange={(e) => onChange({ ...value, title: e.target.value })} />
+      </label>
+      <p className="mt-3 text-xs text-muted">
+        Elige hasta {MAX} productos activos. Quedan colgados en este orden. Se ven mejor con fotos de fondo transparente: al subir una foto deja marcada la opción «Ajustar la foto automáticamente».
+      </p>
+
+      <h3 className="mt-4 text-xs uppercase tracking-widest text-muted">En la percha ({picked.length}/{MAX})</h3>
+      {picked.length === 0 && <p className="mt-2 text-sm text-muted">Todavía no hay prendas. Añade productos de la lista de abajo.</p>}
+      <ul className="mt-2 space-y-2">
+        {picked.map((p, i) => (
+          <li key={p.id} className="flex items-center gap-3 border border-line p-2 text-sm">
+            {thumb(p)}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate">{p.name}</span>
+              {opaque(p) && <span className="block text-xs text-sale">Foto con fondo: pulsa «Ajustar las fotos ya subidas» en el producto.</span>}
+            </span>
+            <button type="button" className={ghost} disabled={i === 0} aria-label="Subir" onClick={() => move(i, -1)}>↑</button>
+            <button type="button" className={ghost} disabled={i === picked.length - 1} aria-label="Bajar" onClick={() => move(i, 1)}>↓</button>
+            <button type="button" className={ghost} onClick={() => set(value.productIds.filter((id) => id !== p.id))}>Quitar</button>
+          </li>
+        ))}
+      </ul>
+
+      <h3 className="mt-5 text-xs uppercase tracking-widest text-muted">Productos disponibles</h3>
+      {rest.length === 0 && <p className="mt-2 text-sm text-muted">No quedan productos activos por añadir.</p>}
+      <ul className="mt-2 grid gap-2 md:grid-cols-2">
+        {rest.map((p) => (
+          <li key={p.id} className="flex items-center gap-3 border border-line p-2 text-sm">
+            {thumb(p)}
+            <span className="min-w-0 flex-1 truncate">{p.name}</span>
+            <button type="button" className={ghost} disabled={picked.length >= MAX} onClick={() => set([...value.productIds, p.id])}>Añadir</button>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}

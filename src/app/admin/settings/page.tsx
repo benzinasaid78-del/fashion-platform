@@ -1,7 +1,8 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { unwrap, useAction, useAdmin, useLoad } from "@/components/admin/context";
-import { loadCategories, uploadImage } from "@/components/admin/data";
+import { loadCategories, loadProducts, uploadImage } from "@/components/admin/data";
+import { RackPanel, type RackSettings } from "@/components/admin/rack-panel";
 import { button, Field, ghost, input, Panel, State, Title } from "@/components/admin/ui";
 import { stores } from "@/lib/sample-data";
 
@@ -26,14 +27,16 @@ export default function SettingsPage() {
     colors: { ...defaults.colors, ...s.colors },
     hero: { image: "", ...defaults.hero, ...s.hero },
     promo: { image: "", ...defaults.promo, ...s.promo },
+    rack: { enabled: false, title: "Selección de temporada", productIds: [], ...s.rack } as RackSettings,
     featuredCategorySlugs: (s.featuredCategorySlugs ?? defaults.featuredCategorySlugs) as string[],
   });
   const categories = useLoad(() => loadCategories(sb, store.id));
+  const products = useLoad(() => loadProducts(sb, store.id));
   const [password, setPassword] = useState("");
   const info = useAction();
   const account = useAction();
 
-  if (!categories.data) return <State error={categories.error} />;
+  if (!categories.data || !products.data) return <State error={categories.error ?? products.error} />;
   const main = categories.data.filter((c) => !c.parent_id);
 
   function save(e: FormEvent) {
@@ -128,6 +131,9 @@ export default function SettingsPage() {
           </Panel>
           {banner("hero", "Banner principal")}
           {banner("promo", "Banner de promoción")}
+          <div className="md:col-span-2">
+            <RackPanel value={f.rack} onChange={(rack) => setF((o) => ({ ...o, rack }))} products={products.data} />
+          </div>
           <Panel title="Categorías destacadas en portada">
             {main.map((c) => (
               <label key={c.id} className="flex items-center gap-2 py-1 text-sm">
