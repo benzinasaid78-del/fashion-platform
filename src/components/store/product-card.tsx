@@ -38,8 +38,8 @@ export function ProductCard({ product, base }: { product: Product; base: string 
           <span className="absolute left-2 top-2 bg-surface px-2 py-1 text-[10px] uppercase tracking-widest">{soldOut ? "Agotado" : "Nuevo"}</span>
         )}
       </div>
-      <p className="mt-3">{product.name}</p>
-      <Price product={product} />
+      <h3 className="mt-3 line-clamp-2 min-h-[2.6rem] leading-snug">{product.name}</h3>
+      <Price product={product} className="mt-1 font-semibold tabular-nums" />
       <div className="mt-2 flex gap-1.5">
         {product.colors.map((c) => (
           <span key={c.name} title={c.name} className="h-3 w-3 border border-ink/20" style={{ background: c.hex }} />
@@ -64,12 +64,13 @@ export function ProductTile({ product, base }: { product: Product; base: string 
           <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-paper">{soldOut ? "Agotado" : off > 0 ? `-${off}%` : "Nuevo"}</span>
         )}
       </div>
-      <div className="mt-3 flex items-start justify-between gap-2 px-1 font-semibold leading-snug">
-        <span className="min-w-0 text-[15px]">{product.name}</span>
-        <span className="shrink-0 text-right text-[15px]">
+      <div className="mt-3 px-1">
+        {/* name: at most two lines, and always the same height so every card lines up */}
+        <h3 className="line-clamp-2 min-h-[2.75rem] text-[15px] font-semibold leading-snug">{product.name}</h3>
+        <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-base font-semibold tabular-nums">
           <span className={off ? "text-sale" : ""}>{money(finalPrice(product))}</span>
-          {off > 0 && <s className="block text-xs font-normal text-muted">{money(product.price)}</s>}
-        </span>
+          {off > 0 && <s className="text-xs font-normal text-muted">{money(product.price)}</s>}
+        </p>
       </div>
     </Link>
   );

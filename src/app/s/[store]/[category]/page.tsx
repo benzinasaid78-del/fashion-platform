@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { CategoryTabs } from "@/components/store/category-tabs";
 import { notFound } from "next/navigation";
 import { DarkZone, isShoes } from "@/components/store/dark-zone";
 import { Listing } from "@/components/store/listing";
@@ -39,12 +39,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     <div className={`mx-auto max-w-none px-4 lg:px-8 xl:px-12 pt-10`}>
       <h1 className="font-display text-5xl">{title}</h1>
       {subs.length > 0 && (
-        <nav className="mt-5 flex gap-5 overflow-x-auto whitespace-nowrap pb-2 text-sm">
-          <Link href={`${base}/${parentId}`} className={slug === parentId ? "underline" : "text-muted"}>Todo</Link>
-          {subs.map((s) => (
-            <Link key={s.id} href={`${base}/${s.slug}`} className={slug === s.slug ? "underline" : "text-muted"}>{s.name}</Link>
-          ))}
-        </nav>
+        <CategoryTabs tabs={[{ href: `${base}/${parentId}`, label: "Todo", active: slug === parentId }, ...subs.map((c) => ({ href: `${base}/${c.slug}`, label: c.name, active: slug === c.slug }))]} />
       )}
       <div id="productos" className="mt-6 scroll-mt-28">
         {/* key resets filters when the listing changes */}
