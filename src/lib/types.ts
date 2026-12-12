@@ -19,7 +19,7 @@ export interface Store {
   address: string;
   social: { instagram: string; facebook: string; tiktok: string };
   colors: { ink: string; paper: string; accent: string };
-  hero: { eyebrow: string; title: string; text: string; cta: string; categorySlug: string; image?: string };
+  hero: { eyebrow: string; title: string; text: string; cta: string; categorySlug: string; image?: string; /** banner picture for phones (optional) */ mobileImage?: string };
   promo: { title: string; text: string; categorySlug: string; image?: string };
   featuredCategorySlugs: string[];
   /** Interactive clothing rack on the home page (managed from Ajustes). Off unless the owner enables it. */

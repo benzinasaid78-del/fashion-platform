@@ -25,7 +25,7 @@ export default function SettingsPage() {
     taxId: s.taxId ?? "",
     social: { ...defaults.social, ...s.social },
     colors: { ...defaults.colors, ...s.colors },
-    hero: { image: "", ...defaults.hero, ...s.hero },
+    hero: { image: "", mobileImage: "", ...defaults.hero, ...s.hero },
     promo: { image: "", ...defaults.promo, ...s.promo },
     rack: { enabled: false, title: "Selección de temporada", productIds: [], ...s.rack } as RackSettings,
     featuredCategorySlugs: (s.featuredCategorySlugs ?? defaults.featuredCategorySlugs) as string[],
@@ -86,7 +86,8 @@ export default function SettingsPage() {
         </Field>
         {key === "hero" && text("Antetítulo", f.hero.eyebrow, (v) => setF((o) => ({ ...o, hero: { ...o.hero, eyebrow: v } })))}
         {key === "hero" && text("Texto del botón", f.hero.cta, (v) => setF((o) => ({ ...o, hero: { ...o.hero, cta: v } })))}
-        {image(key === "hero" ? "Imagen del banner (con su texto incluido; sustituye al título y al botón)" : "Imagen", f[key].image ?? "", (url) => setF((o) => ({ ...o, [key]: { ...o[key], image: url } })))}
+        {key === "hero" && image("Imagen del banner para móvil (vertical 4:5, p. ej. 1080×1350; opcional)", f.hero.mobileImage ?? "", (url) => setF((o) => ({ ...o, hero: { ...o.hero, mobileImage: url } })))}
+        {image(key === "hero" ? "Imagen del banner para ordenador (horizontal 16:9; con su texto incluido, sustituye al título y al botón)" : "Imagen", f[key].image ?? "", (url) => setF((o) => ({ ...o, [key]: { ...o[key], image: url } })))}
       </div>
     </Panel>
   );

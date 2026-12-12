@@ -37,14 +37,18 @@ export default async function Home({ params }: { params: Promise<{ store: string
         <section className="bg-beige">
           <h1 className="sr-only">{store.hero.title}</h1>
           <Link href={`${base}/${store.hero.categorySlug}`} aria-label={store.hero.cta || store.hero.title} className="block">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={store.hero.image}
-              alt={`${store.hero.eyebrow} ${store.hero.title}`.trim()}
-              fetchPriority="high"
-              decoding="async"
-              className="rise aspect-[4/5] w-full object-cover object-center sm:aspect-[16/9] sm:max-h-[82vh]"
-            />
+            {/* a separate picture for phones when the owner uploaded one; otherwise the same picture, centred */}
+            <picture>
+              {store.hero.mobileImage && <source media="(max-width: 639px)" srcSet={store.hero.mobileImage} />}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={store.hero.image}
+                alt={`${store.hero.eyebrow} ${store.hero.title}`.trim()}
+                fetchPriority="high"
+                decoding="async"
+                className={`rise w-full sm:aspect-[16/9] sm:max-h-[82vh] sm:object-cover sm:object-center ${store.hero.mobileImage ? "h-auto" : "aspect-[4/5] object-cover object-center"}`}
+              />
+            </picture>
           </Link>
         </section>
       ) : (
