@@ -36,13 +36,57 @@ export function Art({ shape, color, label, tone = 0 }: { shape: Silhouette; colo
  * A product photo is always shown whole, never cropped: it is fitted inside its frame on a soft panel,
  * and a white photo background melts into that panel. Banner photos (imgClass with its own object-*) still fill their frame.
  */
+/**
+ * Studio photos often have a light grey background that is a little darker than the frame, which shows as a box.
+ * We read the colour along the photo's border; when it is a plain, light, neutral background we brighten the photo just
+ * enough for that background to become white, and the multiply blend then lets the frame colour show through.
+ * Returns the brightness factor to apply, or 1 when the photo should be left alone (transparent, busy or dark border).
+ */
+function backgroundLift(img: HTMLImageElement): number {
+  try {
+    const w = 64;
+    const h = Math.max(8, Math.round((w * img.naturalHeight) / Math.max(1, img.naturalWidth)));
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return 1;
+    ctx.drawImage(img, 0, 0, w, h);
+    const d = ctx.getImageData(0, 0, w, h).data;
+    const ring: number[][] = [];
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (x > 1 && x < w - 2 && y > 1 && y < h - 2) continue;
+        const i = (y * w + x) * 4;
+        ring.push([d[i], d[i + 1], d[i + 2], d[i + 3]]);
+      }
+    }
+    if (ring.some((p) => p[3] < 250)) return 1; // already transparent: nothing to fix
+    const mean = [0, 1, 2].map((k) => ring.reduce((t, p) => t + p[k], 0) / ring.length);
+    const spread = Math.max(...ring.map((p) => Math.max(Math.abs(p[0] - mean[0]), Math.abs(p[1] - mean[1]), Math.abs(p[2] - mean[2]))));
+    const lum = (mean[0] + mean[1] + mean[2]) / 3;
+    const tint = Math.max(...mean) - Math.min(...mean);
+    if (spread > 14 || lum < 175 || tint > 14) return 1; // busy, dark or coloured background
+    return Math.min(1.3, Math.max(1, 255 / lum));
+  } catch {
+    return 1; // the picture could not be read (other website): keep it as it is
+  }
+}
+
 export function ProductImage({ src, imgClass = "", eager = false, zoom = 1, ...art }: { src?: string; imgClass?: string; eager?: boolean; zoom?: number; shape: Silhouette; color: string; label: string; tone?: number }) {
   const ref = useRef<HTMLImageElement>(null);
   const [ready, setReady] = useState(false);
+  const [lift, setLift] = useState(1);
+  const [cors, setCors] = useState(true); // needed to read the border colour; dropped if the host refuses it
+  const loaded = () => {
+    setReady(true);
+    if (ref.current) setLift(backgroundLift(ref.current));
+  };
   // a photo that was already cached never fires onLoad again
   useEffect(() => {
-    if (ref.current?.complete) setReady(true);
-  }, [src]);
+    if (ref.current?.complete && ref.current.naturalWidth) loaded();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src, cors]);
   if (!src) return <Art {...art} />;
   const fills = /(^|\s)(md:)?object-(cover|top|bottom|left|right|center)/.test(imgClass);
   return (
@@ -55,8 +99,10 @@ export function ProductImage({ src, imgClass = "", eager = false, zoom = 1, ...a
         loading={eager ? "eager" : "lazy"}
         decoding="async"
         fetchPriority={eager ? "high" : "auto"}
-        onLoad={() => setReady(true)}
-        style={zoom !== 1 ? { transform: `scale(${zoom})` } : undefined}
+        crossOrigin={cors ? "anonymous" : undefined}
+        onError={() => cors && setCors(false)}
+        onLoad={loaded}
+        style={zoom !== 1 || lift !== 1 ? { transform: zoom !== 1 ? `scale(${zoom})` : undefined, filter: lift !== 1 ? `brightness(${lift.toFixed(3)})` : undefined } : undefined}
         className={`h-full w-full ${fills ? "object-cover" : "object-contain mix-blend-multiply"} transition-opacity duration-700 ease-out ${ready ? "opacity-100" : "opacity-0"} ${imgClass}`}
       />
     </div>
