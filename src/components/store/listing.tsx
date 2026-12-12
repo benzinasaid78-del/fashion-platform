@@ -8,7 +8,7 @@ import { ProductGrid } from "./product-card";
 const empty = { category: "", size: "", color: "", brand: "", max: "", inStock: false, sale: false };
 const unique = (list: string[]) => [...new Set(list)];
 
-export function Listing({ products, categories, base, dark = false }: { products: Product[]; categories: Category[]; base: string; dark?: boolean }) {
+export function Listing({ products, categories, base, dark = false, toolbar = true }: { products: Product[]; categories: Category[]; base: string; dark?: boolean; toolbar?: boolean }) {
   const [f, setF] = useState(empty);
   const [sort, setSort] = useState("newest");
   const [open, setOpen] = useState(false);
@@ -42,6 +42,8 @@ export function Listing({ products, categories, base, dark = false }: { products
 
   return (
     <div>
+      {toolbar && (
+        <>
       <div className="sticky top-[64px] z-10 -mx-4 flex items-center justify-between border-y border-line bg-paper px-4 py-3 text-xs uppercase tracking-widest lg:top-[101px] lg:-mx-8 lg:px-8 xl:-mx-12 xl:px-12">
         <button onClick={() => setOpen(!open)} aria-expanded={open} className="whitespace-nowrap">{open ? "Ocultar filtros" : "Filtros"}</button>
         <span className="whitespace-nowrap text-muted">{shown.length} artículos</span>
@@ -73,7 +75,9 @@ export function Listing({ products, categories, base, dark = false }: { products
           <button onClick={() => setF(empty)} className="justify-self-start text-sm underline">Quitar filtros</button>
         </div>
       )}
-      <div className="pt-6">
+        </>
+      )}
+      <div className={toolbar ? "pt-6" : "pt-2"}>
         {shown.length ? <ProductGrid products={shown} base={base} dark={dark} /> : <p className="py-20 text-center text-muted">No hay productos con esos filtros.</p>}
       </div>
     </div>

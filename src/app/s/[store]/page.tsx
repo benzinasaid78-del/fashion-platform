@@ -40,7 +40,7 @@ export default async function Home({ params }: { params: Promise<{ store: string
         <h1 className="sr-only">{store.name}</h1>
         <CategoryTabs tabs={[{ href: base, label: "Todo", active: true }, ...top.map((c) => ({ href: `${base}/${c.slug}`, label: c.name, active: false }))]} />
         <div id="productos" className="mt-4 scroll-mt-28">
-          <Listing products={products} categories={categories} base={base} />
+          <Listing products={products} categories={categories} base={base} toolbar={false} />
         </div>
       </div>
 
