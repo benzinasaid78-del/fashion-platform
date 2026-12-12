@@ -28,9 +28,10 @@ export interface Store {
 
 /** Clothing-rack settings as saved in the store settings. Loose on purpose so older helper files that import it keep compiling. */
 export type RackSettings = {
-  enabled?: boolean;
-  title?: string;
-  productIds?: string[];
+  enabled: boolean;
+  title: string;
+  subtitle: string;
+  productIds: string[];
   photos?: Record<string, string>;
   [key: string]: any;
 };
