@@ -45,36 +45,6 @@ export default async function Home({ params }: { params: Promise<{ store: string
         </div>
       </div>
 
-      {store.hero.image ? (
-        // The banner picture carries its own text, so there is no extra title or button; the whole picture links to the collection.
-        <section className="mt-20 bg-beige">
-          <h2 className="sr-only">{store.hero.title}</h2>
-          <Link href={`${base}/${store.hero.categorySlug}`} aria-label={store.hero.cta || store.hero.title} className="block">
-            {/* a separate picture for phones when the owner uploaded one; otherwise the same picture, centred */}
-            <picture>
-              {store.hero.mobileImage && <source media="(max-width: 639px)" srcSet={store.hero.mobileImage} />}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={store.hero.image}
-                alt={`${store.hero.eyebrow} ${store.hero.title}`.trim()}
-                fetchPriority="high"
-                decoding="async"
-                className={`rise w-full sm:aspect-[16/9] sm:max-h-[82vh] sm:object-cover sm:object-center ${store.hero.mobileImage ? "h-auto" : "aspect-[4/5] object-cover object-center"}`}
-              />
-            </picture>
-          </Link>
-        </section>
-      ) : (
-        <section className="mt-20 bg-beige">
-          <div className="rise mx-auto flex min-h-[48vh] max-w-3xl flex-col items-center justify-center px-6 py-16 text-center sm:py-24">
-            <p className="text-xs uppercase tracking-[0.3em]">{store.hero.eyebrow}</p>
-            <h2 className="mt-4 font-display text-5xl leading-[1.05] sm:text-7xl lg:text-8xl">{store.hero.title}</h2>
-            <p className="mt-6 max-w-md text-muted">{store.hero.text}</p>
-            <Link href={`${base}/${store.hero.categorySlug}`} className="lux-link mt-9 bg-ink px-10 py-4 text-xs uppercase tracking-[0.2em] text-paper hover:opacity-80">{store.hero.cta}</Link>
-          </div>
-        </section>
-      )}
-
       {rack.length > 0 && <ClothingRack title={store.rack?.title || "Selección de temporada"} products={rack} photos={store.rack?.photos ?? {}} base={base} />}
 
       <section className="mx-auto mt-16 grid max-w-none grid-cols-2 gap-3 px-4 md:grid-cols-4 lg:px-8 xl:px-12">

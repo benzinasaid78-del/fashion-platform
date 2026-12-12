@@ -130,7 +130,6 @@ export default function SettingsPage() {
               {text("NIF / CIF", f.taxId, (v) => setF((o) => ({ ...o, taxId: v })))}
             </div>
           </Panel>
-          {banner("hero", "Banner principal")}
           {banner("promo", "Banner de promoción")}
           <div className="md:col-span-2">
             <RackPanel value={f.rack} onChange={(rack) => setF((o) => ({ ...o, rack }))} products={products.data} />
