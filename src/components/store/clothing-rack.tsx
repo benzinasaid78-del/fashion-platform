@@ -1,98 +1,190 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Product } from "@/lib/types";
+import { finalPrice, money } from "@/lib/utils";
 import { silhouettePath } from "./art";
 import { Price } from "./product-card";
 
 /**
- * Interactive clothing rack: real products hang from hangers on a horizontal rail.
- * Touch friendly (swipe the rail, tap a garment). Nothing depends on hover.
- * Garments look best with transparent photos (the admin's "Ajustar foto automáticamente" produces them).
+ * Interactive clothing rack: a steel rod on two wall brackets, wire hangers with a walnut shoulder and a price tag.
+ * Real products hang from it. Swipe the rail on a phone, tap a garment to see its whole photo.
+ * Nothing depends on hover. Garments look best with transparent photos ("Ajustar la foto automáticamente").
  */
-export function ClothingRack({ title, products, base }: { title: string; products: Product[]; base: string }) {
+export function ClothingRack({ title, products, photos = {}, base }: { title: string; products: Product[]; photos?: Record<string, string>; base: string }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const [swing, setSwing] = useState(0); // changes on every selection so the sway animation plays again
+  const [swing, setSwing] = useState(0); // changes on every selection so the sway plays again
+  const [active, setActive] = useState(0); // the garment nearest to the centre (for the dots)
+  const [shot, setShot] = useState(0); // which photo of the selected product is shown large
   const scroller = useRef<HTMLDivElement>(null);
+  const items = useRef<(HTMLElement | null)[]>([]);
+  const panel = useRef<HTMLDivElement>(null);
   const current = products.find((p) => p.id === selected) ?? null;
 
-  function pick(p: Product, el: HTMLElement) {
+  // keep the dots in step with the scrolling
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const mid = el.scrollLeft + el.clientWidth / 2;
+      let best = 0;
+      let dist = Infinity;
+      items.current!.forEach((it, i) => {
+        if (!it) return;
+        const d = Math.abs(it.offsetLeft + it.offsetWidth / 2 - mid);
+        if (d < dist) (dist = d), (best = i);
+      });
+      setActive(best);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    };
+    measure();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [products.length]);
+
+  const centre = (i: number) => items.current![i]?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+
+  function pick(p: Product, i: number) {
     setSelected(p.id);
+    setShot(0);
     setSwing((n) => n + 1);
-    el.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    centre(i);
+    requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
   }
-  const scrollBy = (dir: number) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.7, behavior: "smooth" });
+  const step = (dir: number) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.6, behavior: "smooth" });
 
   return (
-    <section className="mx-auto mt-16 max-w-none px-0 lg:px-8 xl:px-12" aria-label={title}>
-      <div className="mb-6 flex items-end justify-between px-4 lg:px-0">
+    <section className="mt-16 bg-surface py-12" aria-label={title}>
+      <div className="mx-auto mb-4 flex max-w-6xl items-end justify-between px-4 lg:px-8">
         <div>
           <p className="text-xs uppercase tracking-[0.3em] text-muted">Selección</p>
           <h2 className="mt-2 font-display text-4xl">{title}</h2>
         </div>
         <div className="hidden gap-2 md:flex">
-          <button type="button" onClick={() => scrollBy(-1)} aria-label="Anterior" className="lux-link grid h-11 w-11 place-items-center rounded-full border border-line hover:bg-ink hover:text-paper">←</button>
-          <button type="button" onClick={() => scrollBy(1)} aria-label="Siguiente" className="lux-link grid h-11 w-11 place-items-center rounded-full border border-line hover:bg-ink hover:text-paper">→</button>
+          <button type="button" onClick={() => step(-1)} aria-label="Anterior" className="lux-link grid h-11 w-11 place-items-center rounded-full border border-line hover:bg-ink hover:text-paper">←</button>
+          <button type="button" onClick={() => step(1)} aria-label="Siguiente" className="lux-link grid h-11 w-11 place-items-center rounded-full border border-line hover:bg-ink hover:text-paper">→</button>
         </div>
       </div>
 
-      <div ref={scroller} className="rack-scroll overflow-x-auto overflow-y-hidden pb-14 -mb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity">
-        <div className="relative flex w-max min-w-full justify-center gap-1 px-6 sm:gap-3">
-          <div className="rack-rail pointer-events-none absolute inset-x-0 top-[16px] h-[6px] rounded-full" aria-hidden />
-          {products.map((p) => {
-            const on = p.id === selected;
-            const src = p.images[0];
-            const zoom = p.imageZoom?.[src] ?? 1;
-            return (
-              <button
-                key={p.id}
-                type="button"
-                aria-pressed={on}
-                aria-label={p.name}
-                onClick={(e) => pick(p, e.currentTarget)}
-                className={`group relative block w-[46vw] max-w-[210px] shrink-0 snap-center pt-[6px] text-left outline-none sm:w-[210px] lg:w-[240px] ${selected && !on ? "opacity-70" : ""} transition-opacity duration-500`}
-              >
-                <div key={on ? `s${swing}` : "idle"} className={`rack-hang ${on ? "rack-sway" : ""}`}>
-                  <svg viewBox="0 0 120 52" className={`relative z-0 mx-auto block w-[70%] transition-colors duration-500 ${on ? "text-ink" : "text-[#9d978d]"}`} aria-hidden>
-                    <path d="M60 30V19a5.5 5.5 0 1 1 5.5-5.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-                    <path d="M60 30 10 42q-4 1.5 0 3h100q4-1.5 0-3z" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" fill="none" />
-                  </svg>
-                  <div className={`relative z-10 -mt-[22px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "scale-[1.06]" : "group-active:scale-[1.02]"}`} style={{ transformOrigin: "50% 0" }}>
-                    {src ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={src}
-                        alt=""
-                        draggable={false}
-                        loading="lazy"
-                        decoding="async"
-                        className={`aspect-[3/4] w-full select-none object-contain object-top mix-blend-multiply transition-[filter] duration-700 ${on ? "[filter:drop-shadow(0_22px_18px_rgba(0,0,0,0.2))]" : "[filter:drop-shadow(0_12px_12px_rgba(0,0,0,0.12))]"}`}
-                        style={zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : undefined}
-                      />
-                    ) : (
-                      <svg viewBox="0 0 200 270" className="aspect-[3/4] w-full" aria-hidden>
-                        <path d={silhouettePath(p.silhouette)} fill={p.colors[0]?.hex ?? "#cbb99c"} stroke="#00000022" />
-                      </svg>
-                    )}
+      <div className="relative mx-auto max-w-[1400px] px-2 sm:px-4 lg:px-8">
+        {/* the rod and its two wall brackets stay still while the hangers slide along it */}
+        <div className="pointer-events-none absolute inset-x-2 top-0 h-[60px] sm:inset-x-4 lg:inset-x-8" aria-hidden>
+          <div className="rack-rod absolute inset-x-[10px] top-[18px] h-[9px] rounded-full" />
+          <div className="rack-bracket absolute left-0 top-[5px] h-[36px] w-[16px] rounded-[3px]" />
+          <div className="rack-bracket absolute right-0 top-[5px] h-[36px] w-[16px] rounded-[3px]" />
+        </div>
+
+        <div ref={scroller} className="relative mx-5 overflow-x-auto overflow-y-hidden pb-14 -mb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-6">
+          <div className="flex w-max min-w-full justify-center">
+            {products.map((p, i) => {
+              const on = p.id === selected;
+              // the owner can pick another photo of the product for the rack (for example a side view)
+              const src = photos[p.id] && p.images.includes(photos[p.id]) ? photos[p.id] : p.images[0];
+              const zoom = p.imageZoom?.[src] ?? 1;
+              return (
+                <button
+                  key={p.id}
+                  ref={(el) => { items.current![i] = el; }}
+                  type="button"
+                  aria-pressed={on}
+                  aria-label={`${p.name}, ${money(finalPrice(p))}`}
+                  onClick={() => pick(p, i)}
+                  className={`group relative block w-[58vw] max-w-[250px] shrink-0 snap-center text-left outline-none transition-opacity duration-500 sm:w-[250px] lg:w-[280px] ${selected && !on ? "opacity-60" : ""}`}
+                >
+                  <div key={on ? `s${swing}` : "idle"} className={`rack-hang ${on ? "rack-sway" : ""}`}>
+                    <svg viewBox="0 0 100 112" className="relative z-10 mx-auto block h-[112px] w-auto" aria-hidden>
+                      <path d="M50 90V30c0-9 9-9 9-3" stroke="#9b9b9b" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+                      <path d="M50 52 74 96" stroke="#b4b4b4" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+                      <rect x="44" y="84" width="12" height="26" rx="4" fill="url(#wood)" />
+                      <defs>
+                        <linearGradient id="wood" x1="0" x2="1">
+                          <stop offset="0" stopColor="#8a6444" />
+                          <stop offset=".6" stopColor="#5d3f29" />
+                          <stop offset="1" stopColor="#4a3120" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                    <span className={`absolute left-1/2 top-[78px] z-30 ml-2 -rotate-3 whitespace-nowrap rounded-xl px-3 py-1.5 text-[15px] font-semibold shadow-[0_6px_14px_-4px_rgba(0,0,0,0.35)] transition-colors duration-500 ${on ? "bg-ink text-paper" : "bg-[#f6f1e7] text-ink"}`}>
+                      <i className={`absolute left-2 top-1 h-1.5 w-1.5 rounded-full ${on ? "bg-paper/60" : "bg-[#b9b3a7]"}`} />
+                      <span className="block pt-1">{money(finalPrice(p))}</span>
+                    </span>
+                    <div className={`relative z-20 -mt-[14px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "-translate-y-1 scale-[1.04]" : ""}`} style={{ transformOrigin: "50% 0" }}>
+                      {src ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={src}
+                          alt=""
+                          draggable={false}
+                          loading="lazy"
+                          decoding="async"
+                          className={`mx-auto aspect-[3/4] w-[86%] select-none object-contain object-top mix-blend-multiply transition-[filter] duration-700 ${on ? "[filter:drop-shadow(0_22px_16px_rgba(0,0,0,0.22))]" : "[filter:drop-shadow(0_12px_10px_rgba(0,0,0,0.13))]"}`}
+                          style={zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : undefined}
+                        />
+                      ) : (
+                        <svg viewBox="0 0 200 270" className="mx-auto aspect-[3/4] w-[86%]" aria-hidden>
+                          <path d={silhouettePath(p.silhouette)} fill={p.colors[0]?.hex ?? "#cbb99c"} stroke="#00000022" />
+                        </svg>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <span className={`mx-auto mt-1 block h-[3px] rounded-full bg-ink transition-all duration-500 ${on ? "w-10 opacity-100" : "w-0 opacity-0"}`} aria-hidden />
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      <div className="mx-auto min-h-[150px] max-w-xl px-6 text-center" aria-live="polite">
+      {products.length > 1 && (
+        <div className="relative z-10 mx-auto mt-2 flex w-fit items-center gap-2.5 rounded-full bg-[#efedea] px-5 py-3" role="group" aria-label="Prendas">
+          {products.map((p, i) => (
+            <button key={p.id} type="button" onClick={() => centre(i)} aria-label={`Ir a ${p.name}`} className="grid h-5 place-items-center">
+              <span className={`block h-2 rounded-full transition-all duration-500 ${i === active ? "w-8 bg-ink" : "w-2 bg-[#b9b7b3]"}`} />
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div ref={panel} className="mx-auto mt-8 max-w-4xl px-4" aria-live="polite">
         {current ? (
-          <div key={current.id} className="rack-info flex flex-col items-center">
-            {current.brand && <p className="text-xs uppercase tracking-[0.25em] text-muted">{current.brand}</p>}
-            <h3 className="mt-2 font-display text-3xl">{current.name}</h3>
-            <Price product={current} className="mt-2 justify-center text-lg" />
-            <Link href={`${base}/product/${current.slug}`} className="lux-link mt-6 inline-block bg-ink px-10 py-4 text-xs uppercase tracking-[0.2em] text-paper hover:opacity-80">Ver producto</Link>
+          <div key={current.id} className="rack-info grid items-center gap-6 md:grid-cols-2 md:gap-10">
+            <div>
+              <div className="aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#f3f0ea]">
+                {current.images[shot] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={current.images[shot]} alt={current.name} className="h-full w-full object-contain mix-blend-multiply" style={current.imageZoom?.[current.images[shot]] ? { transform: `scale(${current.imageZoom[current.images[shot]]})` } : undefined} />
+                ) : (
+                  <svg viewBox="0 0 200 270" className="h-full w-full" role="img" aria-label={current.name}>
+                    <path d={silhouettePath(current.silhouette)} fill={current.colors[0]?.hex ?? "#cbb99c"} stroke="#00000022" />
+                  </svg>
+                )}
+              </div>
+              {current.images.length > 1 && (
+                <div className="mt-3 flex gap-2 overflow-x-auto">
+                  {current.images.map((src, i) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <button key={src} type="button" aria-label={`Ver foto ${i + 1}`} aria-pressed={shot === i} onClick={() => setShot(i)} className={`h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#f3f0ea] ${shot === i ? "ring-2 ring-ink" : ""}`}>
+                      <img src={src} alt="" className="h-full w-full object-contain mix-blend-multiply" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="text-center md:text-left">
+              {current.brand && <p className="text-xs uppercase tracking-[0.25em] text-muted">{current.brand}</p>}
+              <h3 className="mt-2 font-display text-3xl md:text-4xl">{current.name}</h3>
+              <Price product={current} className="mt-2 justify-center text-lg md:justify-start" />
+              <Link href={`${base}/product/${current.slug}`} className="lux-link mt-6 inline-block bg-ink px-10 py-4 text-xs uppercase tracking-[0.2em] text-paper hover:opacity-80">Ver producto</Link>
+            </div>
           </div>
         ) : (
-          <p className="pt-6 text-sm text-muted">Toca una prenda para verla de cerca</p>
+          <p className="pt-2 text-center text-sm text-muted">Toca una prenda para verla completa</p>
         )}
       </div>
     </section>

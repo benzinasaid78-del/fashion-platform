@@ -1,7 +1,7 @@
 "use client";
 import { ghost, input, Panel } from "./ui";
 
-export type RackSettings = { enabled: boolean; title: string; productIds: string[] };
+export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string> };
 
 const MAX = 12;
 
@@ -11,6 +11,8 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
   const picked = value.productIds.map((id) => active.find((p) => p.id === id)).filter(Boolean) as any[];
   const rest = active.filter((p) => !value.productIds.includes(p.id));
   const set = (ids: string[]) => onChange({ ...value, productIds: ids });
+  const photos = value.photos ?? {};
+  const chosen = (p: any): string => (photos[p.id] && p.images.includes(photos[p.id]) ? photos[p.id] : p.images?.[0]);
   const move = (i: number, d: number) => {
     const ids = [...value.productIds];
     const j = i + d;
@@ -18,12 +20,12 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
     [ids[i], ids[j]] = [ids[j], ids[i]];
     set(ids);
   };
-  const opaque = (p: any) => !!p.images?.[0] && /\.(jpe?g)(\?|$)/i.test(p.images[0]);
+  const opaque = (p: any) => !!chosen(p) && /\.(jpe?g)(\?|$)/i.test(chosen(p));
 
   const thumb = (p: any) =>
-    p.images?.[0] ? (
+    chosen(p) ? (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={p.images[0]} alt="" className="h-14 w-11 shrink-0 bg-[#efebe4] object-contain" />
+      <img src={chosen(p)} alt="" className="h-14 w-11 shrink-0 bg-[#efebe4] object-contain" />
     ) : (
       <span className="grid h-14 w-11 shrink-0 place-items-center bg-[#efebe4] text-[10px] text-muted">sin foto</span>
     );
@@ -47,10 +49,23 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
       <ul className="mt-2 space-y-2">
         {picked.map((p, i) => (
           <li key={p.id} className="flex items-center gap-3 border border-line p-2 text-sm">
-            {thumb(p)}
+            <span className="contents">{thumb(p)}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate">{p.name}</span>
               {opaque(p) && <span className="block text-xs text-sale">Foto con fondo: pulsa «Ajustar las fotos ya subidas» en el producto.</span>}
+              {p.images?.length > 1 && (
+                <span className="mt-1 block">
+                  <span className="block text-xs text-muted">Foto en la percha (elige una de lado o de frente):</span>
+                  <span className="mt-1 flex gap-1.5 overflow-x-auto">
+                    {p.images.map((src: string, k: number) => (
+                      <button key={src} type="button" aria-label={`Foto ${k + 1}`} aria-pressed={chosen(p) === src} onClick={() => onChange({ ...value, photos: { ...photos, [p.id]: src } })} className={`h-12 w-10 shrink-0 bg-[#efebe4] ${chosen(p) === src ? "ring-2 ring-ink" : "opacity-70"}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt="" className="h-full w-full object-contain" />
+                      </button>
+                    ))}
+                  </span>
+                </span>
+              )}
             </span>
             <button type="button" className={ghost} disabled={i === 0} aria-label="Subir" onClick={() => move(i, -1)}>↑</button>
             <button type="button" className={ghost} disabled={i === picked.length - 1} aria-label="Bajar" onClick={() => move(i, 1)}>↓</button>

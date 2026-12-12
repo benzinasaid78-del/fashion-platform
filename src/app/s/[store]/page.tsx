@@ -41,7 +41,7 @@ export default async function Home({ params }: { params: Promise<{ store: string
         </div>
       </section>
 
-      {rack.length > 0 && <ClothingRack title={store.rack?.title || "Selección de temporada"} products={rack} base={base} />}
+      {rack.length > 0 && <ClothingRack title={store.rack?.title || "Selección de temporada"} products={rack} photos={store.rack?.photos ?? {}} base={base} />}
 
       <section className="mx-auto mt-16 grid max-w-none grid-cols-2 gap-3 px-4 md:grid-cols-4 lg:px-8 xl:px-12">
         {store.featuredCategorySlugs.map((slug, i) => {
