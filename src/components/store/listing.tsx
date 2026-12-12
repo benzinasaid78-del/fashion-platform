@@ -42,7 +42,7 @@ export function Listing({ products, categories, base, dark = false }: { products
 
   return (
     <div>
-      <div className="flex items-center justify-between border-y border-line py-3 text-xs uppercase tracking-widest">
+      <div className="sticky top-[64px] z-10 -mx-4 flex items-center justify-between border-y border-line bg-paper px-4 py-3 text-xs uppercase tracking-widest lg:top-[101px] lg:-mx-8 lg:px-8 xl:-mx-12 xl:px-12">
         <button onClick={() => setOpen(!open)} aria-expanded={open} className="whitespace-nowrap">{open ? "Ocultar filtros" : "Filtros"}</button>
         <span className="whitespace-nowrap text-muted">{shown.length} artículos</span>
         <Dropdown
@@ -73,7 +73,7 @@ export function Listing({ products, categories, base, dark = false }: { products
           <button onClick={() => setF(empty)} className="justify-self-start text-sm underline">Quitar filtros</button>
         </div>
       )}
-      <div className="pt-8">
+      <div className="pt-6">
         {shown.length ? <ProductGrid products={shown} base={base} dark={dark} /> : <p className="py-20 text-center text-muted">No hay productos con esos filtros.</p>}
       </div>
     </div>

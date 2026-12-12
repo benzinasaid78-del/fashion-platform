@@ -38,9 +38,9 @@ export function ProductCard({ product, base }: { product: Product; base: string 
           <span className="absolute left-2 top-2 bg-surface px-2 py-1 text-[10px] uppercase tracking-widest">{soldOut ? "Agotado" : "Nuevo"}</span>
         )}
       </div>
-      <h3 className="mt-3 line-clamp-2 min-h-[2.6rem] leading-snug">{product.name}</h3>
-      <Price product={product} className="mt-1 font-semibold tabular-nums" />
-      <div className="mt-2 flex gap-1.5">
+      <h3 className="mt-2.5 line-clamp-2 leading-snug">{product.name}</h3>
+      <Price product={product} className="mt-0.5 font-semibold tabular-nums" />
+      <div className="mt-1.5 flex gap-1.5">
         {product.colors.map((c) => (
           <span key={c.name} title={c.name} className="h-3 w-3 border border-ink/20" style={{ background: c.hex }} />
         ))}
@@ -65,9 +65,9 @@ export function ProductTile({ product, base }: { product: Product; base: string 
         )}
       </div>
       <div className="mt-3 px-1">
-        {/* name: at most two lines, and always the same height so every card lines up */}
-        <h3 className="line-clamp-2 min-h-[2.75rem] text-[15px] font-semibold leading-snug">{product.name}</h3>
-        <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-base font-semibold tabular-nums">
+        {/* name: at most two lines; the price follows right under it */}
+        <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug">{product.name}</h3>
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-base font-semibold tabular-nums">
           <span className={off ? "text-sale" : ""}>{money(finalPrice(product))}</span>
           {off > 0 && <s className="text-xs font-normal text-muted">{money(product.price)}</s>}
         </p>
@@ -78,7 +78,7 @@ export function ProductTile({ product, base }: { product: Product; base: string 
 
 export function ProductGrid({ products, base, dark = false }: { products: Product[]; base: string; dark?: boolean }) {
   return (
-    <div className={dark ? "grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4 2xl:grid-cols-5" : "grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 2xl:grid-cols-5"}>
+    <div className={dark ? "grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4 2xl:grid-cols-5" : "grid grid-cols-2 gap-x-3 gap-y-7 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 2xl:grid-cols-5"}>
       {products.map((p, i) => (
         <Reveal key={p.id} delay={(i % 4) * 90}>
           {dark ? <ProductTile product={p} base={base} /> : <ProductCard product={p} base={base} />}
