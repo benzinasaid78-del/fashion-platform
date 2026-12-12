@@ -1,19 +1,47 @@
-name: Unzip project
+name: Unzip project files
+
 on:
   push:
+    branches: [main]
     paths: ["*.zip"]
-  workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   unzip:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          for f in *.zip; do unzip -o "$f"; rm "$f"; done
+
+      - name: Unzip, tidy and commit
+        run: |
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then echo "No zip files"; exit 0; fi
+          for z in "${zips[@]}"; do
+            unzip -o -q "$z"
+            rm -f "$z"
+          done
+          if [ -f MANIFEST.txt ]; then
+            python3 - <<'PY'
+          import os
+          keep = {l.strip() for l in open("MANIFEST.txt") if l.strip()}
+          gone = []
+          for root, _, files in os.walk("src"):
+              for f in files:
+                  p = os.path.join(root, f).replace(os.sep, "/")
+                  if p not in keep:
+                      os.remove(p)
+                      gone.append(p)
+          print("Removed files that are not part of the project:")
+          print("\n".join(gone) if gone else "(none)")
+          PY
+            rm -f MANIFEST.txt
+          fi
           git config user.name "${{ github.actor }}"
           git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
           git add -A
+          if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
           git commit -m "Add project files"
           git push
