@@ -6,8 +6,8 @@ import { ProductImage } from "./art";
 import { Price } from "./product-card";
 
 export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { product: Product; contact: { whatsapp: string; phone: string; email: string }; shoe?: boolean; eyebrow?: string }) {
-  // shoes start with the first colour selected, like most shoe shops
-  const [color, setColor] = useState(shoe ? product.colors[0]?.name ?? "" : "");
+  // shoes, and any product with a single colour, start with that colour selected: its own photos show at once
+  const [color, setColor] = useState(shoe || product.colors.length === 1 ? product.colors[0]?.name ?? "" : "");
   const [size, setSize] = useState("");
   const [image, setImage] = useState(0);
 
