@@ -43,7 +43,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       )}
       <div id="productos" className="mt-6 scroll-mt-28">
         {/* key resets filters when the listing changes */}
-        <Listing key={`${slug}-${q}`} products={products} categories={categories} base={base} dark={dark} />
+        <Listing key={`${slug}-${q}`} products={products} categories={categories} base={base} dark={dark} toolbar={false} />
       </div>
     </div>
   );

@@ -78,7 +78,7 @@ export function Listing({ products, categories, base, dark = false, toolbar = tr
         </>
       )}
       <div className={toolbar ? "pt-6" : "pt-2"}>
-        {shown.length ? <ProductGrid products={shown} base={base} dark={dark} /> : <p className="py-20 text-center text-muted">No hay productos con esos filtros.</p>}
+        {shown.length ? <ProductGrid products={shown} base={base} dark={dark} /> : <p className="py-20 text-center text-muted">{toolbar ? "No hay productos con esos filtros." : "Todavía no hay productos aquí."}</p>}
       </div>
     </div>
   );
