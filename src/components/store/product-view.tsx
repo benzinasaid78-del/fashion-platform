@@ -69,7 +69,7 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
             {dots}
           </div>
           {photos.length > 1 && (
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+            <div className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {photos.map((src, i) => (
                 <button key={src} ref={(el) => { if (el && image === i) el.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }} onClick={() => setImage(i)} aria-label={`Ver foto ${i + 1}`} aria-pressed={image === i} className={`lux-link zone-card h-20 w-20 shrink-0 overflow-hidden border-2 sm:h-24 sm:w-24 ${image === i ? "border-ink" : "border-transparent"}`}>
                   <ProductImage zoom={product.imageZoom?.[src]} src={src} imgClass="object-contain" shape={product.silhouette} color={shade.hex} label="" />
