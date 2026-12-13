@@ -23,6 +23,8 @@ export interface Store {
   promo: { title: string; text: string; categorySlug: string; image?: string };
   featuredCategorySlugs: string[];
   /** Interactive clothing rack on the home page (managed from Ajustes). Off unless the owner enables it. */
+  /** Running text bar above the header. Empty text = built from opening hours, address and phone. */
+  ticker?: { enabled: boolean; text: string };
   rack?: { enabled: boolean; title: string; productIds: string[]; /** photo hung on the rack, by product id (default: the first photo) */ photos?: Record<string, string> };
 }
 

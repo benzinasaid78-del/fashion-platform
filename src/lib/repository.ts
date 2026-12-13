@@ -28,6 +28,7 @@ export const getStoreBySlug = cache(async (slug: string): Promise<Store | null> 
     hero: { ...d.hero, ...s.hero },
     promo: { ...d.promo, ...s.promo },
     rack: { enabled: false, title: "Selección de temporada", productIds: [], ...s.rack },
+    ticker: { enabled: true, text: "", ...s.ticker },
     social: { ...d.social, ...s.social },
     colors: { ...d.colors, ...s.colors },
     id: row.id,

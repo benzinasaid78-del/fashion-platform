@@ -29,6 +29,7 @@ export default function SettingsPage() {
     hero: { image: "", mobileImage: "", ...defaults.hero, ...s.hero },
     promo: { image: "", ...defaults.promo, ...s.promo },
     rack: { enabled: false, title: "Selección de temporada", productIds: [], ...s.rack } as RackSettings,
+    ticker: { enabled: true, text: "", ...s.ticker } as { enabled: boolean; text: string },
     featuredCategorySlugs: (s.featuredCategorySlugs ?? defaults.featuredCategorySlugs) as string[],
   });
   const categories = useLoad(() => loadCategories(sb, store.id));
@@ -124,6 +125,13 @@ export default function SettingsPage() {
               {text("Enlace de Google Maps (opcional)", f.mapUrl, (v) => setF((o) => ({ ...o, mapUrl: v.trim() })), "url")}
               {text("Titular o razón social", f.legalName, (v) => setF((o) => ({ ...o, legalName: v })))}
               {text("NIF / CIF", f.taxId, (v) => setF((o) => ({ ...o, taxId: v })))}
+            </div>
+          </Panel>
+          <Panel title="Barra de información (arriba)">
+            <div className="space-y-3">
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.ticker.enabled} onChange={(e) => setF((o) => ({ ...o, ticker: { ...o.ticker, enabled: e.target.checked } }))} />Mostrar la barra en movimiento</label>
+              <Field label="Mensajes (uno por línea)"><textarea className={input} rows={4} placeholder={"Envío gratis a partir de 50 €\nLunes a sábado: 10:00 - 20:00"} value={f.ticker.text} onChange={(e) => setF((o) => ({ ...o, ticker: { ...o.ticker, text: e.target.value } }))} /></Field>
+              <p className="text-xs text-muted">Si lo dejas vacío, la barra usa el horario, la dirección y el teléfono de arriba.</p>
             </div>
           </Panel>
           {banner("promo", "Banner de promoción")}

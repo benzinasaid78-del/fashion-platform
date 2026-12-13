@@ -4,6 +4,7 @@ import { contacts } from "@/lib/utils";
 import type { CSSProperties, ReactNode } from "react";
 import { Footer } from "@/components/store/footer";
 import { Header } from "@/components/store/header";
+import { Ticker } from "@/components/store/ticker";
 import { getCategories, getStoreBySlug } from "@/lib/repository";
 
 // Pages are cached for 30 s: fast for visitors, and changes from the dashboard appear within seconds.
@@ -24,6 +25,7 @@ export default async function StoreLayout({ children, params }: { children: Reac
   return (
     // the owner's brand colours override the design tokens
     <div className="store-root bg-paper text-ink" style={{ "--color-ink": store.colors.ink, "--color-paper": store.colors.paper, "--color-beige": store.colors.accent } as CSSProperties}>
+      <Ticker store={store} />
       <Header logo={store.logo} name={store.name} base={base} categories={categories} />
       <main>{children}</main>
       <Footer store={store} base={base} categories={categories} />
