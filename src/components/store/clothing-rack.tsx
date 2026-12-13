@@ -12,7 +12,7 @@ import { Price } from "./product-card";
  * Real products hang from it. Swipe the rail on a phone, tap a garment to see its whole photo.
  * Nothing depends on hover. Garments look best with transparent photos ("Ajustar la foto automáticamente").
  */
-export function ClothingRack({ title, products, photos = {}, base }: { title: string; products: Product[]; photos?: Record<string, string>; base: string }) {
+export function ClothingRack({ title, products, photos = {}, sizes = {}, base }: { title: string; products: Product[]; photos?: Record<string, string>; sizes?: Record<string, number>; base: string }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [swing, setSwing] = useState(0); // changes on every selection so the sway plays again
   const [active, setActive] = useState(0); // the garment nearest to the centre (for the dots)
@@ -155,6 +155,8 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
               // a photo made for the rack already shows its own hanger; a normal product photo gets a drawn one
               const hung = !!photos[p.id] && !p.images.includes(photos[p.id]);
               const zoom = p.imageZoom?.[src] ?? 1;
+              // size chosen by the owner in Ajustes (100 = normal). Width-based, so the row makes room for it; centred on the hanger.
+              const size = Math.min(160, Math.max(50, Number(sizes[p.id]) || 100));
               return (
                 <button
                   key={p.id}
@@ -190,8 +192,8 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
                           draggable={false}
                           loading="lazy"
                           decoding="async"
-                          className={`mx-auto ${hung ? "" : "aspect-[2/3]"} w-full select-none object-contain object-top mix-blend-multiply transition-[filter] duration-700 ${on ? "[filter:drop-shadow(0_22px_16px_rgba(0,0,0,0.22))]" : "[filter:drop-shadow(0_12px_10px_rgba(0,0,0,0.13))]"}`}
-                          style={zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : undefined}
+                          className={`${hung ? "" : "aspect-[2/3]"} block max-w-none select-none object-contain object-top mix-blend-multiply transition-[filter] duration-700 ${on ? "[filter:drop-shadow(0_22px_16px_rgba(0,0,0,0.22))]" : "[filter:drop-shadow(0_12px_10px_rgba(0,0,0,0.13))]"}`}
+                          style={{ width: `${size}%`, marginLeft: `${(100 - size) / 2}%`, ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : {}) }}
                         />
                       ) : (
                         <svg viewBox="0 0 200 270" className="mx-auto aspect-[3/4] w-[86%]" aria-hidden>
