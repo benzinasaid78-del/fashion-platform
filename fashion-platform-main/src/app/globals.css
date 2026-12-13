@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+/* Design system tokens */
+@theme {
+  --color-paper: #f7f4ef;
+  --color-surface: #fffdf9;
+  --color-ink: #171614;
+  --color-muted: #6c6760;
+  --color-line: #e3ded6;
+  --color-beige: #e8dfd1;
+  --color-sale: #8f2f22;
+  --font-display: "Lora", Georgia, "Times New Roman", serif;
+  --font-sans: "Lora", Georgia, "Times New Roman", serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+/* the search field draws its own ring on the rounded box around it */
+form[role="search"] input:focus-visible { outline: none; }
+
+/* ---- Motion: slow, soft, never flashy ---- */
+:root { --ease-lux: cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.skeleton {
+  background: linear-gradient(100deg, #ece6dc 30%, #f5f1ea 50%, #ece6dc 70%) 0 0 / 200% 100%;
+  animation: shimmer 2.2s linear infinite;
+}
+
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.9s var(--ease-lux), transform 0.9s var(--ease-lux); }
+.reveal.is-in { opacity: 1; transform: none; }
+
+.lux-link { transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease, opacity 0.3s ease; }
+
+/* no pinch or double-tap zoom; scrolling is unaffected */
+html { touch-action: pan-x pan-y; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-in { animation: page-in 0.7s var(--ease-lux) both; }
+  .rise { animation: page-in 0.9s var(--ease-lux) both; animation-delay: var(--d, 0s); }
+  .menu-in { animation: fade-in 0.35s ease both; }
+  html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .skeleton { animation: none; }
+}
+
+.late { opacity: 0; animation: fade-in 0.4s ease 0.5s forwards; }
+
+/* Shoes zone: while a shoe page is shown, the whole store frame turns clean white, light grey and black. */
+body:has([data-zone="shoes"]) .store-root {
+  --color-paper: #ffffff !important;
+  --color-ink: #111111 !important;
+  --color-surface: #f4f4f4 !important;
+  --color-muted: #6b6b6b !important;
+  --color-line: #dedede !important;
+  --color-beige: #f4f4f4 !important;
+  --color-sale: #c8372d !important;
+}
+/* White studio photos melt into the light-grey panels (multiply makes white disappear). */
+[data-zone="shoes"] .zone-card { border-radius: 1.25rem; background: #f4f4f4; }
+[data-zone="shoes"] .zone-card img { object-fit: contain; mix-blend-mode: multiply; }
+
+/* Photos: the soft panel behind them is transparent inside the shoes zone, which has its own light-grey panels. */
+[data-zone="shoes"] .photo-panel { background: transparent !important; }
+
+/* Never let a wide child (thumbnail strips, grids) widen the page on phones */
+.store-root { overflow-x: clip; }
+
+/* Clothing rack on the home page: steel rod, wall brackets, wire hangers with a walnut shoulder */
+.rack-rod {
+  background: linear-gradient(#f4f4f4, #bdbdbd 32%, #7b7b7b 62%, #d9d9d9);
+  box-shadow: 0 5px 8px -4px rgb(0 0 0 / 0.35);
+}
+.rack-bracket {
+  background: linear-gradient(90deg, #dcdcdc, #b3b3b3 55%, #9a9a9a);
+  box-shadow: 0 3px 6px -2px rgb(0 0 0 / 0.35), inset 0 1px 0 #fff8;
+}
+.rack-wood { background: linear-gradient(90deg, #8a6444, #5d3f29 60%, #4a3120); }
+.rack-hang { transform-origin: 50% 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rack-sway {
+    0% { transform: rotate(0); }
+    20% { transform: rotate(3.4deg); }
+    45% { transform: rotate(-2.4deg); }
+    70% { transform: rotate(1.2deg); }
+    100% { transform: rotate(0); }
+  }
+  .rack-sway { animation: rack-sway 1.5s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes rack-info {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  .rack-info { animation: rack-info 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .rack-fade { animation: fade-in 0.4s ease both; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes dd-in {
+    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  .dd-in { animation: dd-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: top; }
+}
+
+/* ---- Information bar: text slides slowly and without a break; stops on touch/hover and for reduced motion ---- */
+.ticker-track { display: flex; width: max-content; }
+@media (prefers-reduced-motion: no-preference) {
+  .ticker-track { animation: ticker-run var(--ticker-time, 40s) linear infinite; }
+  .ticker:active .ticker-track { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .ticker:hover .ticker-track { animation-play-state: paused; }
+}
+@keyframes ticker-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }

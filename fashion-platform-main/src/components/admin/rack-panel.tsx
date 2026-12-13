@@ -1,0 +1,157 @@
+"use client";
+import { useAction, useAdmin } from "./context";
+import { uploadImage } from "./data";
+import { RACK_SHADOW_DEFAULT } from "@/lib/utils";
+import { ghost, input, Panel } from "./ui";
+
+export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; shadow?: number };
+
+const MAX = 12;
+
+/** Owner controls for the home-page clothing rack: on/off, title, which products and in what order. */
+export function RackPanel({ value, onChange, products }: { value: RackSettings; onChange: (v: RackSettings) => void; products: any[] }) {
+  const { sb, store } = useAdmin();
+  const { busy, run, feedback } = useAction();
+  const active = products.filter((p) => p.status === "active");
+  const picked = value.productIds.map((id) => active.find((p) => p.id === id)).filter(Boolean) as any[];
+  const rest = active.filter((p) => !value.productIds.includes(p.id));
+  const set = (ids: string[]) => onChange({ ...value, productIds: ids });
+  const photos = value.photos ?? {};
+  // the photo hung on the rack: one uploaded just for the rack (not part of the product photos), or one of the product photos, or the first photo
+  const chosen = (p: any): string => photos[p.id] || p.images?.[0];
+  const own = (p: any) => !!photos[p.id] && !p.images.includes(photos[p.id]);
+  const sizes = value.sizes ?? {};
+  const sizeOf = (id: string) => Math.min(250, Math.max(50, Number(sizes[id]) || 100));
+  const setSize = (id: string, n: number) => onChange({ ...value, sizes: { ...sizes, [id]: n } });
+  const lifts = value.lifts ?? {};
+  const liftOf = (id: string) => Math.min(60, Math.max(-60, Number(lifts[id]) || 0));
+  const setLift = (id: string, n: number) => onChange({ ...value, lifts: { ...lifts, [id]: n } });
+  const shadow = Math.min(100, Math.max(0, typeof value.shadow === "number" && Number.isFinite(value.shadow) ? value.shadow : RACK_SHADOW_DEFAULT));
+  const clear = (id: string) => onChange({ ...value, photos: Object.fromEntries(Object.entries(photos).filter(([k]) => k !== id)) });
+  const upload = (p: any, file?: File) => {
+    if (!file) return;
+    run(async () => {
+      const url = await uploadImage(sb, store.id, file, { cutout: true });
+      onChange({ ...value, photos: { ...photos, [p.id]: url } });
+    }, "Foto subida. Pulsa «Guardar» para aplicarla.");
+  };
+  const move = (i: number, d: number) => {
+    const ids = [...value.productIds];
+    const j = i + d;
+    if (j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    set(ids);
+  };
+  const opaque = (p: any) => !!chosen(p) && /\.(jpe?g)(\?|$)/i.test(chosen(p));
+
+  const thumb = (p: any) =>
+    chosen(p) ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={chosen(p)} alt="" className="h-14 w-11 shrink-0 bg-[#efebe4] object-contain" />
+    ) : (
+      <span className="grid h-14 w-11 shrink-0 place-items-center bg-[#efebe4] text-[10px] text-muted">sin foto</span>
+    );
+
+  return (
+    <Panel title="Percha de ropa en portada">
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={value.enabled} onChange={(e) => onChange({ ...value, enabled: e.target.checked })} />
+        Mostrar la percha en la página principal
+      </label>
+      <label className="mt-3 block text-xs uppercase tracking-widest text-muted">
+        Título
+        <input className={`${input} mt-1 normal-case tracking-normal`} value={value.title} maxLength={60} onChange={(e) => onChange({ ...value, title: e.target.value })} />
+      </label>
+      <div className="mt-4">
+        <div className="flex items-center justify-between text-xs">
+          <span className="uppercase tracking-widest text-muted">Sombra de las prendas en la pared</span>
+          <span className="flex items-center gap-2">
+            <span className="tabular-nums text-ink">{shadow === 0 ? "sin sombra" : `${shadow}%`}</span>
+            {shadow !== RACK_SHADOW_DEFAULT && <button type="button" className="text-muted underline" onClick={() => onChange({ ...value, shadow: RACK_SHADOW_DEFAULT })}>restablecer</button>}
+          </span>
+        </div>
+        <input type="range" min={0} max={100} step={5} value={shadow} onChange={(e) => onChange({ ...value, shadow: Number(e.target.value) })} className="mt-1 block w-full" aria-label="Intensidad de la sombra de las prendas en la pared" />
+        <p className="mt-1 text-xs text-muted">0 = sin sombra · 100 = la sombra intensa de antes. Afecta a todas las prendas de la percha.</p>
+      </div>
+      <p className="mt-3 text-xs text-muted">
+        Elige hasta {MAX} productos activos. Quedan colgados en este orden. Se ven mejor con fotos de fondo transparente: al subir una foto deja marcada la opción «Ajustar la foto automáticamente». La «Foto de la percha» es solo para la percha y no aparece entre las fotos del producto.
+      </p>
+
+      <h3 className="mt-4 text-xs uppercase tracking-widest text-muted">En la percha ({picked.length}/{MAX})</h3>
+      {picked.length === 0 && <p className="mt-2 text-sm text-muted">Todavía no hay prendas. Añade productos de la lista de abajo.</p>}
+      <ul className="mt-2 space-y-2">
+        {picked.map((p, i) => (
+          <li key={p.id} className="border border-line text-sm">
+            <div className="flex items-center gap-3 p-2">
+              {thumb(p)}
+              <div className="min-w-0 flex-1">
+                <p className="truncate">{p.name}</p>
+                {opaque(p) && <p className="mt-0.5 text-xs text-sale">Foto con fondo: pulsa «Ajustar las fotos ya subidas» en el producto.</p>}
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <button type="button" className={`${ghost} !px-3`} disabled={i === 0} aria-label="Subir" onClick={() => move(i, -1)}>↑</button>
+                <button type="button" className={`${ghost} !px-3`} disabled={i === picked.length - 1} aria-label="Bajar" onClick={() => move(i, 1)}>↓</button>
+                <button type="button" className={`${ghost} !px-3`} aria-label="Quitar de la percha" onClick={() => set(value.productIds.filter((id) => id !== p.id))}>✕</button>
+              </div>
+            </div>
+            <div className="space-y-3 border-t border-line bg-[#faf8f4] p-3">
+              <div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="uppercase tracking-widest text-muted">Tamaño</span>
+                  <span className="flex items-center gap-2">
+                    <span className="tabular-nums text-ink">{sizeOf(p.id)}%</span>
+                    {sizeOf(p.id) !== 100 && <button type="button" className="text-muted underline" onClick={() => setSize(p.id, 100)}>restablecer</button>}
+                  </span>
+                </div>
+                <input type="range" min={50} max={250} step={5} value={sizeOf(p.id)} onChange={(e) => setSize(p.id, Number(e.target.value))} className="mt-1 block w-full" aria-label={`Tamaño de ${p.name} en la percha`} />
+              </div>
+              <div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="uppercase tracking-widest text-muted">Altura del gancho</span>
+                  <span className="flex items-center gap-2">
+                    <span className="tabular-nums text-ink">{liftOf(p.id)}</span>
+                    {liftOf(p.id) !== 0 && <button type="button" className="text-muted underline" onClick={() => setLift(p.id, 0)}>restablecer</button>}
+                  </span>
+                </div>
+                <input type="range" min={-60} max={60} step={2} value={liftOf(p.id)} onChange={(e) => setLift(p.id, Number(e.target.value))} className="mt-1 block w-full" aria-label={`Altura del gancho de ${p.name} en la percha`} />
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-widest text-muted">Foto de la percha</p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <label className={`${ghost} cursor-pointer`}>
+                    {own(p) ? "Cambiar foto" : "Subir foto de lado"}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={busy} onChange={(e) => { upload(p, e.target.files?.[0]); e.target.value = ""; }} />
+                  </label>
+                  {own(p) && <button type="button" className={ghost} onClick={() => clear(p.id)}>Quitar foto</button>}
+                </div>
+                {!own(p) && p.images?.length > 1 && (
+                  <div className="mt-2 flex max-w-full gap-1.5 overflow-x-auto">
+                    {p.images.map((src: string, k: number) => (
+                      <button key={src} type="button" aria-label={`Usar la foto ${k + 1}`} aria-pressed={chosen(p) === src} onClick={() => onChange({ ...value, photos: { ...photos, [p.id]: src } })} className={`h-12 w-10 shrink-0 bg-[#efebe4] ${chosen(p) === src ? "ring-2 ring-ink" : "opacity-70"}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt="" className="h-full w-full object-contain" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {feedback}
+      <h3 className="mt-5 text-xs uppercase tracking-widest text-muted">Productos disponibles</h3>
+      {rest.length === 0 && <p className="mt-2 text-sm text-muted">No quedan productos activos por añadir.</p>}
+      <ul className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2">
+        {rest.map((p) => (
+          <li key={p.id} className="flex items-center gap-3 border border-line p-2 text-sm">
+            {thumb(p)}
+            <span className="min-w-0 flex-1 truncate">{p.name}</span>
+            <button type="button" className={ghost} disabled={picked.length >= MAX} onClick={() => set([...value.productIds, p.id])}>Añadir</button>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
