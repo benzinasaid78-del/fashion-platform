@@ -199,7 +199,7 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/rack/wall.webp" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-top" />
         <div aria-hidden style={{ paddingTop: "calc(29.3% + 16px)" }} />
-        <div ref={scroller} className="relative z-10 mx-4 overflow-x-auto overflow-y-hidden pb-14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10">
+        <div ref={scroller} className="relative z-10 mx-4 -mt-24 overflow-x-auto overflow-y-hidden pb-14 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10">
           <div className="flex w-max min-w-full justify-center">
             {products.map((p, i) => {
               const on = p.id === selected;
