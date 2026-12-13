@@ -12,7 +12,7 @@ import { Price } from "./product-card";
  * Real products hang from it. Swipe the rail on a phone, tap a garment to see its whole photo.
  * Nothing depends on hover. Garments look best with transparent photos ("Ajustar la foto automáticamente").
  */
-export function ClothingRack({ title, products, photos = {}, sizes = {}, base }: { title: string; products: Product[]; photos?: Record<string, string>; sizes?: Record<string, number>; base: string }) {
+export function ClothingRack({ title, products, photos = {}, base }: { title: string; products: Product[]; photos?: Record<string, string>; base: string }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [swing, setSwing] = useState(0); // changes on every selection so the sway plays again
   const [active, setActive] = useState(0); // the garment nearest to the centre (for the dots)
@@ -140,17 +140,13 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, base }:
         </div>
       </div>
 
-      <div className="relative mx-auto max-w-[1400px] px-2 sm:px-4 lg:px-8">
-        {/* the rod and its two wall plates stay still while the garments slide along it */}
-        <div className="pointer-events-none relative z-0 mx-auto flex h-[56px] w-full sm:h-[68px]" aria-hidden>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/rack/rod-left.webp" alt="" className="h-full w-auto" draggable={false} />
-          <div className="h-full flex-1" style={{ backgroundImage: "url(/rack/rod-mid.webp)", backgroundSize: "100% 100%" }} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/rack/rod-right.webp" alt="" className="h-full w-auto" draggable={false} />
-        </div>
-
-        <div ref={scroller} className="relative z-10 -mt-[26px] mx-8 overflow-x-auto overflow-y-hidden pb-14 -mb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:-mt-[32px] sm:mx-10">
+      {/* a real wall with the rod mounted on it (public/rack/wall.webp). The rod is part of the picture, so the garments start exactly at its centre line:
+          padding-top in % is relative to the width, the same way the picture scales, which keeps them aligned on every screen. */}
+      <div className="relative mx-auto mb-4 max-w-[1100px] overflow-hidden bg-[#ebe5dc] shadow-[0_24px_40px_-30px_rgba(0,0,0,0.4)] sm:rounded-sm">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/rack/wall.webp" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-top" />
+        <div aria-hidden style={{ paddingTop: "29.3%" }} />
+        <div ref={scroller} className="relative z-10 mx-4 overflow-x-auto overflow-y-hidden pb-14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10">
           <div className="flex w-max min-w-full justify-center">
             {products.map((p, i) => {
               const on = p.id === selected;
@@ -159,8 +155,6 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, base }:
               // a photo made for the rack already shows its own hanger; a normal product photo gets a drawn one
               const hung = !!photos[p.id] && !p.images.includes(photos[p.id]);
               const zoom = p.imageZoom?.[src] ?? 1;
-              // size chosen by the owner in Ajustes (100 = normal). Width-based, so the row makes room for it; centred on the hanger.
-              const size = Math.min(160, Math.max(50, Number(sizes[p.id]) || 100));
               return (
                 <button
                   key={p.id}
@@ -196,8 +190,8 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, base }:
                           draggable={false}
                           loading="lazy"
                           decoding="async"
-                          className={`${hung ? "" : "aspect-[2/3]"} block max-w-none select-none object-contain object-top mix-blend-multiply transition-[filter] duration-700 ${on ? "[filter:drop-shadow(0_22px_16px_rgba(0,0,0,0.22))]" : "[filter:drop-shadow(0_12px_10px_rgba(0,0,0,0.13))]"}`}
-                          style={{ width: `${size}%`, marginLeft: `${(100 - size) / 2}%`, ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : {}) }}
+                          className={`mx-auto ${hung ? "" : "aspect-[2/3]"} w-full select-none object-contain object-top mix-blend-multiply transition-[filter] duration-700 ${on ? "[filter:drop-shadow(0_22px_16px_rgba(0,0,0,0.22))]" : "[filter:drop-shadow(0_12px_10px_rgba(0,0,0,0.13))]"}`}
+                          style={zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : undefined}
                         />
                       ) : (
                         <svg viewBox="0 0 200 270" className="mx-auto aspect-[3/4] w-[86%]" aria-hidden>
