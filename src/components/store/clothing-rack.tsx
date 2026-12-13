@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Product } from "@/lib/types";
 import { finalPrice, money } from "@/lib/utils";
 import { silhouettePath } from "./art";
@@ -19,6 +20,11 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
   const scroller = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLElement | null)[]>([]);
   const panel = useRef<HTMLDivElement>(null);
+  const section = useRef<HTMLElement>(null);
+  // The large view is drawn outside the page-in wrapper: an ancestor with an animated transform turns "fixed" into "relative to that ancestor",
+  // which pushed the panel far away from the screen. It goes into .store-root so the owner's brand colours still apply.
+  const [host, setHost] = useState<Element | null>(null);
+  useEffect(() => setHost(section.current?.closest(".store-root") ?? document.body), []);
   const current = products.find((p) => p.id === selected) ?? null;
 
   // keep the dots in step with the scrolling
@@ -76,7 +82,7 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
   const step = (dir: number) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.6, behavior: "smooth" });
 
   return (
-    <section className="mt-16 bg-surface py-12" aria-label={title}>
+    <section ref={section} className="mt-16 bg-surface py-12" aria-label={title}>
       <div className="mx-auto mb-4 flex max-w-6xl items-end justify-between px-4 lg:px-8">
         <div>
           <p className="text-xs uppercase tracking-[0.3em] text-muted">Selección</p>
@@ -172,7 +178,7 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
 
       <p className="mx-auto mt-8 flex max-w-4xl items-center gap-4 px-4 pt-2 text-sm text-muted"><span className="h-px flex-1 bg-line" /><span>Toca una prenda para verla completa</span><span className="h-px flex-1 bg-line" /></p>
 
-      {current && (
+      {current && host && createPortal(
         // the whole garment, alone, over the blurred page; a tap anywhere outside the buttons closes it
         <div ref={panel} role="dialog" aria-modal="true" aria-label={current.name} onClick={close} className="rack-fade fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-paper/55 px-6 backdrop-blur-xl">
           <div key={current.id} className="rack-info flex max-h-full w-full max-w-md flex-col items-center py-8 text-center">
@@ -198,7 +204,8 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
             <Price product={current} className="mt-1 justify-center text-lg" />
             <Link href={`${base}/product/${current.slug}`} onClick={(e) => e.stopPropagation()} className="lux-link mt-5 inline-block cursor-pointer bg-ink px-10 py-4 text-xs uppercase tracking-[0.2em] text-paper hover:opacity-80">Ver producto</Link>
           </div>
-        </div>
+        </div>,
+        host
       )}
     </section>
   );
