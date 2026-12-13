@@ -65,7 +65,7 @@ export default function SettingsPage() {
           <button type="button" className={ghost} onClick={() => onChange("")}>Quitar</button>
         </div>
       )}
-      <input className="mt-1" type="file" accept="image/jpeg,image/png,image/webp" disabled={info.busy} onChange={(e) => {
+      <input className="mt-1 block w-full max-w-full" type="file" accept="image/jpeg,image/png,image/webp" disabled={info.busy} onChange={(e) => {
         const file = e.target.files?.[0];
         if (file) info.run(async () => onChange(await uploadImage(sb, store.id, file)), "Imagen subida. Pulsa Guardar.");
         e.target.value = "";
@@ -93,7 +93,7 @@ export default function SettingsPage() {
     <>
       <Title>Ajustes</Title>
       <form onSubmit={save}>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <Panel title="Tienda">
             <div className="space-y-3">
               <Field label="Nombre"><input className={input} required value={name} onChange={(e) => setName(e.target.value)} /></Field>

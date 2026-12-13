@@ -94,7 +94,7 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
                   </label>
                   {own(p) && <button type="button" className={ghost} onClick={() => clear(p.id)}>Quitar</button>}
                   {!own(p) && p.images?.length > 1 && (
-                    <span className="flex gap-1.5 overflow-x-auto">
+                    <span className="flex max-w-full gap-1.5 overflow-x-auto">
                       {p.images.map((src: string, k: number) => (
                         <button key={src} type="button" aria-label={`Usar la foto ${k + 1}`} aria-pressed={chosen(p) === src} onClick={() => onChange({ ...value, photos: { ...photos, [p.id]: src } })} className={`h-12 w-10 shrink-0 bg-[#efebe4] ${chosen(p) === src ? "ring-2 ring-ink" : "opacity-70"}`}>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -116,7 +116,7 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
       {feedback}
       <h3 className="mt-5 text-xs uppercase tracking-widest text-muted">Productos disponibles</h3>
       {rest.length === 0 && <p className="mt-2 text-sm text-muted">No quedan productos activos por añadir.</p>}
-      <ul className="mt-2 grid gap-2 md:grid-cols-2">
+      <ul className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2">
         {rest.map((p) => (
           <li key={p.id} className="flex items-center gap-3 border border-line p-2 text-sm">
             {thumb(p)}

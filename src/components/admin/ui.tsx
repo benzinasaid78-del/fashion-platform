@@ -7,7 +7,7 @@ export function Title({ children }: { children: ReactNode }) {
 
 export function Panel({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <section className="border border-line bg-surface p-4 lg:p-5">
+    <section className="min-w-0 border border-line bg-surface p-4 lg:p-5">
       {title && <h2 className="mb-3 text-xs uppercase tracking-widest text-muted">{title}</h2>}
       {children}
     </section>

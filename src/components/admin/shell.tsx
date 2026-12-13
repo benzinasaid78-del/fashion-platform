@@ -35,7 +35,7 @@ export function AdminShell({ storeName, storeHref, onSignOut, children }: { stor
         </nav>
       </aside>
       <div className="min-w-0">
-        <main className="mx-auto max-w-none p-4 lg:p-8 xl:px-12">{children}</main>
+        <main className="mx-auto min-w-0 max-w-none p-4 lg:p-8 xl:px-12">{children}</main>
       </div>
     </div>
   );
