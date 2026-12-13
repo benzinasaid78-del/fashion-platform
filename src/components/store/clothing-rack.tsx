@@ -140,12 +140,12 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, base }:
         </div>
       </div>
 
-      {/* a real wall with the rod mounted on it (public/rack/wall.webp). The rod is part of the picture, so the garments start exactly at its centre line:
+      {/* a real wall with the rod mounted on it (public/rack/wall.webp). The rod is part of the picture, so the garments start at its centre line plus a small gap (the +16px):
           padding-top in % is relative to the width, the same way the picture scales, which keeps them aligned on every screen. */}
       <div className="relative mx-auto mb-4 max-w-[1100px] overflow-hidden bg-[#ebe5dc] shadow-[0_24px_40px_-30px_rgba(0,0,0,0.4)] sm:rounded-sm">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/rack/wall.webp" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-top" />
-        <div aria-hidden style={{ paddingTop: "29.3%" }} />
+        <div aria-hidden style={{ paddingTop: "calc(29.3% + 16px)" }} />
         <div ref={scroller} className="relative z-10 mx-4 overflow-x-auto overflow-y-hidden pb-14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10">
           <div className="flex w-max min-w-full justify-center">
             {products.map((p, i) => {
