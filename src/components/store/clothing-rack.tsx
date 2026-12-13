@@ -88,8 +88,8 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
           <div className="flex w-max min-w-full justify-center">
             {products.map((p, i) => {
               const on = p.id === selected;
-              // the owner can pick another photo of the product for the rack (for example a side view)
-              const src = photos[p.id] && p.images.includes(photos[p.id]) ? photos[p.id] : p.images[0];
+              // the owner can give the rack its own photo (for example a side view) that is not one of the product photos
+              const src = photos[p.id] || p.images[0];
               const zoom = p.imageZoom?.[src] ?? 1;
               return (
                 <button

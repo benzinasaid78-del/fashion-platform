@@ -1,4 +1,6 @@
 "use client";
+import { useAction, useAdmin } from "./context";
+import { uploadImage } from "./data";
 import { ghost, input, Panel } from "./ui";
 
 export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string> };
@@ -7,12 +9,24 @@ const MAX = 12;
 
 /** Owner controls for the home-page clothing rack: on/off, title, which products and in what order. */
 export function RackPanel({ value, onChange, products }: { value: RackSettings; onChange: (v: RackSettings) => void; products: any[] }) {
+  const { sb, store } = useAdmin();
+  const { busy, run, feedback } = useAction();
   const active = products.filter((p) => p.status === "active");
   const picked = value.productIds.map((id) => active.find((p) => p.id === id)).filter(Boolean) as any[];
   const rest = active.filter((p) => !value.productIds.includes(p.id));
   const set = (ids: string[]) => onChange({ ...value, productIds: ids });
   const photos = value.photos ?? {};
-  const chosen = (p: any): string => (photos[p.id] && p.images.includes(photos[p.id]) ? photos[p.id] : p.images?.[0]);
+  // the photo hung on the rack: one uploaded just for the rack (not part of the product photos), or one of the product photos, or the first photo
+  const chosen = (p: any): string => photos[p.id] || p.images?.[0];
+  const own = (p: any) => !!photos[p.id] && !p.images.includes(photos[p.id]);
+  const clear = (id: string) => onChange({ ...value, photos: Object.fromEntries(Object.entries(photos).filter(([k]) => k !== id)) });
+  const upload = (p: any, file?: File) => {
+    if (!file) return;
+    run(async () => {
+      const url = await uploadImage(sb, store.id, file, { cutout: true });
+      onChange({ ...value, photos: { ...photos, [p.id]: url } });
+    }, "Foto subida. Pulsa «Guardar» para aplicarla.");
+  };
   const move = (i: number, d: number) => {
     const ids = [...value.productIds];
     const j = i + d;
@@ -53,19 +67,26 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
             <span className="min-w-0 flex-1">
               <span className="block truncate">{p.name}</span>
               {opaque(p) && <span className="block text-xs text-sale">Foto con fondo: pulsa «Ajustar las fotos ya subidas» en el producto.</span>}
-              {p.images?.length > 1 && (
-                <span className="mt-1 block">
-                  <span className="block text-xs text-muted">Foto en la percha (elige una de lado o de frente):</span>
-                  <span className="mt-1 flex gap-1.5 overflow-x-auto">
-                    {p.images.map((src: string, k: number) => (
-                      <button key={src} type="button" aria-label={`Foto ${k + 1}`} aria-pressed={chosen(p) === src} onClick={() => onChange({ ...value, photos: { ...photos, [p.id]: src } })} className={`h-12 w-10 shrink-0 bg-[#efebe4] ${chosen(p) === src ? "ring-2 ring-ink" : "opacity-70"}`}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={src} alt="" className="h-full w-full object-contain" />
-                      </button>
-                    ))}
-                  </span>
+              <span className="mt-1 block">
+                <span className="block text-xs text-muted">Foto de la percha (solo para la percha, no aparece entre las fotos del producto):</span>
+                <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <label className={`${ghost} cursor-pointer`}>
+                    {own(p) ? "Cambiar foto" : "Subir foto de lado"}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={busy} onChange={(e) => { upload(p, e.target.files?.[0]); e.target.value = ""; }} />
+                  </label>
+                  {own(p) && <button type="button" className={ghost} onClick={() => clear(p.id)}>Quitar</button>}
+                  {!own(p) && p.images?.length > 1 && (
+                    <span className="flex gap-1.5 overflow-x-auto">
+                      {p.images.map((src: string, k: number) => (
+                        <button key={src} type="button" aria-label={`Usar la foto ${k + 1}`} aria-pressed={chosen(p) === src} onClick={() => onChange({ ...value, photos: { ...photos, [p.id]: src } })} className={`h-12 w-10 shrink-0 bg-[#efebe4] ${chosen(p) === src ? "ring-2 ring-ink" : "opacity-70"}`}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={src} alt="" className="h-full w-full object-contain" />
+                        </button>
+                      ))}
+                    </span>
+                  )}
                 </span>
-              )}
+              </span>
             </span>
             <button type="button" className={ghost} disabled={i === 0} aria-label="Subir" onClick={() => move(i, -1)}>↑</button>
             <button type="button" className={ghost} disabled={i === picked.length - 1} aria-label="Bajar" onClick={() => move(i, 1)}>↓</button>
@@ -74,6 +95,7 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
         ))}
       </ul>
 
+      {feedback}
       <h3 className="mt-5 text-xs uppercase tracking-widest text-muted">Productos disponibles</h3>
       {rest.length === 0 && <p className="mt-2 text-sm text-muted">No quedan productos activos por añadir.</p>}
       <ul className="mt-2 grid gap-2 md:grid-cols-2">
