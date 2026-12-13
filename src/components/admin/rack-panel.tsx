@@ -3,7 +3,7 @@ import { useAction, useAdmin } from "./context";
 import { uploadImage } from "./data";
 import { ghost, input, Panel } from "./ui";
 
-export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string> };
+export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number> };
 
 const MAX = 12;
 
@@ -19,6 +19,9 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
   // the photo hung on the rack: one uploaded just for the rack (not part of the product photos), or one of the product photos, or the first photo
   const chosen = (p: any): string => photos[p.id] || p.images?.[0];
   const own = (p: any) => !!photos[p.id] && !p.images.includes(photos[p.id]);
+  const sizes = value.sizes ?? {};
+  const sizeOf = (id: string) => Math.min(160, Math.max(50, Number(sizes[id]) || 100));
+  const setSize = (id: string, n: number) => onChange({ ...value, sizes: { ...sizes, [id]: n } });
   const clear = (id: string) => onChange({ ...value, photos: Object.fromEntries(Object.entries(photos).filter(([k]) => k !== id)) });
   const upload = (p: any, file?: File) => {
     if (!file) return;
@@ -67,6 +70,12 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
             <span className="min-w-0 flex-1">
               <span className="block truncate">{p.name}</span>
               {opaque(p) && <span className="block text-xs text-sale">Foto con fondo: pulsa «Ajustar las fotos ya subidas» en el producto.</span>}
+              <label className="mt-2 flex items-center gap-2 text-xs text-muted">
+                <span className="shrink-0">Tamaño en la percha</span>
+                <input type="range" min={50} max={160} step={5} value={sizeOf(p.id)} onChange={(e) => setSize(p.id, Number(e.target.value))} className="min-w-0 flex-1" aria-label={`Tamaño de ${p.name} en la percha`} />
+                <span className="w-10 shrink-0 text-right tabular-nums text-ink">{sizeOf(p.id)}%</span>
+                {sizeOf(p.id) !== 100 && <button type="button" className={ghost} onClick={() => setSize(p.id, 100)}>100%</button>}
+              </label>
               <span className="mt-1 block">
                 <span className="block text-xs text-muted">Foto de la percha (solo para la percha, no aparece entre las fotos del producto):</span>
                 <span className="mt-1 flex flex-wrap items-center gap-1.5">

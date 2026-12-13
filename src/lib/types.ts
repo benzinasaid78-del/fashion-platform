@@ -25,7 +25,7 @@ export interface Store {
   /** Interactive clothing rack on the home page (managed from Ajustes). Off unless the owner enables it. */
   /** Running text bar above the header. Empty text = built from opening hours, address and phone. */
   ticker?: { enabled: boolean; text: string };
-  rack?: { enabled: boolean; title: string; productIds: string[]; /** photo hung on the rack, by product id (default: the first photo) */ photos?: Record<string, string> };
+  rack?: { enabled: boolean; title: string; productIds: string[]; /** photo hung on the rack, by product id (default: the first photo) */ photos?: Record<string, string>; /** how big each garment looks on the rack, in %, by product id (default 100) */ sizes?: Record<string, number> };
 }
 
 /** Clothing-rack settings as saved in the store settings. Loose on purpose so older helper files that import it keep compiling. */
@@ -35,6 +35,7 @@ export type RackSettings = {
   subtitle: string;
   productIds: string[];
   photos?: Record<string, string>;
+  sizes?: Record<string, number>;
   [key: string]: any;
 };
 
