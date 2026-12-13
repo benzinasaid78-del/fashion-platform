@@ -55,6 +55,51 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
     };
   }, [products.length]);
 
+  // Wind: while the rail moves, every garment swings from its hanger like a pendulum and settles back on its own.
+  // Each garment has a slightly different spring, so they never move in perfect step. Runs outside React (no re-renders).
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    let last = el.scrollLeft;
+    let vel = 0; // smoothed scroll speed, in pixels per frame
+    const st: { a: number; w: number }[] = []; // angle and angular speed of each garment
+    const frame = () => {
+      const x = el.scrollLeft;
+      vel = vel * 0.75 + (x - last) * 0.25;
+      last = x;
+      let moving = Math.abs(vel) > 0.05;
+      items.current!.forEach((it, i) => {
+        const hang = it?.firstElementChild as HTMLElement | null;
+        if (!hang) return;
+        const s = (st[i] ??= { a: 0, w: 0 });
+        // the garment lags behind the rail: it leans against the direction of travel
+        const target = Math.max(-8, Math.min(8, -vel * 0.4));
+        const k = 0.07 + (i % 4) * 0.012;
+        const damp = 0.9 - (i % 3) * 0.015;
+        s.w = (s.w + (target - s.a) * k) * damp;
+        s.a += s.w;
+        if (Math.abs(s.a) < 0.02 && Math.abs(s.w) < 0.02) {
+          s.a = s.w = 0;
+          hang.style.transform = "";
+        } else {
+          moving = true;
+          hang.style.transform = `rotate(${s.a.toFixed(2)}deg)`;
+        }
+      });
+      raf = moving ? requestAnimationFrame(frame) : 0;
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    el.addEventListener("scroll", kick, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", kick);
+      if (raf) cancelAnimationFrame(raf);
+      items.current!.forEach((it) => ((it?.firstElementChild as HTMLElement | null)?.style.removeProperty("transform")));
+    };
+  }, [products.length]);
+
   const centre = (i: number) => items.current![i]?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
 
   function pick(p: Product, i: number) {
