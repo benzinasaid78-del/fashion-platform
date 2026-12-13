@@ -53,7 +53,10 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
 
   function pick(p: Product, i: number) {
     setSelected(p.id);
-    setShot(0);
+    // the large view opens on the front photo: the first photo that is not the side view hanging on the rack
+    const side = photos[p.id];
+    const front = p.images.findIndex((u) => u !== side);
+    setShot(front > 0 ? front : 0);
     setSwing((n) => n + 1);
     centre(i);
     requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
@@ -96,10 +99,10 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
                   aria-pressed={on}
                   aria-label={`${p.name}, ${money(finalPrice(p))}`}
                   onClick={() => pick(p, i)}
-                  className={`group relative block w-[58vw] max-w-[250px] shrink-0 snap-center text-left outline-none transition-opacity duration-500 sm:w-[250px] lg:w-[280px] ${selected && !on ? "opacity-60" : ""}`}
+                  className={`group relative block w-[29vw] min-w-[104px] max-w-[190px] shrink-0 snap-center text-left outline-none transition-opacity duration-500 sm:w-[170px] lg:w-[200px] ${selected && !on ? "opacity-60" : ""}`}
                 >
                   <div key={on ? `s${swing}` : "idle"} className={`rack-hang ${on ? "rack-sway" : ""}`}>
-                    <svg viewBox="0 0 100 112" className="relative z-10 mx-auto block h-[112px] w-auto" aria-hidden>
+                    <svg viewBox="0 0 100 112" className="relative z-10 mx-auto block h-[84px] w-auto sm:h-[100px]" aria-hidden>
                       <path d="M50 90V30c0-9 9-9 9-3" stroke="#9b9b9b" strokeWidth="1.8" strokeLinecap="round" fill="none" />
                       <path d="M50 52 74 96" stroke="#b4b4b4" strokeWidth="1.3" strokeLinecap="round" fill="none" />
                       <rect x="44" y="84" width="12" height="26" rx="4" fill="url(#wood)" />
@@ -111,11 +114,11 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
                         </linearGradient>
                       </defs>
                     </svg>
-                    <span className={`absolute left-1/2 top-[78px] z-30 ml-2 -rotate-3 whitespace-nowrap rounded-xl px-3 py-1.5 text-[15px] font-semibold shadow-[0_6px_14px_-4px_rgba(0,0,0,0.35)] transition-colors duration-500 ${on ? "bg-ink text-paper" : "bg-[#f6f1e7] text-ink"}`}>
-                      <i className={`absolute left-2 top-1 h-1.5 w-1.5 rounded-full ${on ? "bg-paper/60" : "bg-[#b9b3a7]"}`} />
-                      <span className="block pt-1">{money(finalPrice(p))}</span>
+                    <span className={`absolute left-1/2 top-[58px] z-30 ml-1 -rotate-3 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-semibold sm:top-[70px] sm:ml-2 sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-[14px] shadow-[0_6px_14px_-4px_rgba(0,0,0,0.35)] transition-colors duration-500 ${on ? "bg-ink text-paper" : "bg-[#f6f1e7] text-ink"}`}>
+                      <i className={`absolute left-1.5 top-1 h-1 w-1 rounded-full ${on ? "bg-paper/60" : "bg-[#b9b3a7]"}`} />
+                      <span className="block pt-0.5 sm:pt-1">{money(finalPrice(p))}</span>
                     </span>
-                    <div className={`relative z-20 -mt-[14px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "-translate-y-1 scale-[1.04]" : ""}`} style={{ transformOrigin: "50% 0" }}>
+                    <div className={`relative z-20 -mt-[10px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "-translate-y-1 scale-[1.04]" : ""}`} style={{ transformOrigin: "50% 0" }}>
                       {src ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -124,7 +127,7 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
                           draggable={false}
                           loading="lazy"
                           decoding="async"
-                          className={`mx-auto aspect-[3/4] w-[86%] select-none object-contain object-top mix-blend-multiply transition-[filter] duration-700 ${on ? "[filter:drop-shadow(0_22px_16px_rgba(0,0,0,0.22))]" : "[filter:drop-shadow(0_12px_10px_rgba(0,0,0,0.13))]"}`}
+                          className={`mx-auto aspect-[2/3] w-full select-none object-contain object-top mix-blend-multiply transition-[filter] duration-700 ${on ? "[filter:drop-shadow(0_22px_16px_rgba(0,0,0,0.22))]" : "[filter:drop-shadow(0_12px_10px_rgba(0,0,0,0.13))]"}`}
                           style={zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : undefined}
                         />
                       ) : (
