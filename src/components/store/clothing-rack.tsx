@@ -12,7 +12,7 @@ import { Price } from "./product-card";
  * Real products hang from it. Swipe the rail on a phone, tap a garment to see its whole photo.
  * Nothing depends on hover. Garments look best with transparent photos ("Ajustar la foto automáticamente").
  */
-export function ClothingRack({ title, products, photos = {}, sizes = {}, base }: { title: string; products: Product[]; photos?: Record<string, string>; sizes?: Record<string, number>; base: string }) {
+export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts = {}, base }: { title: string; products: Product[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; base: string }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [swing, setSwing] = useState(0); // changes on every selection so the sway plays again
   const [active, setActive] = useState(0); // the garment nearest to the centre (for the dots)
@@ -195,7 +195,7 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, base }:
 
       {/* a real wall with the rod mounted on it (public/rack/wall.webp). The rod is part of the picture, so the garments start at its centre line plus a small gap (the +16px):
           padding-top in % is relative to the width, the same way the picture scales, which keeps them aligned on every screen. */}
-      <div className="relative mx-auto mb-4 max-w-[1100px] overflow-hidden bg-[#ebe5dc] shadow-[0_24px_40px_-30px_rgba(0,0,0,0.4)] sm:rounded-sm">
+      <div style={{ containerType: "inline-size" }} className="relative mx-auto mb-4 max-w-[1100px] overflow-hidden bg-[#ebe5dc] shadow-[0_24px_40px_-30px_rgba(0,0,0,0.4)] sm:rounded-sm">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/rack/wall.webp" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-top" />
         <div aria-hidden style={{ paddingTop: "calc(29.3% + 16px)" }} />
@@ -210,6 +210,8 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, base }:
               const zoom = p.imageZoom?.[src] ?? 1;
               // size chosen by the owner in Ajustes (100 = normal). Width-based, so the row makes room for it; centred on the hanger.
               const size = Math.min(160, Math.max(50, Number(sizes[p.id]) || 100));
+              // a photo with its own hanger hangs from the rod: the hook goes up over it. The owner can fine-tune the height per garment.
+              const lift = Math.min(60, Math.max(-60, Number(lifts[p.id]) || 0));
               return (
                 <button
                   key={p.id}
@@ -220,7 +222,7 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, base }:
                   onClick={() => pick(p, i)}
                   className={`group relative block w-[29vw] min-w-[104px] max-w-[190px] shrink-0 snap-center text-left outline-none transition-opacity duration-500 sm:w-[170px] lg:w-[200px] ${selected && !on ? "opacity-60" : ""}`}
                 >
-                  <div key={on ? `s${swing}` : "idle"} className={`rack-hang ${on ? "rack-sway" : ""}`}>
+                  <div key={on ? `s${swing}` : "idle"} className={`rack-hang ${on ? "rack-sway" : ""}`} style={hung ? { transformOrigin: "50% 0", marginTop: `calc(-3.4cqw + ${lift}px)` } : undefined}>
                     {!hung && <svg viewBox="0 0 100 112" className="relative z-10 mx-auto block h-[84px] w-auto sm:h-[100px]" aria-hidden>
                       <path d="M50 90V30c0-9 9-9 9-3" stroke="#9b9b9b" strokeWidth="1.8" strokeLinecap="round" fill="none" />
                       <path d="M50 52 74 96" stroke="#b4b4b4" strokeWidth="1.3" strokeLinecap="round" fill="none" />
@@ -245,7 +247,7 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, base }:
                           draggable={false}
                           loading="lazy"
                           decoding="async"
-                          className={`${hung ? "" : "aspect-[2/3]"} block max-w-none select-none object-contain object-top mix-blend-multiply transition-[filter] duration-700 ${on ? "[filter:drop-shadow(0_22px_16px_rgba(0,0,0,0.22))]" : "[filter:drop-shadow(0_12px_10px_rgba(0,0,0,0.13))]"}`}
+                          className={`${hung ? "" : "aspect-[2/3]"} block max-w-none select-none object-contain object-top transition-[filter] duration-700 ${hung ? "" : "mix-blend-multiply"} ${hung ? (on ? "[filter:drop-shadow(10px_18px_14px_rgba(55,40,25,0.32))]" : "[filter:drop-shadow(6px_11px_9px_rgba(55,40,25,0.26))]") : on ? "[filter:drop-shadow(0_22px_16px_rgba(0,0,0,0.22))]" : "[filter:drop-shadow(0_12px_10px_rgba(0,0,0,0.13))]"}`}
                           style={{ width: `${size}%`, marginLeft: `${(100 - size) / 2}%`, ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : {}) }}
                         />
                       ) : (
@@ -276,7 +278,7 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, base }:
 
       {current && host && createPortal(
         // the whole garment, alone, over the blurred page; a tap anywhere outside the buttons closes it
-        <div ref={panel} role="dialog" aria-modal="true" aria-label={current.name} onClick={close} className="rack-fade fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-paper/55 px-6 backdrop-blur-xl">
+        <div ref={panel} role="dialog" aria-modal="true" aria-label={current.name} onClick={close} className="rack-fade fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-paper/40 px-6 backdrop-blur-md">
           <div key={current.id} className="rack-info flex max-h-full w-full max-w-md flex-col items-center py-8 text-center">
             {gal.length > 0 ? (
               <div className="relative w-full">

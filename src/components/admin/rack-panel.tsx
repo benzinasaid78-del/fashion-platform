@@ -3,7 +3,7 @@ import { useAction, useAdmin } from "./context";
 import { uploadImage } from "./data";
 import { ghost, input, Panel } from "./ui";
 
-export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number> };
+export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number> };
 
 const MAX = 12;
 
@@ -22,6 +22,9 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
   const sizes = value.sizes ?? {};
   const sizeOf = (id: string) => Math.min(160, Math.max(50, Number(sizes[id]) || 100));
   const setSize = (id: string, n: number) => onChange({ ...value, sizes: { ...sizes, [id]: n } });
+  const lifts = value.lifts ?? {};
+  const liftOf = (id: string) => Math.min(60, Math.max(-60, Number(lifts[id]) || 0));
+  const setLift = (id: string, n: number) => onChange({ ...value, lifts: { ...lifts, [id]: n } });
   const clear = (id: string) => onChange({ ...value, photos: Object.fromEntries(Object.entries(photos).filter(([k]) => k !== id)) });
   const upload = (p: any, file?: File) => {
     if (!file) return;
@@ -75,6 +78,12 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
                 <input type="range" min={50} max={160} step={5} value={sizeOf(p.id)} onChange={(e) => setSize(p.id, Number(e.target.value))} className="min-w-0 flex-1" aria-label={`Tamaño de ${p.name} en la percha`} />
                 <span className="w-10 shrink-0 text-right tabular-nums text-ink">{sizeOf(p.id)}%</span>
                 {sizeOf(p.id) !== 100 && <button type="button" className={ghost} onClick={() => setSize(p.id, 100)}>100%</button>}
+              </label>
+              <label className="mt-2 flex items-center gap-2 text-xs text-muted">
+                <span className="shrink-0">Altura del gancho</span>
+                <input type="range" min={-60} max={60} step={2} value={liftOf(p.id)} onChange={(e) => setLift(p.id, Number(e.target.value))} className="min-w-0 flex-1" aria-label={`Altura del gancho de ${p.name} en la percha`} />
+                <span className="w-10 shrink-0 text-right tabular-nums text-ink">{liftOf(p.id)}</span>
+                {liftOf(p.id) !== 0 && <button type="button" className={ghost} onClick={() => setLift(p.id, 0)}>0</button>}
               </label>
               <span className="mt-1 block">
                 <span className="block text-xs text-muted">Foto de la percha (solo para la percha, no aparece entre las fotos del producto):</span>
