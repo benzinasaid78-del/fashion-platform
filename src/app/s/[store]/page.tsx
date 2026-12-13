@@ -44,7 +44,7 @@ export default async function Home({ params }: { params: Promise<{ store: string
         </div>
       </div>
 
-      {rack.length > 0 && <ClothingRack title={store.rack?.title || "Selección de temporada"} products={rack} photos={store.rack?.photos ?? {}} sizes={store.rack?.sizes ?? {}} lifts={store.rack?.lifts ?? {}} base={base} />}
+      {rack.length > 0 && <ClothingRack title={store.rack?.title || "Selección de temporada"} products={rack} photos={store.rack?.photos ?? {}} sizes={store.rack?.sizes ?? {}} lifts={store.rack?.lifts ?? {}} shadow={store.rack?.shadow} base={base} />}
 
       <Section title="Novedades" href={`${base}/new`} base={base} products={products.filter((p) => p.isNew)} />
       <Section title="Destacados" href={`${base}/all`} base={base} products={products.filter((p) => p.featured)} />

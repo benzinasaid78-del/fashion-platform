@@ -1,9 +1,10 @@
 "use client";
 import { useAction, useAdmin } from "./context";
 import { uploadImage } from "./data";
+import { RACK_SHADOW_DEFAULT } from "@/lib/utils";
 import { ghost, input, Panel } from "./ui";
 
-export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number> };
+export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; shadow?: number };
 
 const MAX = 12;
 
@@ -25,6 +26,7 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
   const lifts = value.lifts ?? {};
   const liftOf = (id: string) => Math.min(60, Math.max(-60, Number(lifts[id]) || 0));
   const setLift = (id: string, n: number) => onChange({ ...value, lifts: { ...lifts, [id]: n } });
+  const shadow = Math.min(100, Math.max(0, typeof value.shadow === "number" && Number.isFinite(value.shadow) ? value.shadow : RACK_SHADOW_DEFAULT));
   const clear = (id: string) => onChange({ ...value, photos: Object.fromEntries(Object.entries(photos).filter(([k]) => k !== id)) });
   const upload = (p: any, file?: File) => {
     if (!file) return;
@@ -60,6 +62,17 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
         Título
         <input className={`${input} mt-1 normal-case tracking-normal`} value={value.title} maxLength={60} onChange={(e) => onChange({ ...value, title: e.target.value })} />
       </label>
+      <div className="mt-4">
+        <div className="flex items-center justify-between text-xs">
+          <span className="uppercase tracking-widest text-muted">Sombra de las prendas en la pared</span>
+          <span className="flex items-center gap-2">
+            <span className="tabular-nums text-ink">{shadow === 0 ? "sin sombra" : `${shadow}%`}</span>
+            {shadow !== RACK_SHADOW_DEFAULT && <button type="button" className="text-muted underline" onClick={() => onChange({ ...value, shadow: RACK_SHADOW_DEFAULT })}>restablecer</button>}
+          </span>
+        </div>
+        <input type="range" min={0} max={100} step={5} value={shadow} onChange={(e) => onChange({ ...value, shadow: Number(e.target.value) })} className="mt-1 block w-full" aria-label="Intensidad de la sombra de las prendas en la pared" />
+        <p className="mt-1 text-xs text-muted">0 = sin sombra · 100 = la sombra intensa de antes. Afecta a todas las prendas de la percha.</p>
+      </div>
       <p className="mt-3 text-xs text-muted">
         Elige hasta {MAX} productos activos. Quedan colgados en este orden. Se ven mejor con fotos de fondo transparente: al subir una foto deja marcada la opción «Ajustar la foto automáticamente». La «Foto de la percha» es solo para la percha y no aparece entre las fotos del producto.
       </p>

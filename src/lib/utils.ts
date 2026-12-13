@@ -28,3 +28,6 @@ export function contacts(store: { whatsapp?: string; phone: string; email: strin
   };
 }
 export type Contacts = ReturnType<typeof contacts>;
+
+/** How strong the shadow of the hanging garments on the wall is by default, in % of the old shadow (0 = none). Set by the owner in Ajustes. */
+export const RACK_SHADOW_DEFAULT = 30;

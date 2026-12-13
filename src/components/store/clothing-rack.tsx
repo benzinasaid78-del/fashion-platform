@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type UIEvent } from "react";
 import { createPortal } from "react-dom";
 import type { Product } from "@/lib/types";
-import { finalPrice, money } from "@/lib/utils";
+import { finalPrice, money, RACK_SHADOW_DEFAULT } from "@/lib/utils";
 import { silhouettePath } from "./art";
 import { Price } from "./product-card";
 
@@ -12,7 +12,14 @@ import { Price } from "./product-card";
  * Real products hang from it. Swipe the rail on a phone, tap a garment to see its whole photo.
  * Nothing depends on hover. Garments look best with transparent photos ("Ajustar la foto automáticamente").
  */
-export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts = {}, base }: { title: string; products: Product[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; base: string }) {
+export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts = {}, shadow, base }: { title: string; products: Product[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; /** 0-100: how strong the garments' shadow on the wall is (100 = the original, heavy shadow) */ shadow?: number; base: string }) {
+  const strength = Math.min(100, Math.max(0, typeof shadow === "number" && Number.isFinite(shadow) ? shadow : RACK_SHADOW_DEFAULT)) / 100;
+  // the same four shadows as before; only their opacity follows the owner's setting (0 = no shadow at all)
+  const wallShadow = (hung: boolean, on: boolean) => {
+    if (strength === 0) return "none";
+    const [x, y, blur, rgb, alpha]: [number, number, number, string, number] = hung ? (on ? [10, 18, 14, "55,40,25", 0.32] : [6, 11, 9, "55,40,25", 0.26]) : on ? [0, 22, 16, "0,0,0", 0.22] : [0, 12, 10, "0,0,0", 0.13];
+    return `drop-shadow(${x}px ${y}px ${blur}px rgba(${rgb},${(alpha * strength).toFixed(3)}))`;
+  };
   const [selected, setSelected] = useState<string | null>(null);
   const [swing, setSwing] = useState(0); // changes on every selection so the sway plays again
   const [active, setActive] = useState(0); // the garment nearest to the centre (for the dots)
@@ -247,8 +254,8 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
                           draggable={false}
                           loading="lazy"
                           decoding="async"
-                          className={`${hung ? "" : "aspect-[2/3]"} block max-w-none select-none object-contain object-top transition-[filter] duration-700 ${hung ? "" : "mix-blend-multiply"} ${hung ? (on ? "[filter:drop-shadow(10px_18px_14px_rgba(55,40,25,0.32))]" : "[filter:drop-shadow(6px_11px_9px_rgba(55,40,25,0.26))]") : on ? "[filter:drop-shadow(0_22px_16px_rgba(0,0,0,0.22))]" : "[filter:drop-shadow(0_12px_10px_rgba(0,0,0,0.13))]"}`}
-                          style={{ width: `${size}%`, marginLeft: `${(100 - size) / 2}%`, ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : {}) }}
+                          className={`${hung ? "" : "aspect-[2/3]"} block max-w-none select-none object-contain object-top transition-[filter] duration-700 ${hung ? "" : "mix-blend-multiply"}`}
+                          style={{ width: `${size}%`, marginLeft: `${(100 - size) / 2}%`, filter: wallShadow(hung, on), ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : {}) }}
                         />
                       ) : (
                         <svg viewBox="0 0 200 270" className="mx-auto aspect-[3/4] w-[86%]" aria-hidden>
