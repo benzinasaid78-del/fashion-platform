@@ -61,54 +61,68 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
         <input className={`${input} mt-1 normal-case tracking-normal`} value={value.title} maxLength={60} onChange={(e) => onChange({ ...value, title: e.target.value })} />
       </label>
       <p className="mt-3 text-xs text-muted">
-        Elige hasta {MAX} productos activos. Quedan colgados en este orden. Se ven mejor con fotos de fondo transparente: al subir una foto deja marcada la opción «Ajustar la foto automáticamente».
+        Elige hasta {MAX} productos activos. Quedan colgados en este orden. Se ven mejor con fotos de fondo transparente: al subir una foto deja marcada la opción «Ajustar la foto automáticamente». La «Foto de la percha» es solo para la percha y no aparece entre las fotos del producto.
       </p>
 
       <h3 className="mt-4 text-xs uppercase tracking-widest text-muted">En la percha ({picked.length}/{MAX})</h3>
       {picked.length === 0 && <p className="mt-2 text-sm text-muted">Todavía no hay prendas. Añade productos de la lista de abajo.</p>}
       <ul className="mt-2 space-y-2">
         {picked.map((p, i) => (
-          <li key={p.id} className="flex items-center gap-3 border border-line p-2 text-sm">
-            <span className="contents">{thumb(p)}</span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate">{p.name}</span>
-              {opaque(p) && <span className="block text-xs text-sale">Foto con fondo: pulsa «Ajustar las fotos ya subidas» en el producto.</span>}
-              <label className="mt-2 flex items-center gap-2 text-xs text-muted">
-                <span className="shrink-0">Tamaño en la percha</span>
-                <input type="range" min={50} max={160} step={5} value={sizeOf(p.id)} onChange={(e) => setSize(p.id, Number(e.target.value))} className="min-w-0 flex-1" aria-label={`Tamaño de ${p.name} en la percha`} />
-                <span className="w-10 shrink-0 text-right tabular-nums text-ink">{sizeOf(p.id)}%</span>
-                {sizeOf(p.id) !== 100 && <button type="button" className={ghost} onClick={() => setSize(p.id, 100)}>100%</button>}
-              </label>
-              <label className="mt-2 flex items-center gap-2 text-xs text-muted">
-                <span className="shrink-0">Altura del gancho</span>
-                <input type="range" min={-60} max={60} step={2} value={liftOf(p.id)} onChange={(e) => setLift(p.id, Number(e.target.value))} className="min-w-0 flex-1" aria-label={`Altura del gancho de ${p.name} en la percha`} />
-                <span className="w-10 shrink-0 text-right tabular-nums text-ink">{liftOf(p.id)}</span>
-                {liftOf(p.id) !== 0 && <button type="button" className={ghost} onClick={() => setLift(p.id, 0)}>0</button>}
-              </label>
-              <span className="mt-1 block">
-                <span className="block text-xs text-muted">Foto de la percha (solo para la percha, no aparece entre las fotos del producto):</span>
-                <span className="mt-1 flex flex-wrap items-center gap-1.5">
+          <li key={p.id} className="border border-line text-sm">
+            <div className="flex items-center gap-3 p-2">
+              {thumb(p)}
+              <div className="min-w-0 flex-1">
+                <p className="truncate">{p.name}</p>
+                {opaque(p) && <p className="mt-0.5 text-xs text-sale">Foto con fondo: pulsa «Ajustar las fotos ya subidas» en el producto.</p>}
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <button type="button" className={`${ghost} !px-3`} disabled={i === 0} aria-label="Subir" onClick={() => move(i, -1)}>↑</button>
+                <button type="button" className={`${ghost} !px-3`} disabled={i === picked.length - 1} aria-label="Bajar" onClick={() => move(i, 1)}>↓</button>
+                <button type="button" className={`${ghost} !px-3`} aria-label="Quitar de la percha" onClick={() => set(value.productIds.filter((id) => id !== p.id))}>✕</button>
+              </div>
+            </div>
+            <div className="space-y-3 border-t border-line bg-[#faf8f4] p-3">
+              <div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="uppercase tracking-widest text-muted">Tamaño</span>
+                  <span className="flex items-center gap-2">
+                    <span className="tabular-nums text-ink">{sizeOf(p.id)}%</span>
+                    {sizeOf(p.id) !== 100 && <button type="button" className="text-muted underline" onClick={() => setSize(p.id, 100)}>restablecer</button>}
+                  </span>
+                </div>
+                <input type="range" min={50} max={160} step={5} value={sizeOf(p.id)} onChange={(e) => setSize(p.id, Number(e.target.value))} className="mt-1 block w-full" aria-label={`Tamaño de ${p.name} en la percha`} />
+              </div>
+              <div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="uppercase tracking-widest text-muted">Altura del gancho</span>
+                  <span className="flex items-center gap-2">
+                    <span className="tabular-nums text-ink">{liftOf(p.id)}</span>
+                    {liftOf(p.id) !== 0 && <button type="button" className="text-muted underline" onClick={() => setLift(p.id, 0)}>restablecer</button>}
+                  </span>
+                </div>
+                <input type="range" min={-60} max={60} step={2} value={liftOf(p.id)} onChange={(e) => setLift(p.id, Number(e.target.value))} className="mt-1 block w-full" aria-label={`Altura del gancho de ${p.name} en la percha`} />
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-widest text-muted">Foto de la percha</p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <label className={`${ghost} cursor-pointer`}>
                     {own(p) ? "Cambiar foto" : "Subir foto de lado"}
                     <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={busy} onChange={(e) => { upload(p, e.target.files?.[0]); e.target.value = ""; }} />
                   </label>
-                  {own(p) && <button type="button" className={ghost} onClick={() => clear(p.id)}>Quitar</button>}
-                  {!own(p) && p.images?.length > 1 && (
-                    <span className="flex max-w-full gap-1.5 overflow-x-auto">
-                      {p.images.map((src: string, k: number) => (
-                        <button key={src} type="button" aria-label={`Usar la foto ${k + 1}`} aria-pressed={chosen(p) === src} onClick={() => onChange({ ...value, photos: { ...photos, [p.id]: src } })} className={`h-12 w-10 shrink-0 bg-[#efebe4] ${chosen(p) === src ? "ring-2 ring-ink" : "opacity-70"}`}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={src} alt="" className="h-full w-full object-contain" />
-                        </button>
-                      ))}
-                    </span>
-                  )}
-                </span>
-              </span>
-            </span>
-            <button type="button" className={ghost} disabled={i === 0} aria-label="Subir" onClick={() => move(i, -1)}>↑</button>
-            <button type="button" className={ghost} disabled={i === picked.length - 1} aria-label="Bajar" onClick={() => move(i, 1)}>↓</button>
-            <button type="button" className={ghost} onClick={() => set(value.productIds.filter((id) => id !== p.id))}>Quitar</button>
+                  {own(p) && <button type="button" className={ghost} onClick={() => clear(p.id)}>Quitar foto</button>}
+                </div>
+                {!own(p) && p.images?.length > 1 && (
+                  <div className="mt-2 flex max-w-full gap-1.5 overflow-x-auto">
+                    {p.images.map((src: string, k: number) => (
+                      <button key={src} type="button" aria-label={`Usar la foto ${k + 1}`} aria-pressed={chosen(p) === src} onClick={() => onChange({ ...value, photos: { ...photos, [p.id]: src } })} className={`h-12 w-10 shrink-0 bg-[#efebe4] ${chosen(p) === src ? "ring-2 ring-ink" : "opacity-70"}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt="" className="h-full w-full object-contain" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </li>
         ))}
       </ul>
