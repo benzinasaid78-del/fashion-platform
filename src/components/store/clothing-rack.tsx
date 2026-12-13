@@ -27,6 +27,13 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, base }:
   const [host, setHost] = useState<Element | null>(null);
   useEffect(() => setHost(section.current?.closest(".store-root") ?? document.body), []);
   const current = products.find((p) => p.id === selected) ?? null;
+  // every photo of a product, once each: the general ones first, then those of each colour; the side view made only for the rack is left out
+  const gallery = (p: Product): string[] => {
+    const side = photos[p.id];
+    const all = [...p.images, ...Object.values(p.colorImages ?? {}).flat()];
+    return [...new Set(all)].filter((u) => !!u && (u !== side || p.images.includes(u)));
+  };
+  const gal = current ? gallery(current) : [];
 
   // keep the dots in step with the scrolling
   useEffect(() => {
@@ -108,10 +115,6 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, base }:
     const el = slider.current;
     if (el) el.scrollBy({ left: d * el.clientWidth, behavior: "smooth" });
   };
-  const goTo = (i: number) => {
-    const el = slider.current;
-    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
-  };
   // opens already on the chosen photo (the carousel is rebuilt for every garment, so this runs once per opening)
   const mountSlider = (el: HTMLDivElement | null) => {
     slider.current = el;
@@ -130,12 +133,35 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, base }:
     setSelected(p.id);
     // the large view opens on the front photo: the first photo that is not the side view hanging on the rack
     const side = photos[p.id];
-    const front = p.images.findIndex((u) => u !== side);
+    const front = gallery(p).findIndex((u) => u !== side);
     setShot(front > 0 ? front : 0);
     setSwing((n) => n + 1);
     centre(i);
   }
   const close = () => setSelected(null);
+  // Hint: a moment after opening, the photos slide a little towards the next one and come back (twice), so nobody has to guess that they swipe.
+  // It stops as soon as the customer touches the photos, and it is skipped for people who asked for less motion.
+  useEffect(() => {
+    if (!selected) return;
+    const el = slider.current;
+    if (!el || el.children.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const at = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+    const d = at < el.children.length - 1 ? -1 : 1; // towards the next photo, or the previous one when on the last
+    const anims = Array.from(el.children).map((c) =>
+      (c as HTMLElement).animate(
+        [{ transform: "translateX(0)" }, { transform: `translateX(${d * 22}%)` }, { transform: "translateX(0)" }, { transform: `translateX(${d * 12}%)` }, { transform: "translateX(0)" }],
+        { duration: 2300, delay: 800, easing: "ease-in-out" },
+      ),
+    );
+    const stop = () => anims.forEach((a) => a.cancel());
+    el.addEventListener("pointerdown", stop, { once: true });
+    el.addEventListener("wheel", stop, { once: true });
+    return () => {
+      stop();
+      el.removeEventListener("pointerdown", stop);
+      el.removeEventListener("wheel", stop);
+    };
+  }, [selected]);
   // Escape closes the large view, and the page behind does not scroll while it is open
   useEffect(() => {
     if (!selected) return;
@@ -252,17 +278,17 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, base }:
         // the whole garment, alone, over the blurred page; a tap anywhere outside the buttons closes it
         <div ref={panel} role="dialog" aria-modal="true" aria-label={current.name} onClick={close} className="rack-fade fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-paper/55 px-6 backdrop-blur-xl">
           <div key={current.id} className="rack-info flex max-h-full w-full max-w-md flex-col items-center py-8 text-center">
-            {current.images.length > 0 ? (
+            {gal.length > 0 ? (
               <div className="relative w-full">
                 <div ref={mountSlider} onScroll={onSlide} aria-roledescription="carousel" aria-label={current.name} className="-mb-4 flex w-full snap-x snap-mandatory overflow-x-auto pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {current.images.map((src, i) => (
-                    <div key={src} className="flex w-full shrink-0 snap-center snap-always items-center justify-center" aria-label={`Foto ${i + 1} de ${current.images.length}`}>
+                  {gal.map((src, i) => (
+                    <div key={src} className="flex w-full shrink-0 snap-center snap-always items-center justify-center" aria-label={`Foto ${i + 1} de ${gal.length}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={src} alt={i === 0 ? current.name : ""} draggable={false} decoding="async" className="max-h-[56vh] w-auto max-w-full select-none object-contain mix-blend-multiply [filter:drop-shadow(0_24px_22px_rgba(0,0,0,0.2))]" style={current.imageZoom?.[src] ? { transform: `scale(${current.imageZoom[src]})` } : undefined} />
                     </div>
                   ))}
                 </div>
-                {current.images.length > 1 && (
+                {gal.length > 1 && (
                   <>
                     <button type="button" aria-label="Foto anterior" onClick={(e) => { e.stopPropagation(); go(-1); }} className="absolute left-0 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-lg shadow sm:grid">←</button>
                     <button type="button" aria-label="Foto siguiente" onClick={(e) => { e.stopPropagation(); go(1); }} className="absolute right-0 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-lg shadow sm:grid">→</button>
@@ -273,16 +299,6 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, base }:
               <svg viewBox="0 0 200 270" className="max-h-[56vh] w-56" role="img" aria-label={current.name}>
                 <path d={silhouettePath(current.silhouette)} fill={current.colors[0]?.hex ?? "#cbb99c"} stroke="#00000022" />
               </svg>
-            )}
-            {current.images.length > 1 && (
-              <div className="mt-4 flex max-w-full cursor-default gap-2 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" onClick={(e) => e.stopPropagation()}>
-                {current.images.map((src, i) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <button key={src} type="button" aria-label={`Ver foto ${i + 1}`} aria-pressed={shot === i} onClick={() => goTo(i)} className={`h-14 w-12 shrink-0 overflow-hidden rounded-lg bg-white/60 ${shot === i ? "ring-2 ring-ink" : "opacity-70"}`}>
-                    <img src={src} alt="" className="h-full w-full object-contain mix-blend-multiply" />
-                  </button>
-                ))}
-              </div>
             )}
             <h3 className="mt-5 font-display text-2xl">{current.name}</h3>
             <Price product={current} className="mt-1 justify-center text-lg" />
