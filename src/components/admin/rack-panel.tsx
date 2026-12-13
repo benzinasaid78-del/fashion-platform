@@ -20,7 +20,7 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
   const chosen = (p: any): string => photos[p.id] || p.images?.[0];
   const own = (p: any) => !!photos[p.id] && !p.images.includes(photos[p.id]);
   const sizes = value.sizes ?? {};
-  const sizeOf = (id: string) => Math.min(160, Math.max(50, Number(sizes[id]) || 100));
+  const sizeOf = (id: string) => Math.min(250, Math.max(50, Number(sizes[id]) || 100));
   const setSize = (id: string, n: number) => onChange({ ...value, sizes: { ...sizes, [id]: n } });
   const lifts = value.lifts ?? {};
   const liftOf = (id: string) => Math.min(60, Math.max(-60, Number(lifts[id]) || 0));
@@ -90,7 +90,7 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
                     {sizeOf(p.id) !== 100 && <button type="button" className="text-muted underline" onClick={() => setSize(p.id, 100)}>restablecer</button>}
                   </span>
                 </div>
-                <input type="range" min={50} max={160} step={5} value={sizeOf(p.id)} onChange={(e) => setSize(p.id, Number(e.target.value))} className="mt-1 block w-full" aria-label={`Tamaño de ${p.name} en la percha`} />
+                <input type="range" min={50} max={250} step={5} value={sizeOf(p.id)} onChange={(e) => setSize(p.id, Number(e.target.value))} className="mt-1 block w-full" aria-label={`Tamaño de ${p.name} en la percha`} />
               </div>
               <div>
                 <div className="flex items-center justify-between text-xs">

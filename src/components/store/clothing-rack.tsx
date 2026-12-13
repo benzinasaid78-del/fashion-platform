@@ -209,7 +209,7 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
               const hung = !!photos[p.id] && !p.images.includes(photos[p.id]);
               const zoom = p.imageZoom?.[src] ?? 1;
               // size chosen by the owner in Ajustes (100 = normal). Width-based, so the row makes room for it; centred on the hanger.
-              const size = Math.min(160, Math.max(50, Number(sizes[p.id]) || 100));
+              const size = Math.min(250, Math.max(50, Number(sizes[p.id]) || 100));
               // a photo with its own hanger hangs from the rod: the hook goes up over it. The owner can fine-tune the height per garment.
               const lift = Math.min(60, Math.max(-60, Number(lifts[p.id]) || 0));
               return (
