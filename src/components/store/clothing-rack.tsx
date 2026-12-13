@@ -59,8 +59,20 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
     setShot(front > 0 ? front : 0);
     setSwing((n) => n + 1);
     centre(i);
-    requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
   }
+  const close = () => setSelected(null);
+  // Escape closes the large view, and the page behind does not scroll while it is open
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [selected]);
   const step = (dir: number) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.6, behavior: "smooth" });
 
   return (
@@ -69,6 +81,7 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
         <div>
           <p className="text-xs uppercase tracking-[0.3em] text-muted">Selección</p>
           <h2 className="mt-2 font-display text-4xl">{title}</h2>
+          <span className="mt-3 block h-px w-14 bg-ink" />
         </div>
         <div className="hidden gap-2 md:flex">
           <button type="button" onClick={() => step(-1)} aria-label="Anterior" className="lux-link grid h-11 w-11 place-items-center rounded-full border border-line hover:bg-ink hover:text-paper">←</button>
@@ -77,19 +90,23 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
       </div>
 
       <div className="relative mx-auto max-w-[1400px] px-2 sm:px-4 lg:px-8">
-        {/* the rod and its two wall brackets stay still while the hangers slide along it */}
-        <div className="pointer-events-none absolute inset-x-2 top-0 h-[60px] sm:inset-x-4 lg:inset-x-8" aria-hidden>
-          <div className="rack-rod absolute inset-x-[10px] top-[18px] h-[9px] rounded-full" />
-          <div className="rack-bracket absolute left-0 top-[5px] h-[36px] w-[16px] rounded-[3px]" />
-          <div className="rack-bracket absolute right-0 top-[5px] h-[36px] w-[16px] rounded-[3px]" />
+        {/* the rod and its two wall plates stay still while the garments slide along it */}
+        <div className="pointer-events-none relative z-0 mx-auto flex h-[56px] w-full sm:h-[68px]" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/rack/rod-left.webp" alt="" className="h-full w-auto" draggable={false} />
+          <div className="h-full flex-1" style={{ backgroundImage: "url(/rack/rod-mid.webp)", backgroundSize: "100% 100%" }} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/rack/rod-right.webp" alt="" className="h-full w-auto" draggable={false} />
         </div>
 
-        <div ref={scroller} className="relative mx-5 overflow-x-auto overflow-y-hidden pb-14 -mb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-6">
+        <div ref={scroller} className="relative z-10 -mt-[26px] mx-8 overflow-x-auto overflow-y-hidden pb-14 -mb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:-mt-[32px] sm:mx-10">
           <div className="flex w-max min-w-full justify-center">
             {products.map((p, i) => {
               const on = p.id === selected;
               // the owner can give the rack its own photo (for example a side view) that is not one of the product photos
               const src = photos[p.id] || p.images[0];
+              // a photo made for the rack already shows its own hanger; a normal product photo gets a drawn one
+              const hung = !!photos[p.id] && !p.images.includes(photos[p.id]);
               const zoom = p.imageZoom?.[src] ?? 1;
               return (
                 <button
@@ -102,7 +119,7 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
                   className={`group relative block w-[29vw] min-w-[104px] max-w-[190px] shrink-0 snap-center text-left outline-none transition-opacity duration-500 sm:w-[170px] lg:w-[200px] ${selected && !on ? "opacity-60" : ""}`}
                 >
                   <div key={on ? `s${swing}` : "idle"} className={`rack-hang ${on ? "rack-sway" : ""}`}>
-                    <svg viewBox="0 0 100 112" className="relative z-10 mx-auto block h-[84px] w-auto sm:h-[100px]" aria-hidden>
+                    {!hung && <svg viewBox="0 0 100 112" className="relative z-10 mx-auto block h-[84px] w-auto sm:h-[100px]" aria-hidden>
                       <path d="M50 90V30c0-9 9-9 9-3" stroke="#9b9b9b" strokeWidth="1.8" strokeLinecap="round" fill="none" />
                       <path d="M50 52 74 96" stroke="#b4b4b4" strokeWidth="1.3" strokeLinecap="round" fill="none" />
                       <rect x="44" y="84" width="12" height="26" rx="4" fill="url(#wood)" />
@@ -113,12 +130,11 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
                           <stop offset="1" stopColor="#4a3120" />
                         </linearGradient>
                       </defs>
-                    </svg>
-                    <span className={`absolute left-1/2 top-[58px] z-30 ml-1 -rotate-3 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-semibold sm:top-[70px] sm:ml-2 sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-[14px] shadow-[0_6px_14px_-4px_rgba(0,0,0,0.35)] transition-colors duration-500 ${on ? "bg-ink text-paper" : "bg-[#f6f1e7] text-ink"}`}>
-                      <i className={`absolute left-1.5 top-1 h-1 w-1 rounded-full ${on ? "bg-paper/60" : "bg-[#b9b3a7]"}`} />
-                      <span className="block pt-0.5 sm:pt-1">{money(finalPrice(p))}</span>
+                    </svg>}
+                    <span className={`absolute left-1/2 ${hung ? "top-[26px] ml-3 sm:top-[34px]" : "top-[58px] ml-1 sm:top-[70px] sm:ml-2"} z-30 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold sm:px-3.5 sm:py-1.5 sm:text-[14px] shadow-[0_6px_16px_-6px_rgba(0,0,0,0.3)] transition-colors duration-500 ${on ? "bg-ink text-paper" : "bg-white text-ink"}`}>
+                      <span className="block">{money(finalPrice(p))}</span>
                     </span>
-                    <div className={`relative z-20 -mt-[10px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "-translate-y-1 scale-[1.04]" : ""}`} style={{ transformOrigin: "50% 0" }}>
+                    <div className={`relative z-20 ${hung ? "mt-0" : "-mt-[10px]"} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "-translate-y-1 scale-[1.04]" : ""}`} style={{ transformOrigin: "50% 0" }}>
                       {src ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -127,7 +143,7 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
                           draggable={false}
                           loading="lazy"
                           decoding="async"
-                          className={`mx-auto aspect-[2/3] w-full select-none object-contain object-top mix-blend-multiply transition-[filter] duration-700 ${on ? "[filter:drop-shadow(0_22px_16px_rgba(0,0,0,0.22))]" : "[filter:drop-shadow(0_12px_10px_rgba(0,0,0,0.13))]"}`}
+                          className={`mx-auto ${hung ? "" : "aspect-[2/3]"} w-full select-none object-contain object-top mix-blend-multiply transition-[filter] duration-700 ${on ? "[filter:drop-shadow(0_22px_16px_rgba(0,0,0,0.22))]" : "[filter:drop-shadow(0_12px_10px_rgba(0,0,0,0.13))]"}`}
                           style={zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : undefined}
                         />
                       ) : (
@@ -154,42 +170,36 @@ export function ClothingRack({ title, products, photos = {}, base }: { title: st
         </div>
       )}
 
-      <div ref={panel} className="mx-auto mt-8 max-w-4xl px-4" aria-live="polite">
-        {current ? (
-          <div key={current.id} className="rack-info grid items-center gap-6 md:grid-cols-2 md:gap-10">
-            <div>
-              <div className="aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#f3f0ea]">
-                {current.images[shot] ? (
+      <p className="mx-auto mt-8 flex max-w-4xl items-center gap-4 px-4 pt-2 text-sm text-muted"><span className="h-px flex-1 bg-line" /><span>Toca una prenda para verla completa</span><span className="h-px flex-1 bg-line" /></p>
+
+      {current && (
+        // the whole garment, alone, over the blurred page; a tap anywhere outside the buttons closes it
+        <div ref={panel} role="dialog" aria-modal="true" aria-label={current.name} onClick={close} className="rack-fade fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-paper/55 px-6 backdrop-blur-xl">
+          <div key={current.id} className="rack-info flex max-h-full w-full max-w-md flex-col items-center py-8 text-center">
+            {current.images[shot] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={current.images[shot]} src={current.images[shot]} alt={current.name} draggable={false} className="rack-fade max-h-[56vh] w-auto max-w-full select-none object-contain mix-blend-multiply [filter:drop-shadow(0_24px_22px_rgba(0,0,0,0.2))]" style={current.imageZoom?.[current.images[shot]] ? { transform: `scale(${current.imageZoom[current.images[shot]]})` } : undefined} />
+            ) : (
+              <svg viewBox="0 0 200 270" className="max-h-[56vh] w-56" role="img" aria-label={current.name}>
+                <path d={silhouettePath(current.silhouette)} fill={current.colors[0]?.hex ?? "#cbb99c"} stroke="#00000022" />
+              </svg>
+            )}
+            {current.images.length > 1 && (
+              <div className="mt-4 flex max-w-full cursor-default gap-2 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" onClick={(e) => e.stopPropagation()}>
+                {current.images.map((src, i) => (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={current.images[shot]} alt={current.name} className="h-full w-full object-contain mix-blend-multiply" style={current.imageZoom?.[current.images[shot]] ? { transform: `scale(${current.imageZoom[current.images[shot]]})` } : undefined} />
-                ) : (
-                  <svg viewBox="0 0 200 270" className="h-full w-full" role="img" aria-label={current.name}>
-                    <path d={silhouettePath(current.silhouette)} fill={current.colors[0]?.hex ?? "#cbb99c"} stroke="#00000022" />
-                  </svg>
-                )}
+                  <button key={src} type="button" aria-label={`Ver foto ${i + 1}`} aria-pressed={shot === i} onClick={() => setShot(i)} className={`h-14 w-12 shrink-0 overflow-hidden rounded-lg bg-white/60 ${shot === i ? "ring-2 ring-ink" : "opacity-70"}`}>
+                    <img src={src} alt="" className="h-full w-full object-contain mix-blend-multiply" />
+                  </button>
+                ))}
               </div>
-              {current.images.length > 1 && (
-                <div className="mt-3 flex gap-2 overflow-x-auto">
-                  {current.images.map((src, i) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <button key={src} type="button" aria-label={`Ver foto ${i + 1}`} aria-pressed={shot === i} onClick={() => setShot(i)} className={`h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-[#f3f0ea] ${shot === i ? "ring-2 ring-ink" : ""}`}>
-                      <img src={src} alt="" className="h-full w-full object-contain mix-blend-multiply" />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="text-center md:text-left">
-              {current.brand && <p className="text-xs uppercase tracking-[0.25em] text-muted">{current.brand}</p>}
-              <h3 className="mt-2 font-display text-3xl md:text-4xl">{current.name}</h3>
-              <Price product={current} className="mt-2 justify-center text-lg md:justify-start" />
-              <Link href={`${base}/product/${current.slug}`} className="lux-link mt-6 inline-block bg-ink px-10 py-4 text-xs uppercase tracking-[0.2em] text-paper hover:opacity-80">Ver producto</Link>
-            </div>
+            )}
+            <h3 className="mt-5 font-display text-2xl">{current.name}</h3>
+            <Price product={current} className="mt-1 justify-center text-lg" />
+            <Link href={`${base}/product/${current.slug}`} onClick={(e) => e.stopPropagation()} className="lux-link mt-5 inline-block cursor-pointer bg-ink px-10 py-4 text-xs uppercase tracking-[0.2em] text-paper hover:opacity-80">Ver producto</Link>
           </div>
-        ) : (
-          <p className="pt-2 text-center text-sm text-muted">Toca una prenda para verla completa</p>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }
