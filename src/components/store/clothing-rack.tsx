@@ -184,21 +184,27 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, shadowOf, on
                           Same width as the photo's wire (11 of its 1024 px); the height follows the rod's thickness (2.49% of the wall). */}
                       {hung && src && (
                         <>
+                          {/* where the wire crosses the rod: a soft contact shadow on the chrome, to the right of the wire, so the hook reads as resting on the rod */}
+                          <span
+                            aria-hidden
+                            className="pointer-events-none absolute left-1/2 top-[-1.55cqw] z-10 h-[3.1cqw] mix-blend-multiply lg:top-[-1cqw] lg:h-[2cqw]"
+                            style={{ width: `${(size * zoom * 11 * 9) / 1024}%`, marginLeft: `-${(size * zoom * 11 * 1.5) / 1024}%`, background: "radial-gradient(ellipse at 22% 50%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.22) 38%, rgba(0,0,0,0) 70%)" }}
+                          />
                           <span
                             aria-hidden
                             className="pointer-events-none absolute bottom-full left-1/2 z-10 h-[calc(1.55cqw+1px)] -translate-x-1/2 lg:h-[calc(1cqw+1px)]"
                             style={{ width: `${(size * zoom * 11) / 1024}%`, background: "linear-gradient(90deg, #050505, #1d1d1d 48%, #050505)" }}
                           />
-                          {/* the arch of the hook: the wire climbs in front of the rod, bends over its top and drops behind it (hidden by the rod), so only a small arch shows above the rod's top edge.
-                              Drawn in units of the wire's own width (the stroke is 1 unit), so it scales with the garment like the photo's wire does. */}
+                          {/* the hook seen from the front: the wire climbs in front of the rod and bends over its top, then drops behind it (hidden by the rod). So only a small cap hugs the rod's top edge, a few wire-widths high,
+                              and its far end sinks 1px into the rod. Drawn in units of the wire's own width (the stroke is 1 unit), so it scales with the garment like the photo's wire does. */}
                           <svg
                             aria-hidden
-                            viewBox="0 0 10 5.5"
+                            viewBox="0 0 5 3.4"
                             fill="none"
-                            className="pointer-events-none absolute bottom-[calc(100%+1.55cqw+1px)] left-1/2 z-10 overflow-visible lg:bottom-[calc(100%+1cqw+1px)]"
-                            style={{ width: `${(size * zoom * 11 * 10) / 1024}%`, marginLeft: `-${(size * zoom * 11 * 0.5) / 1024}%` }}
+                            className="pointer-events-none absolute bottom-[calc(100%+1.55cqw-1px)] left-1/2 z-10 overflow-visible lg:bottom-[calc(100%+1cqw-1px)]"
+                            style={{ width: `${(size * zoom * 11 * 5) / 1024}%`, marginLeft: `-${(size * zoom * 11 * 0.5) / 1024}%` }}
                           >
-                            <path d="M0.5 5.5 V5 A4.5 4.5 0 0 1 9.5 5 V5.5" stroke="#0b0b0b" strokeWidth="1" />
+                            <path d="M0.5 3.4 V2.5 A2 2 0 0 1 4.5 2.5 V3.4" stroke="#0b0b0b" strokeWidth="1" />
                           </svg>
                         </>
                       )}
