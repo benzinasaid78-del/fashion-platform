@@ -207,7 +207,8 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
         <img src="/rack/wall.webp" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-top" />
         <div aria-hidden style={{ paddingTop: "calc(29.3% + 16px)" }} />
         <div ref={scroller} className="relative z-10 mx-4 -mt-24 overflow-x-auto overflow-y-hidden pb-14 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10">
-          <div className="flex w-max min-w-full justify-center">
+          {/* items-start: a <button> centres its content vertically, so stretched buttons would push shorter garments down and break the wire/rod alignment */}
+          <div className="flex w-max min-w-full items-start justify-center">
             {products.map((p, i) => {
               const on = p.id === selected;
               // the owner can give the rack its own photo (for example a side view) that is not one of the product photos
@@ -217,7 +218,8 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
               const zoom = p.imageZoom?.[src] ?? 1;
               // size chosen by the owner in Ajustes (100 = normal). Width-based, so the row makes room for it; centred on the hanger.
               const size = Math.min(250, Math.max(50, Number(sizes[p.id]) || 100));
-              // a photo with its own hanger hangs from the rod: the hook goes up over it. The owner can fine-tune the height per garment.
+              // a photo with its own hanger hangs from the rod: its wire starts exactly at the rod's centre line (the -16px cancels the spacer's gap) and the hook head is drawn over the rod.
+              // The owner can fine-tune the height per garment.
               const lift = Math.min(60, Math.max(-60, Number(lifts[p.id]) || 0));
               return (
                 <button
@@ -229,7 +231,7 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
                   onClick={() => pick(p, i)}
                   className={`group relative block w-[29vw] min-w-[104px] max-w-[190px] shrink-0 snap-center text-left outline-none transition-opacity duration-500 sm:w-[170px] lg:w-[200px] ${selected && !on ? "opacity-60" : ""}`}
                 >
-                  <div key={on ? `s${swing}` : "idle"} className={`rack-hang ${on ? "rack-sway" : ""}`} style={hung ? { transformOrigin: "50% 0", marginTop: `calc(-3.4cqw + ${lift}px)` } : undefined}>
+                  <div key={on ? `s${swing}` : "idle"} className={`rack-hang ${on ? "rack-sway" : ""}`} style={hung ? { transformOrigin: "50% 0", marginTop: `calc(-16px + ${lift}px)` } : undefined}>
                     {!hung && <svg viewBox="0 0 100 112" className="relative z-10 mx-auto block h-[84px] w-auto sm:h-[100px]" aria-hidden>
                       <path d="M50 90V30c0-9 9-9 9-3" stroke="#9b9b9b" strokeWidth="1.8" strokeLinecap="round" fill="none" />
                       <path d="M50 52 74 96" stroke="#b4b4b4" strokeWidth="1.3" strokeLinecap="round" fill="none" />
@@ -246,6 +248,15 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
                       <span className="block">{money(finalPrice(p))}</span>
                     </span>
                     <div className={`relative z-20 ${hung ? "mt-0" : "-mt-[10px]"} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "-translate-y-1 scale-[1.04]" : ""}`} style={{ transformOrigin: "50% 0" }}>
+                      {/* the hook head: the photo's wire ends at the rod's centre line, so it is carried up in front of the rod and a stub shows over its top edge, as a real hook bends over a rod.
+                          Same width as the photo's wire (11 of its 1024 px); the height follows the rod's thickness (2.49% of the wall). */}
+                      {hung && src && (
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute bottom-full left-1/2 z-10 -translate-x-1/2 rounded-t-full"
+                          style={{ width: `${(size * zoom * 11) / 1024}%`, height: "calc(1.5cqw + 1px)", background: "linear-gradient(90deg, #050505, #1d1d1d 48%, #050505)" }}
+                        />
+                      )}
                       {src ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
