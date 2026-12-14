@@ -89,23 +89,55 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, shadowOf, on
     };
   }, [list.length]);
 
+  // The rod sags in the middle: each garment rides down and up along it as the rail scrolls. u = where the garment is across the screen (0 to 1);
+  // the rod's centre line is f(u) = edge + s·(1 − (2u − 1)²) of the width, with s = 4.40% (phone) or 3.92% (computer).
+  useEffect(() => {
+    const sc = scroller.current;
+    const wrap = sc?.parentElement;
+    if (!sc || !wrap) return;
+    let raf = 0;
+    const ride = () => {
+      raf = 0;
+      const wr = wrap.getBoundingClientRect();
+      if (!wr.width) return;
+      const s = window.matchMedia("(min-width: 1024px)").matches ? 0.0392 : 0.044;
+      items.current!.forEach((it) => {
+        if (!it) return;
+        const r = it.getBoundingClientRect();
+        const u = Math.min(1, Math.max(0, (r.left + r.width / 2 - wr.left) / wr.width));
+        const k = 2 * u - 1;
+        it.style.transform = `translateY(${(s * (1 - k * k) * wr.width).toFixed(1)}px)`;
+      });
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(ride);
+    };
+    ride();
+    sc.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("resize", kick);
+    return () => {
+      sc.removeEventListener("scroll", kick);
+      window.removeEventListener("resize", kick);
+      if (raf) cancelAnimationFrame(raf);
+      items.current!.forEach((it) => it?.style.removeProperty("transform"));
+    };
+  }, [list.length]);
+
   const centre = (i: number) => items.current![i]?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
 
 
   return (
     <>
-      {/* a real wall with the rod mounted on it (public/rack/wall.webp). The rod is part of the picture, so the garments start at its centre line plus a small gap (the +16px):
-          padding-top in % is relative to the width, the same way the picture scales, which keeps them aligned on every screen. */}
-      <div style={{ containerType: "inline-size" }} className="relative mx-auto mb-4 max-w-[1100px] overflow-clip bg-[#ebe5dc] shadow-[0_24px_40px_-30px_rgba(0,0,0,0.4)] sm:rounded-sm lg:left-1/2 lg:w-screen lg:max-w-none lg:-translate-x-1/2 lg:rounded-none lg:bg-[#d6cec5] lg:aspect-[1916/821]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {/* phone and tablet: the tall wall (public/rack/wall.webp). Computer (1024px and up): a wide wall (public/rack/wall-wide.webp, 1916×821, a rod from edge to edge whose centre is at 14.17% of its width) that fills the whole screen width.
-            Its bottom edge fades into the wall colour, so a tall rack never shows a seam. */}
+      {/* The rod is a photo of a curved chrome rod on a white background (public/rack/rod.webp for phone and tablet, rod-wide.webp from 1024px). The white is multiplied away, so the rod sits straight on the page.
+          The rod sags in the middle (a parabola), so each garment slides down and up along it as the rail scrolls (see "ride" in Rail). The spacer's padding is in % of the width, the same way the picture scales:
+          phone: rod centre at 38.13% of the width at the edges and 42.53% in the middle; computer: 16.49% and 20.41%. The +16px is cancelled by the -16px of each hanging garment. */}
+      <div style={{ containerType: "inline-size" }} className="relative left-1/2 mb-4 w-screen max-w-none -translate-x-1/2 overflow-clip bg-surface">
         <picture>
-          <source media="(min-width: 1024px)" srcSet="/rack/wall-wide.webp" />
+          <source media="(min-width: 1024px)" srcSet="/rack/rod-wide.webp" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/rack/wall.webp" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-top lg:bottom-auto lg:h-auto lg:[mask-image:linear-gradient(to_bottom,#000_86%,transparent)]" />
+          <img src="/rack/rod.webp" alt="" aria-hidden draggable={false} className="pointer-events-none absolute left-0 top-0 h-auto w-full select-none mix-blend-multiply" />
         </picture>
-        <div aria-hidden className="pt-[calc(29.3%+16px)] lg:pt-[calc(14.17%+16px)]" />
+        <div aria-hidden className="pt-[calc(38.13%+16px)] lg:pt-[calc(16.49%+16px)]" />
         <div ref={scroller} className="relative z-10 mx-4 -mt-24 overflow-x-auto overflow-y-hidden pb-14 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10 lg:mx-0">
           {/* items-start: a <button> centres its content vertically, so stretched buttons would push shorter garments down and break the wire/rod alignment */}
           <div className="flex w-max min-w-full items-start justify-center lg:px-[2vw]">
@@ -153,7 +185,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, shadowOf, on
                       {hung && src && (
                         <span
                           aria-hidden
-                          className="pointer-events-none absolute bottom-full left-1/2 z-10 h-[calc(1.5cqw+1px)] -translate-x-1/2 rounded-t-full lg:h-[calc(0.75cqw+1px)]"
+                          className="pointer-events-none absolute bottom-full left-1/2 z-10 h-[calc(1.85cqw+1px)] -translate-x-1/2 rounded-t-full lg:h-[calc(1.2cqw+1px)]"
                           style={{ width: `${(size * zoom * 11) / 1024}%`, background: "linear-gradient(90deg, #050505, #1d1d1d 48%, #050505)" }}
                         />
                       )}
