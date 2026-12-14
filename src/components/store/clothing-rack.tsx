@@ -7,41 +7,15 @@ import { finalPrice, money, RACK_SHADOW_DEFAULT } from "@/lib/utils";
 import { silhouettePath } from "./art";
 import { Price } from "./product-card";
 
-/**
- * Interactive clothing rack: a steel rod on two wall brackets, wire hangers with a walnut shoulder and a price tag.
- * Real products hang from it. Swipe the rail on a phone, tap a garment to see its whole photo.
- * Nothing depends on hover. Garments look best with transparent photos ("Ajustar la foto automáticamente").
- */
-export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts = {}, shadow, base }: { title: string; products: Product[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; /** 0-100: how strong the garments' shadow on the wall is (100 = the original, heavy shadow) */ shadow?: number; base: string }) {
-  const strength = Math.min(100, Math.max(0, typeof shadow === "number" && Number.isFinite(shadow) ? shadow : RACK_SHADOW_DEFAULT)) / 100;
-  // the same four shadows as before; only their opacity follows the owner's setting (0 = no shadow at all)
-  const wallShadow = (hung: boolean, on: boolean) => {
-    if (strength === 0) return "none";
-    const [x, y, blur, rgb, alpha]: [number, number, number, string, number] = hung ? (on ? [10, 18, 14, "55,40,25", 0.32] : [6, 11, 9, "55,40,25", 0.26]) : on ? [0, 22, 16, "0,0,0", 0.22] : [0, 12, 10, "0,0,0", 0.13];
-    return `drop-shadow(${x}px ${y}px ${blur}px rgba(${rgb},${(alpha * strength).toFixed(3)}))`;
-  };
-  const [selected, setSelected] = useState<string | null>(null);
-  const [swing, setSwing] = useState(0); // changes on every selection so the sway plays again
+/** One wall with its rod and the garments hanging from it (a row of the rack). It scrolls on its own when the garments do not fit. */
+function Rail({ list, first, selected, swing, photos, sizes, lifts, shadowOf, onPick }: {
+  list: Product[]; first?: { current: HTMLDivElement | null }; selected: string | null; swing: number; photos: Record<string, string>; sizes: Record<string, number>; lifts: Record<string, number>;
+  shadowOf: (hung: boolean, on: boolean) => string; onPick: (p: Product, centreIt: () => void) => void;
+}) {
   const [active, setActive] = useState(0); // the garment nearest to the centre (for the dots)
-  const [shot, setShot] = useState(0); // which photo of the selected product is shown large
   const scroller = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLElement | null)[]>([]);
-  const panel = useRef<HTMLDivElement>(null);
-  const slider = useRef<HTMLDivElement | null>(null); // the swipeable photos of the open garment
-  const section = useRef<HTMLElement>(null);
-  // The large view is drawn outside the page-in wrapper: an ancestor with an animated transform turns "fixed" into "relative to that ancestor",
-  // which pushed the panel far away from the screen. It goes into .store-root so the owner's brand colours still apply.
-  const [host, setHost] = useState<Element | null>(null);
-  useEffect(() => setHost(section.current?.closest(".store-root") ?? document.body), []);
-  const current = products.find((p) => p.id === selected) ?? null;
-  // every photo of a product, once each: the general ones first, then those of each colour; the side view made only for the rack is left out
-  const gallery = (p: Product): string[] => {
-    const side = photos[p.id];
-    const all = [...p.images, ...Object.values(p.colorImages ?? {}).flat()];
-    return [...new Set(all)].filter((u) => !!u && (u !== side || p.images.includes(u)));
-  };
-  const gal = current ? gallery(current) : [];
-
+  useEffect(() => { if (first) first.current = scroller.current; }, [first]);
   // keep the dots in step with the scrolling
   useEffect(() => {
     const el = scroller.current;
@@ -68,7 +42,7 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
       el.removeEventListener("scroll", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [products.length]);
+  }, [list.length]);
 
   // Wind: while the rail moves, every garment swings from its hanger like a pendulum and settles back on its own.
   // Each garment has a slightly different spring, so they never move in perfect step. Runs outside React (no re-renders).
@@ -113,9 +87,145 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
       if (raf) cancelAnimationFrame(raf);
       items.current!.forEach((it) => ((it?.firstElementChild as HTMLElement | null)?.style.removeProperty("transform")));
     };
-  }, [products.length]);
+  }, [list.length]);
 
   const centre = (i: number) => items.current![i]?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+
+
+  return (
+    <>
+      {/* a real wall with the rod mounted on it (public/rack/wall.webp). The rod is part of the picture, so the garments start at its centre line plus a small gap (the +16px):
+          padding-top in % is relative to the width, the same way the picture scales, which keeps them aligned on every screen. */}
+      <div style={{ containerType: "inline-size" }} className="relative mx-auto mb-4 max-w-[1100px] overflow-clip bg-[#ebe5dc] shadow-[0_24px_40px_-30px_rgba(0,0,0,0.4)] sm:rounded-sm lg:left-1/2 lg:w-screen lg:max-w-none lg:-translate-x-1/2 lg:rounded-none lg:bg-[#d6cec5] lg:aspect-[1916/821]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {/* phone and tablet: the tall wall (public/rack/wall.webp). Computer (1024px and up): a wide wall (public/rack/wall-wide.webp, 1916×821, a rod from edge to edge whose centre is at 14.17% of its width) that fills the whole screen width.
+            Its bottom edge fades into the wall colour, so a tall rack never shows a seam. */}
+        <picture>
+          <source media="(min-width: 1024px)" srcSet="/rack/wall-wide.webp" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/rack/wall.webp" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-top lg:bottom-auto lg:h-auto lg:[mask-image:linear-gradient(to_bottom,#000_86%,transparent)]" />
+        </picture>
+        <div aria-hidden className="pt-[calc(29.3%+16px)] lg:pt-[calc(14.17%+16px)]" />
+        <div ref={scroller} className="relative z-10 mx-4 -mt-24 overflow-x-auto overflow-y-hidden pb-14 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10 lg:mx-0">
+          {/* items-start: a <button> centres its content vertically, so stretched buttons would push shorter garments down and break the wire/rod alignment */}
+          <div className="flex w-max min-w-full items-start justify-center lg:px-[2vw]">
+            {list.map((p, i) => {
+              const on = p.id === selected;
+              // the owner can give the rack its own photo (for example a side view) that is not one of the product photos
+              const src = photos[p.id] || p.images[0];
+              // a photo made for the rack already shows its own hanger; a normal product photo gets a drawn one
+              const hung = !!photos[p.id] && !p.images.includes(photos[p.id]);
+              const zoom = p.imageZoom?.[src] ?? 1;
+              // size chosen by the owner in Ajustes (100 = normal). Width-based, so the row makes room for it; centred on the hanger.
+              const size = Math.min(250, Math.max(50, Number(sizes[p.id]) || 100));
+              // a photo with its own hanger hangs from the rod: its wire starts exactly at the rod's centre line (the -16px cancels the spacer's gap) and the hook head is drawn over the rod.
+              // The owner can fine-tune the height per garment.
+              const lift = Math.min(60, Math.max(-60, Number(lifts[p.id]) || 0));
+              return (
+                <button
+                  key={p.id}
+                  ref={(el) => { items.current![i] = el; }}
+                  type="button"
+                  aria-pressed={on}
+                  aria-label={`${p.name}, ${money(finalPrice(p))}`}
+                  onClick={() => onPick(p, () => centre(i))}
+                  className={`group relative block w-[29vw] min-w-[104px] max-w-[190px] shrink-0 snap-center text-left outline-none transition-opacity duration-500 sm:w-[170px] lg:w-[18vw] lg:max-w-[340px] ${selected && !on ? "opacity-60" : ""}`}
+                >
+                  <div key={on ? `s${swing}` : "idle"} className={`rack-hang ${on ? "rack-sway" : ""}`} style={hung ? { transformOrigin: "50% 0", marginTop: `calc(-16px + ${lift}px)` } : undefined}>
+                    {!hung && <svg viewBox="0 0 100 112" className="relative z-10 mx-auto block h-[84px] w-auto sm:h-[100px]" aria-hidden>
+                      <path d="M50 90V30c0-9 9-9 9-3" stroke="#9b9b9b" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+                      <path d="M50 52 74 96" stroke="#b4b4b4" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+                      <rect x="44" y="84" width="12" height="26" rx="4" fill="url(#wood)" />
+                      <defs>
+                        <linearGradient id="wood" x1="0" x2="1">
+                          <stop offset="0" stopColor="#8a6444" />
+                          <stop offset=".6" stopColor="#5d3f29" />
+                          <stop offset="1" stopColor="#4a3120" />
+                        </linearGradient>
+                      </defs>
+                    </svg>}
+                    <span className={`absolute left-1/2 ${hung ? "top-[26px] ml-3 sm:top-[34px]" : "top-[58px] ml-1 sm:top-[70px] sm:ml-2"} z-30 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold sm:px-3.5 sm:py-1.5 sm:text-[14px] shadow-[0_6px_16px_-6px_rgba(0,0,0,0.3)] transition-colors duration-500 ${on ? "bg-ink text-paper" : "bg-white text-ink"}`}>
+                      <span className="block">{money(finalPrice(p))}</span>
+                    </span>
+                    <div className={`relative z-20 ${hung ? "mt-0" : "-mt-[10px]"} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "-translate-y-1 scale-[1.04]" : ""}`} style={{ transformOrigin: "50% 0" }}>
+                      {/* the hook head: the photo's wire ends at the rod's centre line, so it is carried up in front of the rod and a stub shows over its top edge, as a real hook bends over a rod.
+                          Same width as the photo's wire (11 of its 1024 px); the height follows the rod's thickness (2.49% of the wall). */}
+                      {hung && src && (
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute bottom-full left-1/2 z-10 h-[calc(1.5cqw+1px)] -translate-x-1/2 rounded-t-full lg:h-[calc(0.75cqw+1px)]"
+                          style={{ width: `${(size * zoom * 11) / 1024}%`, background: "linear-gradient(90deg, #050505, #1d1d1d 48%, #050505)" }}
+                        />
+                      )}
+                      {src ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={src}
+                          alt=""
+                          draggable={false}
+                          loading="lazy"
+                          decoding="async"
+                          className={`${hung ? "" : "aspect-[2/3]"} block max-w-none select-none object-contain object-top transition-[filter] duration-700 ${hung ? "" : "mix-blend-multiply"}`}
+                          style={{ width: `${size}%`, marginLeft: `${(100 - size) / 2}%`, filter: shadowOf(hung, on), ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : {}) }}
+                        />
+                      ) : (
+                        <svg viewBox="0 0 200 270" className="mx-auto aspect-[3/4] w-[86%]" aria-hidden>
+                          <path d={silhouettePath(p.silhouette)} fill={p.colors[0]?.hex ?? "#cbb99c"} stroke="#00000022" />
+                        </svg>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {list.length > 1 && (
+        <div className="relative z-10 mx-auto mt-2 flex w-fit items-center gap-2.5 rounded-full bg-[#efedea] px-5 py-3" role="group" aria-label="Prendas">
+          {list.map((p, i) => (
+            <button key={p.id} type="button" onClick={() => centre(i)} aria-label={`Ir a ${p.name}`} className="grid h-5 place-items-center">
+              <span className={`block h-2 rounded-full transition-all duration-500 ${i === active ? "w-8 bg-ink" : "w-2 bg-[#b9b7b3]"}`} />
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * Interactive clothing rack: a steel rod on two wall brackets, wire hangers with a walnut shoulder and a price tag.
+ * Real products hang from it. Swipe the rail on a phone, tap a garment to see its whole photo.
+ * Nothing depends on hover. Garments look best with transparent photos ("Ajustar la foto automáticamente").
+ */
+export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts = {}, shadow, base }: { title: string; products: Product[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; /** 0-100: how strong the garments' shadow on the wall is (100 = the original, heavy shadow) */ shadow?: number; base: string }) {
+  const strength = Math.min(100, Math.max(0, typeof shadow === "number" && Number.isFinite(shadow) ? shadow : RACK_SHADOW_DEFAULT)) / 100;
+  // the same four shadows as before; only their opacity follows the owner's setting (0 = no shadow at all)
+  const wallShadow = (hung: boolean, on: boolean) => {
+    if (strength === 0) return "none";
+    const [x, y, blur, rgb, alpha]: [number, number, number, string, number] = hung ? (on ? [10, 18, 14, "55,40,25", 0.32] : [6, 11, 9, "55,40,25", 0.26]) : on ? [0, 22, 16, "0,0,0", 0.22] : [0, 12, 10, "0,0,0", 0.13];
+    return `drop-shadow(${x}px ${y}px ${blur}px rgba(${rgb},${(alpha * strength).toFixed(3)}))`;
+  };
+  const [selected, setSelected] = useState<string | null>(null);
+  const [swing, setSwing] = useState(0); // changes on every selection so the sway plays again
+  const [shot, setShot] = useState(0); // which photo of the selected product is shown large
+  const panel = useRef<HTMLDivElement>(null);
+  const slider = useRef<HTMLDivElement | null>(null); // the swipeable photos of the open garment
+  const section = useRef<HTMLElement>(null);
+  // The large view is drawn outside the page-in wrapper: an ancestor with an animated transform turns "fixed" into "relative to that ancestor",
+  // which pushed the panel far away from the screen. It goes into .store-root so the owner's brand colours still apply.
+  const [host, setHost] = useState<Element | null>(null);
+  useEffect(() => setHost(section.current?.closest(".store-root") ?? document.body), []);
+  const current = products.find((p) => p.id === selected) ?? null;
+  // every photo of a product, once each: the general ones first, then those of each colour; the side view made only for the rack is left out
+  const gallery = (p: Product): string[] => {
+    const side = photos[p.id];
+    const all = [...p.images, ...Object.values(p.colorImages ?? {}).flat()];
+    return [...new Set(all)].filter((u) => !!u && (u !== side || p.images.includes(u)));
+  };
+  const gal = current ? gallery(current) : [];
 
   // photos of the open garment: swipe (or use the arrows / thumbnails) to see them all, each one complete
   const go = (d: number) => {
@@ -136,14 +246,14 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
     setShot((n) => (n === i ? n : i));
   };
 
-  function pick(p: Product, i: number) {
+  function pick(p: Product, centreIt: () => void) {
     setSelected(p.id);
     // the large view opens on the front photo: the first photo that is not the side view hanging on the rack
     const side = photos[p.id];
     const front = gallery(p).findIndex((u) => u !== side);
     setShot(front > 0 ? front : 0);
     setSwing((n) => n + 1);
-    centre(i);
+    centreIt();
   }
   const close = () => setSelected(null);
   // Hint: a moment after opening, the photos slide a little towards the next one and come back (twice), so nobody has to guess that they swipe.
@@ -184,7 +294,9 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
       document.body.style.overflow = prev;
     };
   }, [selected]);
-  const step = (dir: number) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.6, behavior: "smooth" });
+  const firstRail = useRef<HTMLDivElement | null>(null); // the scroller of the first row, moved by the header arrows (shown only when there is a single row)
+  const step = (dir: number) => firstRail.current?.scrollBy({ left: dir * firstRail.current.clientWidth * 0.6, behavior: "smooth" });
+  const rows: Product[][] = [products]; // one rod only: the garments scroll along it, a few at a time
 
   return (
     <section ref={section} className="mt-16 bg-surface py-12" aria-label={title}>
@@ -194,109 +306,17 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
           <h2 className="mt-2 font-display text-4xl">{title}</h2>
           <span className="mt-3 block h-px w-14 bg-ink" />
         </div>
-        <div className="hidden gap-2 md:flex">
+        <div className={`${rows.length > 1 ? "hidden" : "hidden md:flex"} gap-2`}>
           <button type="button" onClick={() => step(-1)} aria-label="Anterior" className="lux-link grid h-11 w-11 place-items-center rounded-full border border-line hover:bg-ink hover:text-paper">←</button>
           <button type="button" onClick={() => step(1)} aria-label="Siguiente" className="lux-link grid h-11 w-11 place-items-center rounded-full border border-line hover:bg-ink hover:text-paper">→</button>
         </div>
       </div>
 
-      {/* a real wall with the rod mounted on it (public/rack/wall.webp). The rod is part of the picture, so the garments start at its centre line plus a small gap (the +16px):
-          padding-top in % is relative to the width, the same way the picture scales, which keeps them aligned on every screen. */}
-      <div style={{ containerType: "inline-size" }} className="relative mx-auto mb-4 max-w-[1100px] overflow-clip bg-[#ebe5dc] shadow-[0_24px_40px_-30px_rgba(0,0,0,0.4)] sm:rounded-sm lg:left-1/2 lg:w-screen lg:max-w-none lg:-translate-x-1/2 lg:rounded-none lg:bg-[#e1d9d1] lg:aspect-[1916/821]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {/* phone and tablet: the tall wall (public/rack/wall.webp). Computer (1024px and up): a wide wall (public/rack/wall-wide.webp, 1916×821, rod centre at 20.1% of its height = 8.61% of its width) that fills the whole screen width.
-            Its bottom edge fades into the wall colour, so a tall rack never shows a seam. */}
-        <picture>
-          <source media="(min-width: 1024px)" srcSet="/rack/wall-wide.webp" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/rack/wall.webp" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-top lg:bottom-auto lg:h-auto lg:[mask-image:linear-gradient(to_bottom,#000_86%,transparent)]" />
-        </picture>
-        <div aria-hidden className="pt-[calc(29.3%+16px)] lg:pt-[calc(8.61%+16px)]" />
-        <div ref={scroller} className="relative z-10 mx-4 -mt-24 overflow-x-auto overflow-y-hidden pb-14 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10 lg:mx-0">
-          {/* items-start: a <button> centres its content vertically, so stretched buttons would push shorter garments down and break the wire/rod alignment */}
-          <div className="flex w-max min-w-full items-start justify-center">
-            {products.map((p, i) => {
-              const on = p.id === selected;
-              // the owner can give the rack its own photo (for example a side view) that is not one of the product photos
-              const src = photos[p.id] || p.images[0];
-              // a photo made for the rack already shows its own hanger; a normal product photo gets a drawn one
-              const hung = !!photos[p.id] && !p.images.includes(photos[p.id]);
-              const zoom = p.imageZoom?.[src] ?? 1;
-              // size chosen by the owner in Ajustes (100 = normal). Width-based, so the row makes room for it; centred on the hanger.
-              const size = Math.min(250, Math.max(50, Number(sizes[p.id]) || 100));
-              // a photo with its own hanger hangs from the rod: its wire starts exactly at the rod's centre line (the -16px cancels the spacer's gap) and the hook head is drawn over the rod.
-              // The owner can fine-tune the height per garment.
-              const lift = Math.min(60, Math.max(-60, Number(lifts[p.id]) || 0));
-              return (
-                <button
-                  key={p.id}
-                  ref={(el) => { items.current![i] = el; }}
-                  type="button"
-                  aria-pressed={on}
-                  aria-label={`${p.name}, ${money(finalPrice(p))}`}
-                  onClick={() => pick(p, i)}
-                  className={`group relative block w-[29vw] min-w-[104px] max-w-[190px] shrink-0 snap-center text-left outline-none transition-opacity duration-500 sm:w-[170px] lg:w-[200px] ${selected && !on ? "opacity-60" : ""}`}
-                >
-                  <div key={on ? `s${swing}` : "idle"} className={`rack-hang ${on ? "rack-sway" : ""}`} style={hung ? { transformOrigin: "50% 0", marginTop: `calc(-16px + ${lift}px)` } : undefined}>
-                    {!hung && <svg viewBox="0 0 100 112" className="relative z-10 mx-auto block h-[84px] w-auto sm:h-[100px]" aria-hidden>
-                      <path d="M50 90V30c0-9 9-9 9-3" stroke="#9b9b9b" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-                      <path d="M50 52 74 96" stroke="#b4b4b4" strokeWidth="1.3" strokeLinecap="round" fill="none" />
-                      <rect x="44" y="84" width="12" height="26" rx="4" fill="url(#wood)" />
-                      <defs>
-                        <linearGradient id="wood" x1="0" x2="1">
-                          <stop offset="0" stopColor="#8a6444" />
-                          <stop offset=".6" stopColor="#5d3f29" />
-                          <stop offset="1" stopColor="#4a3120" />
-                        </linearGradient>
-                      </defs>
-                    </svg>}
-                    <span className={`absolute left-1/2 ${hung ? "top-[26px] ml-3 sm:top-[34px]" : "top-[58px] ml-1 sm:top-[70px] sm:ml-2"} z-30 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold sm:px-3.5 sm:py-1.5 sm:text-[14px] shadow-[0_6px_16px_-6px_rgba(0,0,0,0.3)] transition-colors duration-500 ${on ? "bg-ink text-paper" : "bg-white text-ink"}`}>
-                      <span className="block">{money(finalPrice(p))}</span>
-                    </span>
-                    <div className={`relative z-20 ${hung ? "mt-0" : "-mt-[10px]"} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "-translate-y-1 scale-[1.04]" : ""}`} style={{ transformOrigin: "50% 0" }}>
-                      {/* the hook head: the photo's wire ends at the rod's centre line, so it is carried up in front of the rod and a stub shows over its top edge, as a real hook bends over a rod.
-                          Same width as the photo's wire (11 of its 1024 px); the height follows the rod's thickness (2.49% of the wall). */}
-                      {hung && src && (
-                        <span
-                          aria-hidden
-                          className="pointer-events-none absolute bottom-full left-1/2 z-10 -translate-x-1/2 rounded-t-full"
-                          style={{ width: `${(size * zoom * 11) / 1024}%`, height: "calc(1.5cqw + 1px)", background: "linear-gradient(90deg, #050505, #1d1d1d 48%, #050505)" }}
-                        />
-                      )}
-                      {src ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={src}
-                          alt=""
-                          draggable={false}
-                          loading="lazy"
-                          decoding="async"
-                          className={`${hung ? "" : "aspect-[2/3]"} block max-w-none select-none object-contain object-top transition-[filter] duration-700 ${hung ? "" : "mix-blend-multiply"}`}
-                          style={{ width: `${size}%`, marginLeft: `${(100 - size) / 2}%`, filter: wallShadow(hung, on), ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : {}) }}
-                        />
-                      ) : (
-                        <svg viewBox="0 0 200 270" className="mx-auto aspect-[3/4] w-[86%]" aria-hidden>
-                          <path d={silhouettePath(p.silhouette)} fill={p.colors[0]?.hex ?? "#cbb99c"} stroke="#00000022" />
-                        </svg>
-                      )}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+      {rows.map((list, r) => (
+        <div key={r} className={r > 0 ? "mt-8" : ""}>
+          <Rail list={list} first={r === 0 ? firstRail : undefined} selected={selected} swing={swing} photos={photos} sizes={sizes} lifts={lifts} shadowOf={wallShadow} onPick={pick} />
         </div>
-      </div>
-
-      {products.length > 1 && (
-        <div className="relative z-10 mx-auto mt-2 flex w-fit items-center gap-2.5 rounded-full bg-[#efedea] px-5 py-3" role="group" aria-label="Prendas">
-          {products.map((p, i) => (
-            <button key={p.id} type="button" onClick={() => centre(i)} aria-label={`Ir a ${p.name}`} className="grid h-5 place-items-center">
-              <span className={`block h-2 rounded-full transition-all duration-500 ${i === active ? "w-8 bg-ink" : "w-2 bg-[#b9b7b3]"}`} />
-            </button>
-          ))}
-        </div>
-      )}
+      ))}
 
       <p className="mx-auto mt-8 flex max-w-4xl items-center gap-4 px-4 pt-2 text-sm text-muted"><span className="h-px flex-1 bg-line" /><span>Toca una prenda para verla completa</span><span className="h-px flex-1 bg-line" /></p>
 

@@ -6,7 +6,7 @@ import { ghost, input, Panel } from "./ui";
 
 export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; shadow?: number };
 
-const MAX = 12;
+const MAX = 40;
 
 /** Owner controls for the home-page clothing rack: on/off, title, which products and in what order. */
 export function RackPanel({ value, onChange, products }: { value: RackSettings; onChange: (v: RackSettings) => void; products: any[] }) {
