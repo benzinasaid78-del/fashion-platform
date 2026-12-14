@@ -202,11 +202,17 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
 
       {/* a real wall with the rod mounted on it (public/rack/wall.webp). The rod is part of the picture, so the garments start at its centre line plus a small gap (the +16px):
           padding-top in % is relative to the width, the same way the picture scales, which keeps them aligned on every screen. */}
-      <div style={{ containerType: "inline-size" }} className="relative mx-auto mb-4 max-w-[1100px] overflow-hidden bg-[#ebe5dc] shadow-[0_24px_40px_-30px_rgba(0,0,0,0.4)] sm:rounded-sm">
+      <div style={{ containerType: "inline-size" }} className="relative mx-auto mb-4 max-w-[1100px] overflow-clip bg-[#ebe5dc] shadow-[0_24px_40px_-30px_rgba(0,0,0,0.4)] sm:rounded-sm lg:left-1/2 lg:w-screen lg:max-w-none lg:-translate-x-1/2 lg:rounded-none lg:bg-[#e1d9d1] lg:aspect-[1916/821]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/rack/wall.webp" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-top" />
-        <div aria-hidden style={{ paddingTop: "calc(29.3% + 16px)" }} />
-        <div ref={scroller} className="relative z-10 mx-4 -mt-24 overflow-x-auto overflow-y-hidden pb-14 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10">
+        {/* phone and tablet: the tall wall (public/rack/wall.webp). Computer (1024px and up): a wide wall (public/rack/wall-wide.webp, 1916×821, rod centre at 20.1% of its height = 8.61% of its width) that fills the whole screen width.
+            Its bottom edge fades into the wall colour, so a tall rack never shows a seam. */}
+        <picture>
+          <source media="(min-width: 1024px)" srcSet="/rack/wall-wide.webp" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/rack/wall.webp" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-top lg:bottom-auto lg:h-auto lg:[mask-image:linear-gradient(to_bottom,#000_86%,transparent)]" />
+        </picture>
+        <div aria-hidden className="pt-[calc(29.3%+16px)] lg:pt-[calc(8.61%+16px)]" />
+        <div ref={scroller} className="relative z-10 mx-4 -mt-24 overflow-x-auto overflow-y-hidden pb-14 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10 lg:mx-0">
           {/* items-start: a <button> centres its content vertically, so stretched buttons would push shorter garments down and break the wire/rod alignment */}
           <div className="flex w-max min-w-full items-start justify-center">
             {products.map((p, i) => {
