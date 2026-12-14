@@ -130,14 +130,14 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, shadowOf, on
     <>
       {/* The rod is a photo of a curved chrome rod on a white background (public/rack/rod.webp for phone and tablet, rod-wide.webp from 1024px). The white is multiplied away, so the rod sits straight on the page.
           The rod sags in the middle (a parabola), so each garment slides down and up along it as the rail scrolls (see "ride" in Rail). The spacer's padding is in % of the width, the same way the picture scales:
-          phone: rod centre at 38.13% of the width at the edges and 42.53% in the middle; computer: 16.49% and 20.41%. The +16px is cancelled by the -16px of each hanging garment. */}
+          phone: rod centre at 38.13% of the width at the edges and 42.53% in the middle; computer: 16.49% and 20.41%; each picture is lifted (translate) by 29% / 12.5% of the width to cut the empty white above the rod, so the spacer is 9.13% / 3.99%. The +16px is cancelled by the -16px of each hanging garment. */}
       <div style={{ containerType: "inline-size" }} className="relative left-1/2 mb-4 w-screen max-w-none -translate-x-1/2 overflow-clip bg-surface">
         <picture>
           <source media="(min-width: 1024px)" srcSet="/rack/rod-wide.webp" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/rack/rod.webp" alt="" aria-hidden draggable={false} className="pointer-events-none absolute left-0 top-0 h-auto w-full select-none mix-blend-multiply" />
+          <img src="/rack/rod.webp" alt="" aria-hidden draggable={false} className="pointer-events-none absolute left-0 top-0 h-auto w-full select-none -translate-y-[19.33%] mix-blend-multiply lg:-translate-y-[29.17%]" />
         </picture>
-        <div aria-hidden className="pt-[calc(38.13%+16px)] lg:pt-[calc(16.49%+16px)]" />
+        <div aria-hidden className="pt-[calc(9.13%+16px)] lg:pt-[calc(3.99%+16px)]" />
         <div ref={scroller} className="relative z-10 mx-4 -mt-24 overflow-x-auto overflow-y-hidden pb-14 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10 lg:mx-0">
           {/* items-start: a <button> centres its content vertically, so stretched buttons would push shorter garments down and break the wire/rod alignment */}
           <div className="flex w-max min-w-full items-start justify-center lg:px-[2vw]">
@@ -183,11 +183,24 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, shadowOf, on
                       {/* the hook head: the photo's wire ends at the rod's centre line, so it is carried up in front of the rod and a stub shows over its top edge, as a real hook bends over a rod.
                           Same width as the photo's wire (11 of its 1024 px); the height follows the rod's thickness (2.49% of the wall). */}
                       {hung && src && (
-                        <span
-                          aria-hidden
-                          className="pointer-events-none absolute bottom-full left-1/2 z-10 h-[calc(1.85cqw+1px)] -translate-x-1/2 rounded-t-full lg:h-[calc(1.2cqw+1px)]"
-                          style={{ width: `${(size * zoom * 11) / 1024}%`, background: "linear-gradient(90deg, #050505, #1d1d1d 48%, #050505)" }}
-                        />
+                        <>
+                          <span
+                            aria-hidden
+                            className="pointer-events-none absolute bottom-full left-1/2 z-10 h-[calc(1.55cqw+1px)] -translate-x-1/2 lg:h-[calc(1cqw+1px)]"
+                            style={{ width: `${(size * zoom * 11) / 1024}%`, background: "linear-gradient(90deg, #050505, #1d1d1d 48%, #050505)" }}
+                          />
+                          {/* the arch of the hook: the wire climbs in front of the rod, bends over its top and drops behind it (hidden by the rod), so only a small arch shows above the rod's top edge.
+                              Drawn in units of the wire's own width (the stroke is 1 unit), so it scales with the garment like the photo's wire does. */}
+                          <svg
+                            aria-hidden
+                            viewBox="0 0 10 5.5"
+                            fill="none"
+                            className="pointer-events-none absolute bottom-[calc(100%+1.55cqw+1px)] left-1/2 z-10 overflow-visible lg:bottom-[calc(100%+1cqw+1px)]"
+                            style={{ width: `${(size * zoom * 11 * 10) / 1024}%`, marginLeft: `-${(size * zoom * 11 * 0.5) / 1024}%` }}
+                          >
+                            <path d="M0.5 5.5 V5 A4.5 4.5 0 0 1 9.5 5 V5.5" stroke="#0b0b0b" strokeWidth="1" />
+                          </svg>
+                        </>
                       )}
                       {src ? (
                         // eslint-disable-next-line @next/next/no-img-element
