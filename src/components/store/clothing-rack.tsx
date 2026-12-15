@@ -23,7 +23,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
   // where each hanger's neck starts in its photo (fraction of the photo's height), so that all of them hang at the same height under the rod
   // photos that have finished loading: the sleeve and the price only appear with their garment, and the row keeps its height while the photos arrive (slow connections)
   const [ready, setReady] = useState<Record<string, boolean>>({});
-  const [necks, setNecks] = useState<Record<string, number>>({});
+  const [necks, setNecks] = useState<Record<string, { neck: number; top: number }>>({});
   useEffect(() => {
     let live = true;
     for (const p of list) {
@@ -170,7 +170,8 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
               const size = Math.min(250, Math.max(50, Number(sizes[p.id]) || 100));
               // a photo with its own hanger hangs from the rod: its wire starts exactly at the rod's centre line (the -16px cancels the spacer's gap) and the hook head is drawn over the rod.
               // The owner can fine-tune the height per garment.
-              const neck = hung && src ? necks[src] : undefined;
+              const found = hung && src ? necks[src] : undefined;
+              const neck = found?.neck;
               const loaded = !!(src && ready[src]);
               const lift = Math.min(60, Math.max(-60, Number(lifts[p.id]) || 0));
               const pill = (
@@ -234,6 +235,19 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                           className="relative [--hh:var(--hm)] lg:[--hh:var(--hd)]"
                           style={!loaded && hung ? { aspectRatio: "1 / 1.5" } : neck !== undefined ? { transform: `translateY(calc(var(--hh) * ${neckAt.toFixed(2)} - ${(neck * zoom * 100).toFixed(3)}%))` } : hung && hook ? { transform: `translateY(-${(hook * zoom).toFixed(2)}%)` } : undefined}
                         >
+                          {/* the photo's wire may start lower than the sleeve ends (empty margin above it): a matching black wire fills the gap, so it always enters the sleeve */}
+                          {found && (
+                            <span
+                              aria-hidden
+                              className="pointer-events-none absolute left-1/2 -translate-x-1/2"
+                              style={{
+                                width: `${(size * zoom * 11) / 1024}%`,
+                                top: `calc(var(--hh) * ${(sleeveEnd - neckAt - 0.4).toFixed(2)} + ${(found.neck * zoom * 100).toFixed(3)}%)`,
+                                height: `calc(${(found.top * zoom * 100).toFixed(3)}% - (var(--hh) * ${(sleeveEnd - neckAt - 0.4).toFixed(2)} + ${(found.neck * zoom * 100).toFixed(3)}%) + 1px)`,
+                                background: "linear-gradient(90deg, #050505, #1d1d1d 48%, #050505)",
+                              }}
+                            />
+                          )}
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={src}
