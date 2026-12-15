@@ -2,16 +2,18 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type UIEvent } from "react";
 import { createPortal } from "react-dom";
-import type { Product } from "@/lib/types";
+import type { Product, RackRods } from "@/lib/types";
+import { rodLayout } from "@/lib/rod";
 import { finalPrice, money, RACK_SHADOW_DEFAULT } from "@/lib/utils";
 import { silhouettePath } from "./art";
 import { Price } from "./product-card";
 
 /** One wall with its rod and the garments hanging from it (a row of the rack). It scrolls on its own when the garments do not fit. */
-function Rail({ list, first, selected, swing, photos, sizes, lifts, shadowOf, onPick }: {
+function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, shadowOf, onPick }: {
   list: Product[]; first?: { current: HTMLDivElement | null }; selected: string | null; swing: number; photos: Record<string, string>; sizes: Record<string, number>; lifts: Record<string, number>;
-  shadowOf: (hung: boolean, on: boolean) => string; onPick: (p: Product, centreIt: () => void) => void;
+  rods?: RackRods; shadowOf: (hung: boolean, on: boolean) => string; onPick: (p: Product, centreIt: () => void) => void;
 }) {
+  const layout = rodLayout(rods);
   const [active, setActive] = useState(0); // the garment nearest to the centre (for the dots)
   const scroller = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLElement | null)[]>([]);
@@ -100,7 +102,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, shadowOf, on
       raf = 0;
       const wr = wrap.getBoundingClientRect();
       if (!wr.width) return;
-      const s = window.matchMedia("(min-width: 1024px)").matches ? 0.0392 : 0.044;
+      const s = Number(wrap.dataset[window.matchMedia("(min-width: 1024px)").matches ? "sagD" : "sagM"]) || 0;
       items.current!.forEach((it) => {
         if (!it) return;
         const r = it.getBoundingClientRect();
@@ -131,13 +133,13 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, shadowOf, on
       {/* The rod is a photo of a curved chrome rod on a white background (public/rack/rod.webp for phone and tablet, rod-wide.webp from 1024px). The white is multiplied away, so the rod sits straight on the page.
           The rod sags in the middle (a parabola), so each garment slides down and up along it as the rail scrolls (see "ride" in Rail). The spacer's padding is in % of the width, the same way the picture scales:
           phone: rod centre at 38.13% of the width at the edges and 42.53% in the middle; computer: 16.49% and 20.41%; each picture is lifted (translate) by 29% / 12.5% of the width to cut the empty white above the rod, so the spacer is 9.13% / 3.99%. The +16px is cancelled by the -16px of each hanging garment. */}
-      <div style={{ containerType: "inline-size" }} className="relative left-1/2 mb-4 w-screen max-w-none -translate-x-1/2 overflow-clip bg-surface">
+      <div style={{ containerType: "inline-size", ...layout.vars }} data-sag-m={layout.sagM} data-sag-d={layout.sagD} className="relative left-1/2 mb-4 w-screen max-w-none -translate-x-1/2 overflow-clip bg-surface">
         <picture>
-          <source media="(min-width: 1024px)" srcSet="/rack/rod-wide.webp" />
+          <source media="(min-width: 1024px)" srcSet={layout.desktopUrl} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/rack/rod.webp" alt="" aria-hidden draggable={false} className="pointer-events-none absolute left-0 top-0 h-auto w-full select-none -translate-y-[19.33%] mix-blend-multiply lg:-translate-y-[29.17%]" />
+          <img src={layout.mobileUrl} alt="" aria-hidden draggable={false} className="pointer-events-none absolute left-0 top-0 h-auto w-full select-none [translate:0_var(--tm)] mix-blend-multiply lg:[translate:0_var(--td)]" />
         </picture>
-        <div aria-hidden className="pt-[calc(9.13%+16px)] lg:pt-[calc(3.99%+16px)]" />
+        <div aria-hidden className="pt-[calc(var(--sm)+16px)] lg:pt-[calc(var(--sd)+16px)]" />
         <div ref={scroller} className="relative z-10 mx-4 -mt-24 overflow-x-auto overflow-y-hidden pb-14 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10 lg:mx-0">
           {/* items-start: a <button> centres its content vertically, so stretched buttons would push shorter garments down and break the wire/rod alignment */}
           <div className="flex w-max min-w-full items-start justify-center lg:px-[2vw]">
@@ -187,12 +189,12 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, shadowOf, on
                           {/* where the wire crosses the rod: a soft contact shadow on the chrome, to the right of the wire, so the hook reads as resting on the rod */}
                           <span
                             aria-hidden
-                            className="pointer-events-none absolute left-1/2 top-[-1.55cqw] z-10 h-[3.1cqw] mix-blend-multiply lg:top-[-1cqw] lg:h-[2cqw]"
+                            className="pointer-events-none absolute left-1/2 top-[calc(var(--hm)*-1)] z-10 h-[calc(var(--hm)*2)] mix-blend-multiply lg:top-[calc(var(--hd)*-1)] lg:h-[calc(var(--hd)*2)]"
                             style={{ width: `${(size * zoom * 11 * 9) / 1024}%`, marginLeft: `-${(size * zoom * 11 * 1.5) / 1024}%`, background: "radial-gradient(ellipse at 22% 50%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.22) 38%, rgba(0,0,0,0) 70%)" }}
                           />
                           <span
                             aria-hidden
-                            className="pointer-events-none absolute bottom-full left-1/2 z-10 h-[calc(1.55cqw+1px)] -translate-x-1/2 lg:h-[calc(1cqw+1px)]"
+                            className="pointer-events-none absolute bottom-full left-1/2 z-10 h-[calc(var(--hm)+1px)] -translate-x-1/2 lg:h-[calc(var(--hd)+1px)]"
                             style={{ width: `${(size * zoom * 11) / 1024}%`, background: "linear-gradient(90deg, #050505, #1d1d1d 48%, #050505)" }}
                           />
                           {/* the hook seen from the front: the wire climbs in front of the rod and bends over its top, then drops behind it (hidden by the rod). So only a small cap hugs the rod's top edge, a few wire-widths high,
@@ -201,7 +203,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, shadowOf, on
                             aria-hidden
                             viewBox="0 0 5 3.4"
                             fill="none"
-                            className="pointer-events-none absolute bottom-[calc(100%+1.55cqw-1px)] left-1/2 z-10 overflow-visible lg:bottom-[calc(100%+1cqw-1px)]"
+                            className="pointer-events-none absolute bottom-[calc(100%+var(--hm)-1px)] left-1/2 z-10 overflow-visible lg:bottom-[calc(100%+var(--hd)-1px)]"
                             style={{ width: `${(size * zoom * 11 * 5) / 1024}%`, marginLeft: `-${(size * zoom * 11 * 0.5) / 1024}%` }}
                           >
                             <path d="M0.5 3.4 V2.5 A2 2 0 0 1 4.5 2.5 V3.4" stroke="#0b0b0b" strokeWidth="1" />
@@ -251,7 +253,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, shadowOf, on
  * Real products hang from it. Swipe the rail on a phone, tap a garment to see its whole photo.
  * Nothing depends on hover. Garments look best with transparent photos ("Ajustar la foto automáticamente").
  */
-export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts = {}, shadow, base }: { title: string; products: Product[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; /** 0-100: how strong the garments' shadow on the wall is (100 = the original, heavy shadow) */ shadow?: number; base: string }) {
+export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts = {}, rods, shadow, base }: { rods?: RackRods; title: string; products: Product[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; /** 0-100: how strong the garments' shadow on the wall is (100 = the original, heavy shadow) */ shadow?: number; base: string }) {
   const strength = Math.min(100, Math.max(0, typeof shadow === "number" && Number.isFinite(shadow) ? shadow : RACK_SHADOW_DEFAULT)) / 100;
   // the same four shadows as before; only their opacity follows the owner's setting (0 = no shadow at all)
   const wallShadow = (hung: boolean, on: boolean) => {
@@ -365,7 +367,7 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
 
       {rows.map((list, r) => (
         <div key={r} className={r > 0 ? "mt-8" : ""}>
-          <Rail list={list} first={r === 0 ? firstRail : undefined} selected={selected} swing={swing} photos={photos} sizes={sizes} lifts={lifts} shadowOf={wallShadow} onPick={pick} />
+          <Rail list={list} first={r === 0 ? firstRail : undefined} selected={selected} swing={swing} photos={photos} sizes={sizes} lifts={lifts} rods={rods} shadowOf={wallShadow} onPick={pick} />
         </div>
       ))}
 

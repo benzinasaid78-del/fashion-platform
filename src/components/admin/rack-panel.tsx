@@ -1,10 +1,12 @@
 "use client";
 import { useAction, useAdmin } from "./context";
 import { uploadImage } from "./data";
+import { analyseRod, DEFAULT_RODS } from "@/lib/rod";
+import type { RackRods } from "@/lib/types";
 import { RACK_SHADOW_DEFAULT } from "@/lib/utils";
 import { ghost, input, Panel } from "./ui";
 
-export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; shadow?: number };
+export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; shadow?: number; rods?: RackRods };
 
 const MAX = 40;
 
@@ -35,6 +37,17 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
       onChange({ ...value, photos: { ...photos, [p.id]: url } });
     }, "Foto subida. Pulsa «Guardar» para aplicarla.");
   };
+  // the rod pictures (phone and computer): the owner can replace them; the rod's position in the new picture is measured here, once, and saved with it
+  const rods = value.rods ?? {};
+  const uploadRod = (kind: "mobile" | "desktop", file?: File) => {
+    if (!file) return;
+    run(async () => {
+      const geo = await analyseRod(file);
+      const url = await uploadImage(sb, store.id, file);
+      onChange({ ...value, rods: { ...rods, [kind]: { url, ...geo } } });
+    }, "Imagen subida. Pulsa «Guardar» para aplicarla.");
+  };
+  const resetRod = (kind: "mobile" | "desktop") => onChange({ ...value, rods: Object.fromEntries(Object.entries(rods).filter(([k]) => k !== kind)) });
   const move = (i: number, d: number) => {
     const ids = [...value.productIds];
     const j = i + d;
@@ -72,6 +85,32 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
         </div>
         <input type="range" min={0} max={100} step={5} value={shadow} onChange={(e) => onChange({ ...value, shadow: Number(e.target.value) })} className="mt-1 block w-full" aria-label="Intensidad de la sombra de las prendas en la pared" />
         <p className="mt-1 text-xs text-muted">0 = sin sombra · 100 = la sombra intensa de antes. Afecta a todas las prendas de la percha.</p>
+      </div>
+      <div className="mt-4 border border-line bg-[#faf8f4] p-3">
+        <p className="text-xs uppercase tracking-widest text-muted">Barra y fondo de la percha</p>
+        <p className="mt-1 text-xs text-muted">Una imagen para el móvil y otra para el ordenador. Debe ser una barra horizontal sobre fondo blanco liso, que cruce la imagen de lado a lado. El móvil usa una imagen vertical (2:3) y el ordenador una apaisada (21:9).</p>
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {(["mobile", "desktop"] as const).map((kind) => {
+            const custom = rods[kind]?.url;
+            return (
+              <div key={kind} className="min-w-0 border border-line bg-surface p-2">
+                <p className="text-xs uppercase tracking-widest text-muted">{kind === "mobile" ? "Móvil y tableta" : "Ordenador"}</p>
+                <div className={`mt-2 overflow-hidden border border-line bg-white ${kind === "mobile" ? "mx-auto aspect-[2/3] max-h-40" : "aspect-[21/9] w-full"}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={custom || DEFAULT_RODS[kind].url} alt="" className="h-full w-full object-contain" />
+                </div>
+                <p className="mt-1 text-center text-xs text-muted">{custom ? "Imagen propia" : "Imagen original"}</p>
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+                  <label className={`${ghost} cursor-pointer`}>
+                    Cambiar imagen
+                    <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={busy} onChange={(e) => { uploadRod(kind, e.target.files?.[0]); e.target.value = ""; }} />
+                  </label>
+                  {custom && <button type="button" className={ghost} onClick={() => resetRod(kind)}>Usar la original</button>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
       <p className="mt-3 text-xs text-muted">
         Elige hasta {MAX} productos activos. Quedan colgados en este orden. Se ven mejor con fotos de fondo transparente: al subir una foto deja marcada la opción «Ajustar la foto automáticamente». La «Foto de la percha» es solo para la percha y no aparece entre las fotos del producto.
