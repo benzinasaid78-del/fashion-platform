@@ -235,30 +235,17 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                           className="relative [--hh:var(--hm)] lg:[--hh:var(--hd)]"
                           style={!loaded && hung ? { aspectRatio: "1 / 1.5" } : neck !== undefined ? { transform: `translateY(calc(var(--hh) * ${neckAt.toFixed(2)} - ${(neck * zoom * 100).toFixed(3)}%))` } : hung && hook ? { transform: `translateY(-${(hook * zoom).toFixed(2)}%)` } : undefined}
                         >
-                          {/* the photo's wire may start lower than the sleeve ends (empty margin above it): a matching black wire fills the gap, so it always enters the sleeve */}
-                          {found && (
-                            <span
-                              aria-hidden
-                              className="pointer-events-none absolute left-1/2 -translate-x-1/2"
-                              style={{
-                                width: `${(size * zoom * 11) / 1024}%`,
-                                top: `calc(var(--hh) * ${(sleeveEnd - neckAt - 0.4).toFixed(2)} + ${(found.neck * zoom * 100).toFixed(3)}%)`,
-                                height: `calc(${(found.top * zoom * 100).toFixed(3)}% - (var(--hh) * ${(sleeveEnd - neckAt - 0.4).toFixed(2)} + ${(found.neck * zoom * 100).toFixed(3)}%) + 1px)`,
-                                background: "linear-gradient(90deg, #050505, #1d1d1d 48%, #050505)",
-                              }}
-                            />
-                          )}
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={src}
                           alt=""
                           draggable={false}
-                          loading="lazy"
+                          loading={i < 5 ? "eager" : "lazy"}
                           decoding="async"
                           ref={(el) => { if (el?.complete && el.naturalWidth > 0 && !ready[src]) setReady((r) => ({ ...r, [src]: true })); }}
                           onLoad={() => setReady((r) => (r[src] ? r : { ...r, [src]: true }))}
-                          className={`${hung ? "" : "aspect-[2/3]"} block max-w-none select-none object-contain object-top transition-[filter] duration-700 ${hung ? "" : "mix-blend-multiply"}`}
-                          style={{ width: `${size}%`, marginLeft: `${(100 - size) / 2}%`, filter: shadowOf(hung, on), ...(neck !== undefined ? { clipPath: `inset(max(0px, calc(${(neck * 100).toFixed(3)}% - var(--hh) * ${((neckAt - 1) / zoom).toFixed(3)})) 0 0 0)` } : hung && hook ? { clipPath: `inset(${hook}% 0 0 0)` } : {}), ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : {}) }}
+                          className={`${hung ? "" : "aspect-[2/3]"} block max-w-none select-none object-contain object-top transition-[filter,opacity] duration-700 ${hung ? "" : "mix-blend-multiply"}`}
+                          style={{ width: `${size}%`, marginLeft: `${(100 - size) / 2}%`, filter: shadowOf(hung, on), ...(hung && !loaded ? { opacity: 0 } : {}), ...(neck !== undefined ? { clipPath: `inset(max(0px, calc(${(neck * 100).toFixed(3)}% - var(--hh) * ${((neckAt - 1) / zoom).toFixed(3)})) 0 0 0)` } : hung && hook ? { clipPath: `inset(${hook}% 0 0 0)` } : {}), ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : {}) }}
                         />
                         </div>
                       ) : (
