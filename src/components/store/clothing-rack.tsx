@@ -109,6 +109,11 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
         const u = Math.min(1, Math.max(0, (r.left + r.width / 2 - wr.left) / wr.width));
         const k = 2 * u - 1;
         it.style.transform = `translateY(${(s * (1 - k * k) * wr.width).toFixed(1)}px)`;
+        // the slope of the rod here (dy/dx): the hook's tail goes to the lower side and a leg reaches down to the rod's top edge (the arch is 4 wire-widths wide, its box 5)
+        const m = -4 * s * k;
+        const arc = it.querySelector<HTMLElement>("[data-arc]");
+        it.style.setProperty("--sd", m < 0 ? "-1" : "1");
+        it.style.setProperty("--tl", `${arc ? (Math.abs(m) * 4 * arc.offsetWidth) / 5 : 0}px`);
       });
     };
     const kick = () => {
@@ -121,7 +126,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
       sc.removeEventListener("scroll", kick);
       window.removeEventListener("resize", kick);
       if (raf) cancelAnimationFrame(raf);
-      items.current!.forEach((it) => it?.style.removeProperty("transform"));
+      items.current!.forEach((it) => { it?.style.removeProperty("transform"); it?.style.removeProperty("--sd"); it?.style.removeProperty("--tl"); });
     };
   }, [list.length]);
 
@@ -189,11 +194,11 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                           Same width as the photo's wire (11 of its 1024 px); the height follows the rod's thickness (2.49% of the wall). */}
                       {hung && src && (
                         <>
-                          {/* where the wire crosses the rod: a soft contact shadow on the chrome, to the right of the wire, so the hook reads as resting on the rod */}
+                          {/* where the wire crosses the rod: a thin soft shadow on the chrome just to the right of the wire (only as tall as the rod, fading at its top and bottom edges), so the wire reads as standing in front of the rod */}
                           <span
                             aria-hidden
                             className="pointer-events-none absolute left-1/2 top-[calc(var(--hm)*-1)] z-10 h-[calc(var(--hm)*2)] mix-blend-multiply lg:top-[calc(var(--hd)*-1)] lg:h-[calc(var(--hd)*2)]"
-                            style={{ width: `${(size * zoom * 11 * 9) / 1024}%`, marginLeft: `-${(size * zoom * 11 * 1.5) / 1024}%`, background: "radial-gradient(ellipse at 22% 50%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.22) 38%, rgba(0,0,0,0) 70%)" }}
+                            style={{ width: `${(size * zoom * 11 * 3) / 1024}%`, marginLeft: `${(size * zoom * 11 * 0.5) / 1024}%`, background: "linear-gradient(90deg, rgba(0,0,0,0.4), rgba(0,0,0,0))", WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent)", maskImage: "linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent)" }}
                           />
                           <span
                             aria-hidden
@@ -202,15 +207,19 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                           />
                           {/* the hook seen from the front: the wire climbs in front of the rod and bends over its top, then drops behind it (hidden by the rod). So only a small cap hugs the rod's top edge, a few wire-widths high,
                               and its far end sinks 1px into the rod. Drawn in units of the wire's own width (the stroke is 1 unit), so it scales with the garment like the photo's wire does. */}
-                          <svg
+                          {/* The tail of the arch always goes to the side where the rod is lower, and a short leg (--tl, set while riding) continues down to meet the rod's top edge there,
+                              so the end of the hook never floats above the rod nor sinks into its face, wherever the garment is along the curve (--sd = 1 tail to the right, -1 to the left). */}
+                          <div
+                            data-arc
                             aria-hidden
-                            viewBox="0 0 5 3.4"
-                            fill="none"
-                            className="pointer-events-none absolute bottom-[calc(100%+var(--hm)-1px)] left-1/2 z-10 overflow-visible lg:bottom-[calc(100%+var(--hd)-1px)]"
-                            style={{ width: `${(size * zoom * 11 * 5) / 1024}%`, marginLeft: `-${(size * zoom * 11 * 0.5) / 1024}%` }}
+                            className="pointer-events-none absolute bottom-[calc(100%+var(--hm)-1px)] left-1/2 z-10 lg:bottom-[calc(100%+var(--hd)-1px)]"
+                            style={{ width: `${(size * zoom * 11 * 5) / 1024}%`, marginLeft: `-${(size * zoom * 11 * 0.5) / 1024}%`, transform: "scaleX(var(--sd, 1))", transformOrigin: "10% 50%" }}
                           >
-                            <path d="M0.5 3.4 V2.5 A2 2 0 0 1 4.5 2.5 V3.4" stroke="#0b0b0b" strokeWidth="1" />
-                          </svg>
+                            <svg viewBox="0 0 5 3.4" fill="none" className="block w-full overflow-visible">
+                              <path d="M0.5 3.4 V2.5 A2 2 0 0 1 4.5 2.5 V3.4" stroke="#0b0b0b" strokeWidth="1" />
+                            </svg>
+                            <span className="absolute top-full" style={{ left: "90%", width: "20%", height: "var(--tl, 0px)", transform: "translateX(-50%)", background: "#0b0b0b" }} />
+                          </div>
                         </>
                       )}
                       {src ? (
