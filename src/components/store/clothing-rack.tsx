@@ -207,14 +207,12 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                         <>
                           <span
                             aria-hidden
-                            className="pointer-events-none absolute left-1/2 top-[calc(var(--hh)*0.2)] z-10 h-[calc(var(--hh)*1.6)] -translate-x-1/2 mix-blend-multiply"
-                            style={{ width: `${(size * zoom * 11 * 9) / 1024}%`, background: "radial-gradient(ellipse at 50% 30%, rgba(40,28,18,0.5), rgba(40,28,18,0) 70%)" }}
-                          />
-                          <span
-                            aria-hidden
-                            className="pointer-events-none absolute left-1/2 top-[calc(var(--hh)*0.7)] z-10 -translate-x-1/2 rounded-b-[2px]"
+                            className="pointer-events-none absolute left-1/2 top-[calc(var(--hh)*-0.5)] z-10 -translate-x-1/2 rounded-b-[2px]"
                             style={{
-                              height: `calc(var(--hh) * ${(sleeve / 10).toFixed(2)})`,
+                              height: `calc(var(--hh) * ${(sleeve / 10 + 1.2).toFixed(2)})`,
+                              // its top sinks into the rod and fades into it, so there is no edge where it starts
+                              WebkitMaskImage: `linear-gradient(to bottom, transparent 0%, #000 ${Math.min(90, (1.6 / (sleeve / 10 + 1.2)) * 100).toFixed(1)}%)`,
+                              maskImage: `linear-gradient(to bottom, transparent 0%, #000 ${Math.min(90, (1.6 / (sleeve / 10 + 1.2)) * 100).toFixed(1)}%)`,
                               width: `${(size * zoom * 11 * 2.8) / 1024}%`,
                               background: "linear-gradient(90deg, #7d8185 0%, #dfe2e4 22%, #ffffff 40%, #b9bdc1 68%, #6d7176 100%)",
                               boxShadow: "0 1px 1.5px rgba(0,0,0,0.35), inset 0 -1px 1px rgba(0,0,0,0.25)",
