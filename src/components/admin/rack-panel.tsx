@@ -3,10 +3,10 @@ import { useAction, useAdmin } from "./context";
 import { uploadImage } from "./data";
 import { analyseRod, DEFAULT_RODS } from "@/lib/rod";
 import type { RackRods } from "@/lib/types";
-import { RACK_SHADOW_DEFAULT } from "@/lib/utils";
+import { RACK_HOOK_DEFAULT, RACK_SHADOW_DEFAULT } from "@/lib/utils";
 import { ghost, input, Panel } from "./ui";
 
-export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; shadow?: number; rods?: RackRods };
+export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; shadow?: number; rods?: RackRods; hook?: number };
 
 const MAX = 40;
 
@@ -29,6 +29,7 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
   const liftOf = (id: string) => Math.min(60, Math.max(-60, Number(lifts[id]) || 0));
   const setLift = (id: string, n: number) => onChange({ ...value, lifts: { ...lifts, [id]: n } });
   const shadow = Math.min(100, Math.max(0, typeof value.shadow === "number" && Number.isFinite(value.shadow) ? value.shadow : RACK_SHADOW_DEFAULT));
+  const hook = Math.min(15, Math.max(0, typeof value.hook === "number" && Number.isFinite(value.hook) ? value.hook : RACK_HOOK_DEFAULT));
   const clear = (id: string) => onChange({ ...value, photos: Object.fromEntries(Object.entries(photos).filter(([k]) => k !== id)) });
   const upload = (p: any, file?: File) => {
     if (!file) return;
@@ -85,6 +86,17 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
         </div>
         <input type="range" min={0} max={100} step={5} value={shadow} onChange={(e) => onChange({ ...value, shadow: Number(e.target.value) })} className="mt-1 block w-full" aria-label="Intensidad de la sombra de las prendas en la pared" />
         <p className="mt-1 text-xs text-muted">0 = sin sombra · 100 = la sombra intensa de antes. Afecta a todas las prendas de la percha.</p>
+      </div>
+      <div className="mt-4">
+        <div className="flex items-center justify-between text-xs">
+          <span className="uppercase tracking-widest text-muted">Cable del gancho (recorte)</span>
+          <span className="flex items-center gap-2">
+            <span className="tabular-nums text-ink">{hook === 0 ? "sin recorte" : `${hook}%`}</span>
+            {hook !== RACK_HOOK_DEFAULT && <button type="button" className="text-muted underline" onClick={() => onChange({ ...value, hook: RACK_HOOK_DEFAULT })}>restablecer</button>}
+          </span>
+        </div>
+        <input type="range" min={0} max={15} step={1} value={hook} onChange={(e) => onChange({ ...value, hook: Number(e.target.value) })} className="mt-1 block w-full" aria-label="Cuánto cable del gancho se oculta" />
+        <p className="mt-1 text-xs text-muted">Acorta el cable que sube de la percha hasta la barra, para que cuelgue más cerca de ella. 0 = el cable entero de la foto. Afecta a todas las prendas con foto propia de percha.</p>
       </div>
       <div className="mt-4 border border-line bg-[#faf8f4] p-3">
         <p className="text-xs uppercase tracking-widest text-muted">Barra y fondo de la percha</p>

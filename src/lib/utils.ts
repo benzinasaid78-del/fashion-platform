@@ -31,3 +31,5 @@ export type Contacts = ReturnType<typeof contacts>;
 
 /** How strong the shadow of the hanging garments on the wall is by default, in % of the old shadow (0 = none). Set by the owner in Ajustes. */
 export const RACK_SHADOW_DEFAULT = 30;
+/** How much of the hook's wire (the top of the garment photo) is hidden, in % of the photo's height, so the hanger sits closer under the rod like a real one (default). */
+export const RACK_HOOK_DEFAULT = 8;
