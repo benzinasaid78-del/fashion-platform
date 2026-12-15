@@ -109,11 +109,6 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
         const u = Math.min(1, Math.max(0, (r.left + r.width / 2 - wr.left) / wr.width));
         const k = 2 * u - 1;
         it.style.transform = `translateY(${(s * (1 - k * k) * wr.width).toFixed(1)}px)`;
-        // the slope of the rod here (dy/dx): the hook's tail goes to the lower side and a leg reaches down to the rod's top edge (the arch is 4 wire-widths wide, its box 5)
-        const m = -4 * s * k;
-        const arc = it.querySelector<HTMLElement>("[data-arc]");
-        it.style.setProperty("--sd", m < 0 ? "-1" : "1");
-        it.style.setProperty("--tl", `${arc ? (Math.abs(m) * 4 * arc.offsetWidth) / 5 : 0}px`);
       });
     };
     const kick = () => {
@@ -126,7 +121,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
       sc.removeEventListener("scroll", kick);
       window.removeEventListener("resize", kick);
       if (raf) cancelAnimationFrame(raf);
-      items.current!.forEach((it) => { it?.style.removeProperty("transform"); it?.style.removeProperty("--sd"); it?.style.removeProperty("--tl"); });
+      items.current!.forEach((it) => { it?.style.removeProperty("transform"); });
     };
   }, [list.length]);
 
@@ -190,36 +185,30 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                     </svg>}
                     {!hung && pill}
                     <div className={`relative z-20 ${hung ? "mt-0" : "-mt-[10px]"} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "-translate-y-1 scale-[1.04]" : ""}`} style={{ transformOrigin: "50% 0" }}>
-                      {/* the hook head: the photo's wire ends at the rod's centre line, so it is carried up in front of the rod and a stub shows over its top edge, as a real hook bends over a rod.
-                          Same width as the photo's wire (11 of its 1024 px); the height follows the rod's thickness (2.49% of the wall). */}
+                      {/* Hidden mount (no visible hook): the garment's wire is tucked into a slim satin-chrome sleeve that grips the underside of the rod, the same metal as the rod so it nearly disappears.
+                          Item top = the rod's centre line; the sleeve starts a little below it and ends over the top of the hanger neck. A soft contact shadow darkens the rod's underside above it
+                          and a second one falls on the hanger neck below it, so the hanger reads as hanging from the rod instead of floating. */}
                       {hung && src && (
                         <>
-                          {/* where the wire crosses the rod: a thin soft shadow on the chrome just to the right of the wire (only as tall as the rod, fading at its top and bottom edges), so the wire reads as standing in front of the rod */}
                           <span
                             aria-hidden
-                            className="pointer-events-none absolute left-1/2 top-[calc(var(--hm)*-1)] z-10 h-[calc(var(--hm)*2)] mix-blend-multiply lg:top-[calc(var(--hd)*-1)] lg:h-[calc(var(--hd)*2)]"
-                            style={{ width: `${(size * zoom * 11 * 3) / 1024}%`, marginLeft: `${(size * zoom * 11 * 0.5) / 1024}%`, background: "linear-gradient(90deg, rgba(0,0,0,0.4), rgba(0,0,0,0))", WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent)", maskImage: "linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent)" }}
+                            className="pointer-events-none absolute left-1/2 top-[calc(var(--hm)*0.2)] z-10 h-[calc(var(--hm)*1.6)] -translate-x-1/2 mix-blend-multiply lg:top-[calc(var(--hd)*0.2)] lg:h-[calc(var(--hd)*1.6)]"
+                            style={{ width: `${(size * zoom * 11 * 9) / 1024}%`, background: "radial-gradient(ellipse at 50% 30%, rgba(40,28,18,0.5), rgba(40,28,18,0) 70%)" }}
                           />
                           <span
                             aria-hidden
-                            className="pointer-events-none absolute bottom-full left-1/2 z-10 h-[calc(var(--hm)+1px)] -translate-x-1/2 lg:h-[calc(var(--hd)+1px)]"
-                            style={{ width: `${(size * zoom * 11) / 1024}%`, background: "linear-gradient(90deg, #050505, #1d1d1d 48%, #050505)" }}
+                            className="pointer-events-none absolute left-1/2 top-[calc(var(--hm)*0.7)] z-10 h-[calc(var(--hm)*2.6)] -translate-x-1/2 rounded-b-[2px] lg:top-[calc(var(--hd)*0.7)] lg:h-[calc(var(--hd)*2.6)]"
+                            style={{
+                              width: `${(size * zoom * 11 * 2.8) / 1024}%`,
+                              background: "linear-gradient(90deg, #7d8185 0%, #dfe2e4 22%, #ffffff 40%, #b9bdc1 68%, #6d7176 100%)",
+                              boxShadow: "0 1px 1.5px rgba(0,0,0,0.35), inset 0 -1px 1px rgba(0,0,0,0.25)",
+                            }}
                           />
-                          {/* the hook seen from the front: the wire climbs in front of the rod and bends over its top, then drops behind it (hidden by the rod). So only a small cap hugs the rod's top edge, a few wire-widths high,
-                              and its far end sinks 1px into the rod. Drawn in units of the wire's own width (the stroke is 1 unit), so it scales with the garment like the photo's wire does. */}
-                          {/* The tail of the arch always goes to the side where the rod is lower, and a short leg (--tl, set while riding) continues down to meet the rod's top edge there,
-                              so the end of the hook never floats above the rod nor sinks into its face, wherever the garment is along the curve (--sd = 1 tail to the right, -1 to the left). */}
-                          <div
-                            data-arc
+                          <span
                             aria-hidden
-                            className="pointer-events-none absolute bottom-[calc(100%+var(--hm)-1px)] left-1/2 z-10 lg:bottom-[calc(100%+var(--hd)-1px)]"
-                            style={{ width: `${(size * zoom * 11 * 5) / 1024}%`, marginLeft: `-${(size * zoom * 11 * 0.5) / 1024}%`, transform: "scaleX(var(--sd, 1))", transformOrigin: "10% 50%" }}
-                          >
-                            <svg viewBox="0 0 5 3.4" fill="none" className="block w-full overflow-visible">
-                              <path d="M0.5 3.4 V2.5 A2 2 0 0 1 4.5 2.5 V3.4" stroke="#0b0b0b" strokeWidth="1" />
-                            </svg>
-                            <span className="absolute top-full" style={{ left: "90%", width: "20%", height: "var(--tl, 0px)", transform: "translateX(-50%)", background: "#0b0b0b" }} />
-                          </div>
+                            className="pointer-events-none absolute left-1/2 top-[calc(var(--hm)*3.3)] z-10 h-[calc(var(--hm)*0.9)] -translate-x-1/2 mix-blend-multiply lg:top-[calc(var(--hd)*3.3)] lg:h-[calc(var(--hd)*0.9)]"
+                            style={{ width: `${(size * zoom * 11 * 3.4) / 1024}%`, background: "linear-gradient(to bottom, rgba(0,0,0,0.35), rgba(0,0,0,0))" }}
+                          />
                         </>
                       )}
                       {src ? (
