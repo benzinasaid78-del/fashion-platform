@@ -21,6 +21,8 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
   const scroller = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLElement | null)[]>([]);
   // where each hanger's neck starts in its photo (fraction of the photo's height), so that all of them hang at the same height under the rod
+  // photos that have finished loading: the sleeve and the price only appear with their garment, and the row keeps its height while the photos arrive (slow connections)
+  const [ready, setReady] = useState<Record<string, boolean>>({});
   const [necks, setNecks] = useState<Record<string, number>>({});
   useEffect(() => {
     let live = true;
@@ -169,6 +171,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
               // a photo with its own hanger hangs from the rod: its wire starts exactly at the rod's centre line (the -16px cancels the spacer's gap) and the hook head is drawn over the rod.
               // The owner can fine-tune the height per garment.
               const neck = hung && src ? necks[src] : undefined;
+              const loaded = !!(src && ready[src]);
               const lift = Math.min(60, Math.max(-60, Number(lifts[p.id]) || 0));
               const pill = (
                 <span className={`absolute left-1/2 ${hung ? "top-[26px] ml-3 sm:top-[34px]" : "top-[58px] ml-1 sm:top-[70px] sm:ml-2"} z-30 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold sm:px-3.5 sm:py-1.5 sm:text-[14px] shadow-[0_6px_16px_-6px_rgba(0,0,0,0.3)] transition-colors duration-500 ${on ? "bg-ink text-paper" : "bg-white text-ink"}`}>
@@ -203,7 +206,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                       {/* Hidden mount (no visible hook): the garment's wire is tucked into a slim satin-chrome sleeve that grips the underside of the rod, the same metal as the rod so it nearly disappears.
                           Item top = the rod's centre line; the sleeve starts a little below it and ends over the top of the hanger neck. A soft contact shadow darkens the rod's underside above it
                           and a second one falls on the hanger neck below it, so the hanger reads as hanging from the rod instead of floating. */}
-                      {hung && src && (
+                      {hung && src && loaded && (
                         <>
                           <span
                             aria-hidden
@@ -229,7 +232,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                       {src ? (
                         <div
                           className="relative [--hh:var(--hm)] lg:[--hh:var(--hd)]"
-                          style={neck !== undefined ? { transform: `translateY(calc(var(--hh) * ${neckAt.toFixed(2)} - ${(neck * zoom * 100).toFixed(3)}%))` } : hung && hook ? { transform: `translateY(-${(hook * zoom).toFixed(2)}%)` } : undefined}
+                          style={!loaded && hung ? { aspectRatio: "1 / 1.5" } : neck !== undefined ? { transform: `translateY(calc(var(--hh) * ${neckAt.toFixed(2)} - ${(neck * zoom * 100).toFixed(3)}%))` } : hung && hook ? { transform: `translateY(-${(hook * zoom).toFixed(2)}%)` } : undefined}
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -238,6 +241,8 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                           draggable={false}
                           loading="lazy"
                           decoding="async"
+                          ref={(el) => { if (el?.complete && el.naturalWidth > 0 && !ready[src]) setReady((r) => ({ ...r, [src]: true })); }}
+                          onLoad={() => setReady((r) => (r[src] ? r : { ...r, [src]: true }))}
                           className={`${hung ? "" : "aspect-[2/3]"} block max-w-none select-none object-contain object-top transition-[filter] duration-700 ${hung ? "" : "mix-blend-multiply"}`}
                           style={{ width: `${size}%`, marginLeft: `${(100 - size) / 2}%`, filter: shadowOf(hung, on), ...(neck !== undefined ? { clipPath: `inset(max(0px, calc(${(neck * 100).toFixed(3)}% - var(--hh) * ${((neckAt - 1) / zoom).toFixed(3)})) 0 0 0)` } : hung && hook ? { clipPath: `inset(${hook}% 0 0 0)` } : {}), ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : {}) }}
                         />
