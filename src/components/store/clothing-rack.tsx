@@ -5,16 +5,18 @@ import { createPortal } from "react-dom";
 import type { Product, RackRods } from "@/lib/types";
 import { rodLayout } from "@/lib/rod";
 import { hangerTop } from "@/lib/hanger";
-import { finalPrice, money, RACK_HOOK_DEFAULT, RACK_SHADOW_DEFAULT } from "@/lib/utils";
+import { finalPrice, money, RACK_HOOK_DEFAULT, RACK_SHADOW_DEFAULT, RACK_SLEEVE_DEFAULT, RACK_WIRE_DEFAULT } from "@/lib/utils";
 import { silhouettePath } from "./art";
 import { Price } from "./product-card";
 
 /** One wall with its rod and the garments hanging from it (a row of the rack). It scrolls on its own when the garments do not fit. */
-function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, shadowOf, onPick }: {
+function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, wire, sleeve, shadowOf, onPick }: {
   list: Product[]; first?: { current: HTMLDivElement | null }; selected: string | null; swing: number; photos: Record<string, string>; sizes: Record<string, number>; lifts: Record<string, number>;
-  rods?: RackRods; hook: number; shadowOf: (hung: boolean, on: boolean) => string; onPick: (p: Product, centreIt: () => void) => void;
+  rods?: RackRods; hook: number; /** tenths of the rod's half-thickness: visible black wire below the sleeve */ wire: number; /** same unit: length of the metal sleeve */ sleeve: number; shadowOf: (hung: boolean, on: boolean) => string; onPick: (p: Product, centreIt: () => void) => void;
 }) {
   const layout = rodLayout(rods);
+  const sleeveEnd = 0.7 + sleeve / 10; // in rod half-thicknesses below the rod's centre line
+  const neckAt = sleeveEnd + wire / 10;
   const [active, setActive] = useState(0); // the garment nearest to the centre (for the dots)
   const scroller = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLElement | null)[]>([]);
@@ -197,7 +199,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                       </defs>
                     </svg>}
                     {!hung && pill}
-                    <div className={`relative z-20 ${hung ? "mt-0" : "-mt-[10px]"} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "-translate-y-1 scale-[1.04]" : ""}`} style={{ transformOrigin: "50% 0" }}>
+                    <div className={`relative z-20 [--hh:var(--hm)] lg:[--hh:var(--hd)] ${hung ? "mt-0" : "-mt-[10px]"} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "-translate-y-1 scale-[1.04]" : ""}`} style={{ transformOrigin: "50% 0" }}>
                       {/* Hidden mount (no visible hook): the garment's wire is tucked into a slim satin-chrome sleeve that grips the underside of the rod, the same metal as the rod so it nearly disappears.
                           Item top = the rod's centre line; the sleeve starts a little below it and ends over the top of the hanger neck. A soft contact shadow darkens the rod's underside above it
                           and a second one falls on the hanger neck below it, so the hanger reads as hanging from the rod instead of floating. */}
@@ -205,13 +207,14 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                         <>
                           <span
                             aria-hidden
-                            className="pointer-events-none absolute left-1/2 top-[calc(var(--hm)*0.2)] z-10 h-[calc(var(--hm)*1.6)] -translate-x-1/2 mix-blend-multiply lg:top-[calc(var(--hd)*0.2)] lg:h-[calc(var(--hd)*1.6)]"
+                            className="pointer-events-none absolute left-1/2 top-[calc(var(--hh)*0.2)] z-10 h-[calc(var(--hh)*1.6)] -translate-x-1/2 mix-blend-multiply"
                             style={{ width: `${(size * zoom * 11 * 9) / 1024}%`, background: "radial-gradient(ellipse at 50% 30%, rgba(40,28,18,0.5), rgba(40,28,18,0) 70%)" }}
                           />
                           <span
                             aria-hidden
-                            className="pointer-events-none absolute left-1/2 top-[calc(var(--hm)*0.7)] z-10 h-[calc(var(--hm)*3.2)] -translate-x-1/2 rounded-b-[2px] lg:top-[calc(var(--hd)*0.7)] lg:h-[calc(var(--hd)*3.2)]"
+                            className="pointer-events-none absolute left-1/2 top-[calc(var(--hh)*0.7)] z-10 -translate-x-1/2 rounded-b-[2px]"
                             style={{
+                              height: `calc(var(--hh) * ${(sleeve / 10).toFixed(2)})`,
                               width: `${(size * zoom * 11 * 2.8) / 1024}%`,
                               background: "linear-gradient(90deg, #7d8185 0%, #dfe2e4 22%, #ffffff 40%, #b9bdc1 68%, #6d7176 100%)",
                               boxShadow: "0 1px 1.5px rgba(0,0,0,0.35), inset 0 -1px 1px rgba(0,0,0,0.25)",
@@ -219,8 +222,8 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                           />
                           <span
                             aria-hidden
-                            className="pointer-events-none absolute left-1/2 top-[calc(var(--hm)*3.9)] z-10 h-[calc(var(--hm)*0.7)] -translate-x-1/2 mix-blend-multiply lg:top-[calc(var(--hd)*3.9)] lg:h-[calc(var(--hd)*0.7)]"
-                            style={{ width: `${(size * zoom * 11 * 3.4) / 1024}%`, background: "linear-gradient(to bottom, rgba(0,0,0,0.35), rgba(0,0,0,0))" }}
+                            className="pointer-events-none absolute left-1/2 z-10 h-[calc(var(--hh)*0.7)] -translate-x-1/2 mix-blend-multiply"
+                            style={{ top: `calc(var(--hh) * ${sleeveEnd.toFixed(2)})`, width: `${(size * zoom * 11 * 3.4) / 1024}%`, background: "linear-gradient(to bottom, rgba(0,0,0,0.35), rgba(0,0,0,0))" }}
                           />
                           {pill}
                         </>
@@ -228,7 +231,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                       {src ? (
                         <div
                           className="relative [--hh:var(--hm)] lg:[--hh:var(--hd)]"
-                          style={neck !== undefined ? { transform: `translateY(calc(var(--hh) * 4.6 - ${(neck * zoom * 100).toFixed(3)}%))` } : hung && hook ? { transform: `translateY(-${(hook * zoom).toFixed(2)}%)` } : undefined}
+                          style={neck !== undefined ? { transform: `translateY(calc(var(--hh) * ${neckAt.toFixed(2)} - ${(neck * zoom * 100).toFixed(3)}%))` } : hung && hook ? { transform: `translateY(-${(hook * zoom).toFixed(2)}%)` } : undefined}
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -238,7 +241,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                           loading="lazy"
                           decoding="async"
                           className={`${hung ? "" : "aspect-[2/3]"} block max-w-none select-none object-contain object-top transition-[filter] duration-700 ${hung ? "" : "mix-blend-multiply"}`}
-                          style={{ width: `${size}%`, marginLeft: `${(100 - size) / 2}%`, filter: shadowOf(hung, on), ...(neck !== undefined ? { clipPath: `inset(max(0px, calc(${(neck * 100).toFixed(3)}% - var(--hh) * ${(3.6 / zoom).toFixed(3)})) 0 0 0)` } : hung && hook ? { clipPath: `inset(${hook}% 0 0 0)` } : {}), ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : {}) }}
+                          style={{ width: `${size}%`, marginLeft: `${(100 - size) / 2}%`, filter: shadowOf(hung, on), ...(neck !== undefined ? { clipPath: `inset(max(0px, calc(${(neck * 100).toFixed(3)}% - var(--hh) * ${((neckAt - 1) / zoom).toFixed(3)})) 0 0 0)` } : hung && hook ? { clipPath: `inset(${hook}% 0 0 0)` } : {}), ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : {}) }}
                         />
                         </div>
                       ) : (
@@ -273,8 +276,10 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
  * Real products hang from it. Swipe the rail on a phone, tap a garment to see its whole photo.
  * Nothing depends on hover. Garments look best with transparent photos ("Ajustar la foto automáticamente").
  */
-export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts = {}, rods, hook, shadow, base }: { rods?: RackRods; hook?: number; title: string; products: Product[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; /** 0-100: how strong the garments' shadow on the wall is (100 = the original, heavy shadow) */ shadow?: number; base: string }) {
+export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts = {}, rods, hook, wire, sleeve, shadow, base }: { rods?: RackRods; hook?: number; wire?: number; sleeve?: number; title: string; products: Product[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; /** 0-100: how strong the garments' shadow on the wall is (100 = the original, heavy shadow) */ shadow?: number; base: string }) {
   const cut = Math.min(20, Math.max(0, typeof hook === "number" && Number.isFinite(hook) ? hook : RACK_HOOK_DEFAULT));
+  const wireLen = Math.min(80, Math.max(0, typeof wire === "number" && Number.isFinite(wire) ? wire : RACK_WIRE_DEFAULT));
+  const sleeveLen = Math.min(80, Math.max(10, typeof sleeve === "number" && Number.isFinite(sleeve) ? sleeve : RACK_SLEEVE_DEFAULT));
   const strength = Math.min(100, Math.max(0, typeof shadow === "number" && Number.isFinite(shadow) ? shadow : RACK_SHADOW_DEFAULT)) / 100;
   // the same four shadows as before; only their opacity follows the owner's setting (0 = no shadow at all)
   const wallShadow = (hung: boolean, on: boolean) => {
@@ -388,7 +393,7 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
 
       {rows.map((list, r) => (
         <div key={r} className={r > 0 ? "mt-8" : ""}>
-          <Rail list={list} first={r === 0 ? firstRail : undefined} selected={selected} swing={swing} photos={photos} sizes={sizes} lifts={lifts} rods={rods} hook={cut} shadowOf={wallShadow} onPick={pick} />
+          <Rail list={list} first={r === 0 ? firstRail : undefined} selected={selected} swing={swing} photos={photos} sizes={sizes} lifts={lifts} rods={rods} hook={cut} wire={wireLen} sleeve={sleeveLen} shadowOf={wallShadow} onPick={pick} />
         </div>
       ))}
 

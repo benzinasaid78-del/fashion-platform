@@ -3,10 +3,10 @@ import { useAction, useAdmin } from "./context";
 import { uploadImage } from "./data";
 import { analyseRod, DEFAULT_RODS } from "@/lib/rod";
 import type { RackRods } from "@/lib/types";
-import { RACK_HOOK_DEFAULT, RACK_SHADOW_DEFAULT } from "@/lib/utils";
+import { RACK_HOOK_DEFAULT, RACK_SHADOW_DEFAULT, RACK_SLEEVE_DEFAULT, RACK_WIRE_DEFAULT } from "@/lib/utils";
 import { ghost, input, Panel } from "./ui";
 
-export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; shadow?: number; rods?: RackRods; hook?: number };
+export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; shadow?: number; rods?: RackRods; hook?: number; wire?: number; sleeve?: number };
 
 const MAX = 40;
 
@@ -29,6 +29,8 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
   const liftOf = (id: string) => Math.min(60, Math.max(-60, Number(lifts[id]) || 0));
   const setLift = (id: string, n: number) => onChange({ ...value, lifts: { ...lifts, [id]: n } });
   const shadow = Math.min(100, Math.max(0, typeof value.shadow === "number" && Number.isFinite(value.shadow) ? value.shadow : RACK_SHADOW_DEFAULT));
+  const wire = Math.min(80, Math.max(0, typeof value.wire === "number" && Number.isFinite(value.wire) ? value.wire : RACK_WIRE_DEFAULT));
+  const sleeve = Math.min(80, Math.max(10, typeof value.sleeve === "number" && Number.isFinite(value.sleeve) ? value.sleeve : RACK_SLEEVE_DEFAULT));
   const hook = Math.min(15, Math.max(0, typeof value.hook === "number" && Number.isFinite(value.hook) ? value.hook : RACK_HOOK_DEFAULT));
   const clear = (id: string) => onChange({ ...value, photos: Object.fromEntries(Object.entries(photos).filter(([k]) => k !== id)) });
   const upload = (p: any, file?: File) => {
@@ -86,6 +88,28 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
         </div>
         <input type="range" min={0} max={100} step={5} value={shadow} onChange={(e) => onChange({ ...value, shadow: Number(e.target.value) })} className="mt-1 block w-full" aria-label="Intensidad de la sombra de las prendas en la pared" />
         <p className="mt-1 text-xs text-muted">0 = sin sombra · 100 = la sombra intensa de antes. Afecta a todas las prendas de la percha.</p>
+      </div>
+      <div className="mt-4">
+        <div className="flex items-center justify-between text-xs">
+          <span className="uppercase tracking-widest text-muted">Cable negro visible</span>
+          <span className="flex items-center gap-2">
+            <span className="tabular-nums text-ink">{wire}</span>
+            {wire !== RACK_WIRE_DEFAULT && <button type="button" className="text-muted underline" onClick={() => onChange({ ...value, wire: RACK_WIRE_DEFAULT })}>restablecer</button>}
+          </span>
+        </div>
+        <input type="range" min={0} max={80} step={1} value={wire} onChange={(e) => onChange({ ...value, wire: Number(e.target.value) })} className="mt-1 block w-full" aria-label="Cable negro visible" />
+        <p className="mt-1 text-xs text-muted">Largo del cable negro que sale del cuello de la percha de madera y entra en la pieza metálica. 0 = sin cable visible. Afecta a todas las prendas.</p>
+      </div>
+      <div className="mt-4">
+        <div className="flex items-center justify-between text-xs">
+          <span className="uppercase tracking-widest text-muted">Largo de la pieza metálica</span>
+          <span className="flex items-center gap-2">
+            <span className="tabular-nums text-ink">{sleeve}</span>
+            {sleeve !== RACK_SLEEVE_DEFAULT && <button type="button" className="text-muted underline" onClick={() => onChange({ ...value, sleeve: RACK_SLEEVE_DEFAULT })}>restablecer</button>}
+          </span>
+        </div>
+        <input type="range" min={10} max={80} step={1} value={sleeve} onChange={(e) => onChange({ ...value, sleeve: Number(e.target.value) })} className="mt-1 block w-full" aria-label="Largo de la pieza metálica" />
+        <p className="mt-1 text-xs text-muted">Alarga o acorta la pieza metálica que cuelga de la barra. Las prendas bajan o suben con ella.</p>
       </div>
       <div className="mt-4">
         <div className="flex items-center justify-between text-xs">

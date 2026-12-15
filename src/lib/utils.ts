@@ -33,3 +33,6 @@ export type Contacts = ReturnType<typeof contacts>;
 export const RACK_SHADOW_DEFAULT = 30;
 /** How much of the hook's wire (the top of the garment photo) is hidden, in % of the photo's height, so the hanger sits closer under the rod like a real one (default). */
 export const RACK_HOOK_DEFAULT = 8;
+/** Visible black wire between the metal sleeve and the hanger's neck, and the sleeve's own length (tenths of the rod's half-thickness). */
+export const RACK_WIRE_DEFAULT = 14;
+export const RACK_SLEEVE_DEFAULT = 32;
