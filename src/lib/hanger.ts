@@ -5,7 +5,7 @@
  *    out softly instead of letting it end in a hard line at the photo's border.
  * Returns null when the photo cannot be read (for example no CORS); callers then fall back to the plain photo.
  */
-export type PhotoShape = { neck: number; top: number; box: { l: number; r: number; b: number } };
+export type PhotoShape = { neck: number; top: number; /** horizontal position of the hanger's wire, as a fraction of the photo's width */ wireX: number; box: { l: number; r: number; b: number } };
 
 const cache = new Map<string, Promise<PhotoShape | null>>();
 
@@ -47,17 +47,21 @@ export function photoShape(src: string): Promise<PhotoShape | null> {
           const limit = Math.floor(H * 0.5);
           let top = -1;
           let neck = -1;
+          const xs: number[] = [];
           for (let y = 0; y < limit; y++) {
             let n = 0;
+            let sx = 0;
             for (let x = 0; x < W; x++) {
               const i = (y * W + x) * 4;
-              if (d[i + 3] > 40 && Math.min(d[i], d[i + 1], d[i + 2]) < 235) n++;
+              if (d[i + 3] > 40 && Math.min(d[i], d[i + 1], d[i + 2]) < 235) { n++; sx += x + 0.5; }
             }
+            if (n > 0 && n < 10) xs.push(sx / n / W);
             if (n > 0 && top < 0) top = y;
             if (n >= 10) { neck = y; break; }
           }
           if (neck < 0) return resolve(null);
-          resolve({ neck: neck / H, top: (top < 0 ? neck : top) / H, box: { l: l / W, r: (r + 1) / W, b: (b + 1) / H } });
+          xs.sort((p, q) => p - q);
+          resolve({ wireX: xs.length ? xs[Math.floor(xs.length / 2)] : 0.5, neck: neck / H, top: (top < 0 ? neck : top) / H, box: { l: l / W, r: (r + 1) / W, b: (b + 1) / H } });
         } catch {
           resolve(null);
         }

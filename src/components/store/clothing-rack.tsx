@@ -217,8 +217,10 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                         <>
                           <span
                             aria-hidden
-                            className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 rounded-b-[2px]"
+                            className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-b-[2px]"
                             style={{
+                              // centred on the hanger's wire as it is in this photo (not on the photo's middle)
+                              left: `${((100 - size) / 2 + size * (0.5 + ((found?.wireX ?? 0.5) - 0.5) * zoom)).toFixed(2)}%`,
                               top: `calc(var(--hh) * ${(-0.5 + shiftI).toFixed(2)})`,
                               height: `calc(var(--hh) * ${(sleeveI / 10 + 1.2).toFixed(2)})`,
                               // its top sinks into the rod and fades into it, so there is no edge where it starts
