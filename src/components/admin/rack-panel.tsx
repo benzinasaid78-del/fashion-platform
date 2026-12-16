@@ -6,7 +6,7 @@ import type { RackRods } from "@/lib/types";
 import { RACK_HOOK_DEFAULT, RACK_SHADOW_DEFAULT, RACK_SLEEVE_DEFAULT, RACK_WIRE_DEFAULT } from "@/lib/utils";
 import { ghost, input, Panel } from "./ui";
 
-export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; shadow?: number; rods?: RackRods; hook?: number; wire?: number; sleeve?: number };
+export type RackSettings = { enabled: boolean; title: string; productIds: string[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; parts?: Record<string, { y?: number; len?: number; wire?: number }>; shadow?: number; rods?: RackRods; hook?: number; wire?: number; sleeve?: number };
 
 const MAX = 40;
 
@@ -27,6 +27,19 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
   const setSize = (id: string, n: number) => onChange({ ...value, sizes: { ...sizes, [id]: n } });
   const lifts = value.lifts ?? {};
   const liftOf = (id: string) => Math.min(60, Math.max(-60, Number(lifts[id]) || 0));
+  // per-garment tweaks of the metal sleeve; an untouched slider shows (and uses) the global value
+  type Part = { y?: number; len?: number; wire?: number };
+  const parts: Record<string, Part> = value.parts ?? {};
+  const partDefault = (k: keyof Part) => (k === "y" ? 0 : k === "len" ? sleeve : wire);
+  const partSet = (id: string, k: keyof Part) => typeof parts[id]?.[k] === "number";
+  const partOf = (id: string, k: keyof Part) => (partSet(id, k) ? (parts[id][k] as number) : partDefault(k));
+  const setPart = (id: string, k: keyof Part, n: number | undefined) => {
+    const next: Part = { ...(parts[id] ?? {}) };
+    if (n === undefined) delete next[k]; else next[k] = n;
+    const all = { ...parts };
+    if (Object.keys(next).length) all[id] = next; else delete all[id];
+    onChange({ ...value, parts: all });
+  };
   const setLift = (id: string, n: number) => onChange({ ...value, lifts: { ...lifts, [id]: n } });
   const shadow = Math.min(100, Math.max(0, typeof value.shadow === "number" && Number.isFinite(value.shadow) ? value.shadow : RACK_SHADOW_DEFAULT));
   const wire = Math.min(80, Math.max(0, typeof value.wire === "number" && Number.isFinite(value.wire) ? value.wire : RACK_WIRE_DEFAULT));
@@ -189,6 +202,39 @@ export function RackPanel({ value, onChange, products }: { value: RackSettings; 
                   </span>
                 </div>
                 <input type="range" min={-60} max={60} step={2} value={liftOf(p.id)} onChange={(e) => setLift(p.id, Number(e.target.value))} className="mt-1 block w-full" aria-label={`Altura del gancho de ${p.name} en la percha`} />
+              </div>
+              <div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="uppercase tracking-widest text-muted">Posición de la pieza metálica</span>
+                  <span className="flex items-center gap-2">
+                    <span className="tabular-nums text-ink">{partOf(p.id, "y")}</span>
+                    {partSet(p.id, "y") && <button type="button" className="text-muted underline" onClick={() => setPart(p.id, "y", undefined)}>restablecer</button>}
+                  </span>
+                </div>
+                <input type="range" min={-40} max={40} step={1} value={partOf(p.id, "y")} onChange={(e) => setPart(p.id, "y", Number(e.target.value))} className="mt-1 block w-full" aria-label={`Posición de la pieza metálica de ${p.name}`} />
+                <p className="mt-1 text-xs text-muted">Sube (−) o baja (+) solo la pieza metálica de esta prenda, sin mover la prenda.</p>
+              </div>
+              <div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="uppercase tracking-widest text-muted">Largo de la pieza metálica</span>
+                  <span className="flex items-center gap-2">
+                    <span className="tabular-nums text-ink">{partOf(p.id, "len")}</span>
+                    {partSet(p.id, "len") && <button type="button" className="text-muted underline" onClick={() => setPart(p.id, "len", undefined)}>restablecer</button>}
+                  </span>
+                </div>
+                <input type="range" min={10} max={80} step={1} value={partOf(p.id, "len")} onChange={(e) => setPart(p.id, "len", Number(e.target.value))} className="mt-1 block w-full" aria-label={`Largo de la pieza metálica de ${p.name}`} />
+                <p className="mt-1 text-xs text-muted">Solo para esta prenda; si no la tocas usa el valor general.</p>
+              </div>
+              <div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="uppercase tracking-widest text-muted">Cable negro visible</span>
+                  <span className="flex items-center gap-2">
+                    <span className="tabular-nums text-ink">{partOf(p.id, "wire")}</span>
+                    {partSet(p.id, "wire") && <button type="button" className="text-muted underline" onClick={() => setPart(p.id, "wire", undefined)}>restablecer</button>}
+                  </span>
+                </div>
+                <input type="range" min={0} max={80} step={1} value={partOf(p.id, "wire")} onChange={(e) => setPart(p.id, "wire", Number(e.target.value))} className="mt-1 block w-full" aria-label={`Cable negro visible de ${p.name}`} />
+                <p className="mt-1 text-xs text-muted">Solo para esta prenda; si no lo tocas usa el valor general.</p>
               </div>
               <div>
                 <p className="text-xs uppercase tracking-widest text-muted">Foto de la percha</p>

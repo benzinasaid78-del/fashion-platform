@@ -10,13 +10,11 @@ import { silhouettePath } from "./art";
 import { Price } from "./product-card";
 
 /** One wall with its rod and the garments hanging from it (a row of the rack). It scrolls on its own when the garments do not fit. */
-function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, wire, sleeve, shadowOf, onPick }: {
+function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, wire, sleeve, parts, shadowOf, onPick }: {
   list: Product[]; first?: { current: HTMLDivElement | null }; selected: string | null; swing: number; photos: Record<string, string>; sizes: Record<string, number>; lifts: Record<string, number>;
-  rods?: RackRods; hook: number; /** tenths of the rod's half-thickness: visible black wire below the sleeve */ wire: number; /** same unit: length of the metal sleeve */ sleeve: number; shadowOf: (hung: boolean, on: boolean) => string; onPick: (p: Product, centreIt: () => void) => void;
+  rods?: RackRods; hook: number; /** tenths of the rod's half-thickness: visible black wire below the sleeve */ wire: number; /** same unit: length of the metal sleeve */ sleeve: number; parts: Record<string, { y?: number; len?: number; wire?: number }>; shadowOf: (hung: boolean, on: boolean) => string; onPick: (p: Product, centreIt: () => void) => void;
 }) {
   const layout = rodLayout(rods);
-  const sleeveEnd = 0.7 + sleeve / 10; // in rod half-thicknesses below the rod's centre line
-  const neckAt = sleeveEnd + wire / 10;
   const [active, setActive] = useState(0); // the garment nearest to the centre (for the dots)
   const scroller = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLElement | null)[]>([]);
@@ -173,6 +171,14 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
               const found = hung && src ? necks[src] : undefined;
               const neck = found?.neck;
               const loaded = !!(src && ready[src]);
+              // this garment's own metal-sleeve settings (they override the global ones), all in rod half-thicknesses (tenths)
+              const part = parts[p.id] ?? {};
+              const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
+              const sleeveI = num(part.len, 10, 80, sleeve);
+              const wireI = num(part.wire, 0, 80, wire);
+              const shiftI = num(part.y, -40, 40, 0) / 10;
+              const sleeveEnd = 0.7 + sleeveI / 10; // below the rod's centre line
+              const neckAt = sleeveEnd + wireI / 10;
               const lift = Math.min(60, Math.max(-60, Number(lifts[p.id]) || 0));
               const pill = (
                 <span className={`absolute left-1/2 ${hung ? "top-[26px] ml-3 sm:top-[34px]" : "top-[58px] ml-1 sm:top-[70px] sm:ml-2"} z-30 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold sm:px-3.5 sm:py-1.5 sm:text-[14px] shadow-[0_6px_16px_-6px_rgba(0,0,0,0.3)] transition-colors duration-500 ${on ? "bg-ink text-paper" : "bg-white text-ink"}`}>
@@ -211,12 +217,13 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                         <>
                           <span
                             aria-hidden
-                            className="pointer-events-none absolute left-1/2 top-[calc(var(--hh)*-0.5)] z-10 -translate-x-1/2 rounded-b-[2px]"
+                            className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 rounded-b-[2px]"
                             style={{
-                              height: `calc(var(--hh) * ${(sleeve / 10 + 1.2).toFixed(2)})`,
+                              top: `calc(var(--hh) * ${(-0.5 + shiftI).toFixed(2)})`,
+                              height: `calc(var(--hh) * ${(sleeveI / 10 + 1.2).toFixed(2)})`,
                               // its top sinks into the rod and fades into it, so there is no edge where it starts
-                              WebkitMaskImage: `linear-gradient(to bottom, transparent 0%, #000 ${Math.min(90, (1.6 / (sleeve / 10 + 1.2)) * 100).toFixed(1)}%)`,
-                              maskImage: `linear-gradient(to bottom, transparent 0%, #000 ${Math.min(90, (1.6 / (sleeve / 10 + 1.2)) * 100).toFixed(1)}%)`,
+                              WebkitMaskImage: `linear-gradient(to bottom, transparent 0%, #000 ${Math.min(90, (1.6 / (sleeveI / 10 + 1.2)) * 100).toFixed(1)}%)`,
+                              maskImage: `linear-gradient(to bottom, transparent 0%, #000 ${Math.min(90, (1.6 / (sleeveI / 10 + 1.2)) * 100).toFixed(1)}%)`,
                               width: `${(size * zoom * 11 * 2.8) / 1024}%`,
                               background: "linear-gradient(90deg, #7d8185 0%, #dfe2e4 22%, #ffffff 40%, #b9bdc1 68%, #6d7176 100%)",
                               boxShadow: "0 1px 1.5px rgba(0,0,0,0.35), inset 0 -1px 1px rgba(0,0,0,0.25)",
@@ -275,7 +282,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
  * Real products hang from it. Swipe the rail on a phone, tap a garment to see its whole photo.
  * Nothing depends on hover. Garments look best with transparent photos ("Ajustar la foto automáticamente").
  */
-export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts = {}, rods, hook, wire, sleeve, shadow, base }: { rods?: RackRods; hook?: number; wire?: number; sleeve?: number; title: string; products: Product[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; /** 0-100: how strong the garments' shadow on the wall is (100 = the original, heavy shadow) */ shadow?: number; base: string }) {
+export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts = {}, rods, hook, wire, sleeve, parts = {}, shadow, base }: { rods?: RackRods; hook?: number; wire?: number; sleeve?: number; parts?: Record<string, { y?: number; len?: number; wire?: number }>; title: string; products: Product[]; photos?: Record<string, string>; sizes?: Record<string, number>; lifts?: Record<string, number>; /** 0-100: how strong the garments' shadow on the wall is (100 = the original, heavy shadow) */ shadow?: number; base: string }) {
   const cut = Math.min(20, Math.max(0, typeof hook === "number" && Number.isFinite(hook) ? hook : RACK_HOOK_DEFAULT));
   const wireLen = Math.min(80, Math.max(0, typeof wire === "number" && Number.isFinite(wire) ? wire : RACK_WIRE_DEFAULT));
   const sleeveLen = Math.min(80, Math.max(10, typeof sleeve === "number" && Number.isFinite(sleeve) ? sleeve : RACK_SLEEVE_DEFAULT));
@@ -392,7 +399,7 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
 
       {rows.map((list, r) => (
         <div key={r} className={r > 0 ? "mt-8" : ""}>
-          <Rail list={list} first={r === 0 ? firstRail : undefined} selected={selected} swing={swing} photos={photos} sizes={sizes} lifts={lifts} rods={rods} hook={cut} wire={wireLen} sleeve={sleeveLen} shadowOf={wallShadow} onPick={pick} />
+          <Rail list={list} first={r === 0 ? firstRail : undefined} selected={selected} swing={swing} photos={photos} sizes={sizes} lifts={lifts} rods={rods} hook={cut} wire={wireLen} sleeve={sleeveLen} parts={parts} shadowOf={wallShadow} onPick={pick} />
         </div>
       ))}
 
