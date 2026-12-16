@@ -222,11 +222,6 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                               boxShadow: "0 1px 1.5px rgba(0,0,0,0.35), inset 0 -1px 1px rgba(0,0,0,0.25)",
                             }}
                           />
-                          <span
-                            aria-hidden
-                            className="pointer-events-none absolute left-1/2 z-10 h-[calc(var(--hh)*0.7)] -translate-x-1/2 mix-blend-multiply"
-                            style={{ top: `calc(var(--hh) * ${sleeveEnd.toFixed(2)})`, width: `${(size * zoom * 11 * 3.4) / 1024}%`, background: "linear-gradient(to bottom, rgba(0,0,0,0.35), rgba(0,0,0,0))" }}
-                          />
                           {pill}
                         </>
                       )}
