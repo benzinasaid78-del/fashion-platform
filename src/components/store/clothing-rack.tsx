@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState, type UIEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type UIEvent } from "react";
 import { createPortal } from "react-dom";
 import type { Product, RackRods } from "@/lib/types";
 import { rodLayout } from "@/lib/rod";
-import { hangerTop } from "@/lib/hanger";
+import { photoShape, softMask, type PhotoShape } from "@/lib/hanger";
 import { finalPrice, money, RACK_HOOK_DEFAULT, RACK_SHADOW_DEFAULT, RACK_SLEEVE_DEFAULT, RACK_WIRE_DEFAULT } from "@/lib/utils";
 import { silhouettePath } from "./art";
 import { Price } from "./product-card";
@@ -23,13 +23,13 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
   // where each hanger's neck starts in its photo (fraction of the photo's height), so that all of them hang at the same height under the rod
   // photos that have finished loading: the sleeve and the price only appear with their garment, and the row keeps its height while the photos arrive (slow connections)
   const [ready, setReady] = useState<Record<string, boolean>>({});
-  const [necks, setNecks] = useState<Record<string, { neck: number; top: number }>>({});
+  const [necks, setNecks] = useState<Record<string, PhotoShape>>({});
   useEffect(() => {
     let live = true;
     for (const p of list) {
       const src = photos[p.id] || p.images[0];
       if (!src || !photos[p.id] || p.images.includes(photos[p.id])) continue;
-      hangerTop(src).then((v) => { if (live && v !== null) setNecks((n) => (n[src] === v ? n : { ...n, [src]: v })); });
+      photoShape(src).then((v) => { if (live && v !== null) setNecks((n) => (n[src] === v ? n : { ...n, [src]: v })); });
     }
     return () => { live = false; };
   }, [list, photos]);
@@ -245,7 +245,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                           ref={(el) => { if (el?.complete && el.naturalWidth > 0 && !ready[src]) setReady((r) => ({ ...r, [src]: true })); }}
                           onLoad={() => setReady((r) => (r[src] ? r : { ...r, [src]: true }))}
                           className={`${hung ? "" : "aspect-[2/3]"} block max-w-none select-none object-contain object-top transition-[filter,opacity] duration-700 ${hung ? "" : "mix-blend-multiply"}`}
-                          style={{ width: `${size}%`, marginLeft: `${(100 - size) / 2}%`, filter: shadowOf(hung, on), ...(hung && !loaded ? { opacity: 0 } : {}), ...(neck !== undefined ? { clipPath: `inset(max(0px, calc(${(neck * 100).toFixed(3)}% - var(--hh) * ${((neckAt - 1) / zoom).toFixed(3)})) 0 0 0)` } : hung && hook ? { clipPath: `inset(${hook}% 0 0 0)` } : {}), ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : {}) }}
+                          style={{ width: `${size}%`, marginLeft: `${(100 - size) / 2}%`, ...(found ? softMask(found.box) : {}), filter: shadowOf(hung, on), ...(hung && !loaded ? { opacity: 0 } : {}), ...(neck !== undefined ? { clipPath: `inset(max(0px, calc(${(neck * 100).toFixed(3)}% - var(--hh) * ${((neckAt - 1) / zoom).toFixed(3)})) 0 0 0)` } : hung && hook ? { clipPath: `inset(${hook}% 0 0 0)` } : {}), ...(zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: "50% 0" } : {}) }}
                         />
                         </div>
                       ) : (
@@ -413,7 +413,9 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
                   {gal.map((src, i) => (
                     <div key={src} className="flex w-full shrink-0 snap-center snap-always items-center justify-center" aria-label={`Foto ${i + 1} de ${gal.length}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={src} alt={i === 0 ? current.name : ""} draggable={false} decoding="async" className="max-h-[56vh] w-auto max-w-full select-none object-contain mix-blend-multiply [filter:drop-shadow(0_24px_22px_rgba(0,0,0,0.2))]" style={current.imageZoom?.[src] ? { transform: `scale(${current.imageZoom[src]})` } : undefined} />
+                      <span className="inline-flex max-w-full [filter:drop-shadow(0_24px_22px_rgba(0,0,0,0.2))]">
+                        <SoftPhoto src={src} alt={i === 0 ? current.name : ""} zoom={current.imageZoom?.[src]} />
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -437,5 +439,27 @@ export function ClothingRack({ title, products, photos = {}, sizes = {}, lifts =
         host
       )}
     </section>
+  );
+}
+
+/** Overlay photo: fades the photo's baked-in backdrop and ground shadow softly instead of ending in a hard line at its border. */
+function SoftPhoto({ src, alt, zoom }: { src: string; alt: string; zoom?: number }) {
+  const [shape, setShape] = useState<PhotoShape | null>(null);
+  useEffect(() => {
+    let live = true;
+    setShape(null);
+    photoShape(src).then((v) => { if (live) setShape(v); });
+    return () => { live = false; };
+  }, [src]);
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      draggable={false}
+      decoding="async"
+      className="max-h-[56vh] w-auto max-w-full select-none object-contain mix-blend-multiply"
+      style={{ ...(shape ? softMask(shape.box) : {}), ...(zoom ? { transform: `scale(${zoom})` } : {}) }}
+    />
   );
 }
