@@ -64,7 +64,7 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
     return (
       <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:gap-12">
         <div>
-          <div className="skeleton zone-card relative aspect-[5/4] overflow-hidden [touch-action:pan-y]" {...swipe}>
+          <div className="skeleton zone-card relative aspect-[5/4] md:aspect-auto md:h-[calc(100svh-21rem)] md:min-h-[340px] overflow-hidden [touch-action:pan-y]" {...swipe}>
             <ProductImage key={photos[image] ?? image} zoom={product.imageZoom?.[photos[image]]} src={photos[image]} imgClass="object-contain" shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
             {dots}
           </div>
@@ -131,14 +131,14 @@ export function ProductView({ product, contact, shoe = false, eyebrow = "" }: { 
   return (
     <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div>
-        <div className="skeleton zone-card relative aspect-[3/4] overflow-hidden [touch-action:pan-y]" {...swipe}>
+        <div className="skeleton zone-card relative aspect-[3/4] md:aspect-auto md:h-[calc(100svh-21rem)] md:min-h-[340px] overflow-hidden [touch-action:pan-y]" {...swipe}>
           <ProductImage key={photos[image] ?? image} zoom={product.imageZoom?.[photos[image]]} src={photos[image]} shape={product.silhouette} color={shade.hex} label={`${product.name}, vista ${image + 1}`} tone={image} />
           {dots}
         </div>
         {photos.length > 1 && (
-          <div className="mt-2 grid grid-cols-4 gap-2">
+          <div className="mt-2 grid grid-cols-4 gap-2 md:flex">
             {photos.map((src, i) => (
-              <button key={src} onClick={() => setImage(i)} aria-label={`Ver foto ${i + 1}`} aria-pressed={image === i} className={`lux-link aspect-[3/4] border ${image === i ? "border-ink" : "border-transparent opacity-70 hover:opacity-100"}`}>
+              <button key={src} onClick={() => setImage(i)} aria-label={`Ver foto ${i + 1}`} aria-pressed={image === i} className={`lux-link aspect-[3/4] border md:w-16 md:shrink-0 ${image === i ? "border-ink" : "border-transparent opacity-70 hover:opacity-100"}`}>
                 <ProductImage smart zoom={product.imageZoom?.[src]} src={src} shape={product.silhouette} color={shade.hex} label="" />
               </button>
             ))}
