@@ -125,3 +125,12 @@ body:has([data-zone="shoes"]) .store-root {
   .ticker:hover .ticker-track { animation-play-state: paused; }
 }
 @keyframes ticker-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Clothing rack: garments fade out softly at both sides instead of being cut by a hard edge. The rod (a separate picture behind) stays fully visible. */
+.rack-fade {
+  --fade: 11vw;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
+}
+@media (min-width: 640px) { .rack-fade { --fade: 9vw; } }
+@media (min-width: 1024px) { .rack-fade { --fade: 6vw; } }

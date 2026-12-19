@@ -154,9 +154,9 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
           <img src={layout.mobileUrl} alt="" aria-hidden draggable={false} className="pointer-events-none absolute left-0 top-0 h-auto w-full select-none [translate:0_var(--tm)] mix-blend-multiply lg:[translate:0_var(--td)]" />
         </picture>
         <div aria-hidden className="pt-[calc(var(--sm)+16px)] lg:pt-[calc(var(--sd)+16px)]" />
-        <div ref={scroller} className="relative z-10 mx-4 -mt-24 overflow-x-auto overflow-y-hidden pb-14 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10 lg:mx-0">
+        <div ref={scroller} className="rack-fade relative z-10 -mt-24 overflow-x-auto overflow-y-hidden pb-14 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity">
           {/* items-start: a <button> centres its content vertically, so stretched buttons would push shorter garments down and break the wire/rod alignment */}
-          <div className="flex w-max min-w-full items-start justify-center lg:px-[2vw]">
+          <div className="flex w-max min-w-full items-start justify-center px-[var(--fade)]">
             {list.map((p, i) => {
               const on = p.id === selected;
               // the owner can give the rack its own photo (for example a side view) that is not one of the product photos
