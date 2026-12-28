@@ -10,6 +10,12 @@ import { silhouettePath } from "./art";
 import { Price } from "./product-card";
 
 /** One wall with its rod and the garments hanging from it (a row of the rack). It scrolls on its own when the garments do not fit. */
+// Mount artwork geometry, in rod half-thicknesses (hh): saddle width, top-slice and end-cap heights, and where the saddle's top sits relative to the rod's centre line
+const MOUNT_W = 4;
+const MOUNT_TOP_H = 1.404;
+const MOUNT_END_H = 0.323;
+const MOUNT_Y0 = 0.684;
+
 function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, wire, sleeve, parts, shadowOf, onPick }: {
   list: Product[]; first?: { current: HTMLDivElement | null }; selected: string | null; swing: number; photos: Record<string, string>; sizes: Record<string, number>; lifts: Record<string, number>;
   rods?: RackRods; hook: number; /** tenths of the rod's half-thickness: visible black wire below the sleeve */ wire: number; /** same unit: length of the metal sleeve */ sleeve: number; parts: Record<string, { y?: number; len?: number; wire?: number }>; shadowOf: (hung: boolean, on: boolean) => string; onPick: (p: Product, centreIt: () => void) => void;
@@ -123,6 +129,8 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
         const u = Math.min(1, Math.max(0, (r.left + r.width / 2 - wr.left) / wr.width));
         const k = 2 * u - 1;
         it.style.transform = `translateY(${(s * (1 - k * k) * wr.width).toFixed(1)}px)`;
+        // the mount's saddle follows the rod's slope
+        it.style.setProperty("--rot", `${Math.max(-14, Math.min(14, (Math.atan(-4 * s * k) * 180) / Math.PI)).toFixed(1)}deg`);
       });
     };
     const kick = () => {
@@ -177,7 +185,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
               const sleeveI = num(part.len, 10, 80, sleeve);
               const wireI = num(part.wire, 0, 80, wire);
               const shiftI = num(part.y, -40, 40, 0) / 10;
-              const sleeveEnd = 0.7 + sleeveI / 10; // below the rod's centre line
+              const sleeveEnd = Math.max(0.7 + sleeveI / 10, MOUNT_Y0 + MOUNT_TOP_H + MOUNT_END_H + 0.2); // below the rod's centre line (never shorter than the mount's fixed parts)
               const neckAt = sleeveEnd + wireI / 10;
               const lift = Math.min(60, Math.max(-60, Number(lifts[p.id]) || 0));
               const pill = (
@@ -215,22 +223,25 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                           and a second one falls on the hanger neck below it, so the hanger reads as hanging from the rod instead of floating. */}
                       {hung && src && loaded && (
                         <>
-                          <span
+                          <div
                             aria-hidden
-                            className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-b-[2px]"
+                            className="pointer-events-none absolute z-10 -translate-x-1/2"
                             style={{
                               // centred on the hanger's wire as it is in this photo (not on the photo's middle)
                               left: `${((100 - size) / 2 + size * (0.5 + ((found?.wireX ?? 0.5) - 0.5) * zoom)).toFixed(2)}%`,
-                              top: `calc(var(--hh) * ${(-0.5 + shiftI).toFixed(2)})`,
-                              height: `calc(var(--hh) * ${(sleeveI / 10 + 1.2).toFixed(2)})`,
-                              // its top sinks into the rod and fades into it, so there is no edge where it starts
-                              WebkitMaskImage: `linear-gradient(to bottom, transparent 0%, #000 ${Math.min(90, (1.6 / (sleeveI / 10 + 1.2)) * 100).toFixed(1)}%)`,
-                              maskImage: `linear-gradient(to bottom, transparent 0%, #000 ${Math.min(90, (1.6 / (sleeveI / 10 + 1.2)) * 100).toFixed(1)}%)`,
-                              width: `${(size * zoom * 11 * 2.8) / 1024}%`,
-                              background: "linear-gradient(90deg, #7d8185 0%, #dfe2e4 22%, #ffffff 40%, #b9bdc1 68%, #6d7176 100%)",
-                              boxShadow: "0 1px 1.5px rgba(0,0,0,0.35), inset 0 -1px 1px rgba(0,0,0,0.25)",
+                              top: `calc(var(--hh) * ${(MOUNT_Y0 + shiftI).toFixed(3)})`,
+                              width: `calc(var(--hh) * ${MOUNT_W})`,
+                              filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.35))",
                             }}
-                          />
+                          >
+                            {/* 3D-rendered mount in three slices: the saddle (tilts with the rod), a stretchable sleeve body and the lower cap */}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src="/rack/mount-top.webp" alt="" draggable={false} className="block w-full" style={{ height: `calc(var(--hh) * ${MOUNT_TOP_H})`, transform: "rotate(var(--rot, 0deg))", transformOrigin: "50% 45%" }} />
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src="/rack/mount-mid.webp" alt="" draggable={false} className="block w-full" style={{ height: `calc(var(--hh) * ${(sleeveEnd - MOUNT_Y0 - MOUNT_TOP_H - MOUNT_END_H + 0.02).toFixed(3)})`, marginTop: "calc(var(--hh) * -0.01)" }} />
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src="/rack/mount-end.webp" alt="" draggable={false} className="block w-full" style={{ height: `calc(var(--hh) * ${MOUNT_END_H})`, marginTop: "calc(var(--hh) * -0.01)" }} />
+                          </div>
                           {pill}
                         </>
                       )}
