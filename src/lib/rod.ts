@@ -4,10 +4,10 @@ import type { RodArt, RackRods } from "./types";
 /** Where the rod is in a rod picture. Every number is a fraction of the picture's WIDTH (so it scales with the picture), except `ratio` = height / width. */
 export type RodGeo = Pick<RodArt, "edge" | "mid" | "shift" | "ratio" | "half">;
 
-/** The two pictures shipped in public/rack (a curved chrome rod on white): phone/tablet = rod.webp, computer = rod-wide.webp. */
+/** The two pictures shipped in public/rack (a straight chrome rod on a white background): phone/tablet = rod.webp, computer = rod-wide.webp. */
 export const DEFAULT_RODS: Record<"mobile" | "desktop", RodGeo & { url: string }> = {
-  mobile: { url: "/rack/rod.webp", edge: 0.3813, mid: 0.4253, shift: 0.29, ratio: 1.5, half: 0.0155 },
-  desktop: { url: "/rack/rod-wide.webp", edge: 0.1649, mid: 0.2041, shift: 0.125, ratio: 0.4285, half: 0.01 },
+  mobile: { url: "/rack/rod.webp", edge: 0.3127, mid: 0.3127, shift: 0.252, ratio: 1.4994, half: 0.0115 },
+  desktop: { url: "/rack/rod-wide.webp", edge: 0.1649, mid: 0.1649, shift: 0.107, ratio: 0.5, half: 0.0084 },
 };
 
 const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi ? v : d);
