@@ -8,7 +8,6 @@ import { photoShape, softMask, type PhotoShape } from "@/lib/hanger";
 import { finalPrice, money, RACK_HOOK_DEFAULT, RACK_SHADOW_DEFAULT, RACK_SLEEVE_DEFAULT, RACK_WIRE_DEFAULT } from "@/lib/utils";
 import { silhouettePath } from "./art";
 import { Price } from "./product-card";
-import { MountLayer } from "./mount-3d";
 
 /** One wall with its rod and the garments hanging from it (a row of the rack). It scrolls on its own when the garments do not fit. */
 // Mount artwork geometry, in rod half-thicknesses (hh): saddle width, top-slice and end-cap heights, and where the saddle's top sits relative to the rod's centre line
@@ -28,8 +27,6 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
   // where each hanger's neck starts in its photo (fraction of the photo's height), so that all of them hang at the same height under the rod
   // photos that have finished loading: the sleeve and the price only appear with their garment, and the row keeps its height while the photos arrive (slow connections)
   const [ready, setReady] = useState<Record<string, boolean>>({});
-  // true once the 3D mounts are drawn by the shared WebGL layer; until then (or if it fails) the flat images below are shown
-  const [m3d, setM3d] = useState(false);
   const [necks, setNecks] = useState<Record<string, PhotoShape>>({});
   useEffect(() => {
     let live = true;
@@ -165,7 +162,7 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
           <img src={layout.mobileUrl} alt="" aria-hidden draggable={false} className="pointer-events-none absolute left-0 top-0 h-auto w-full select-none [translate:0_var(--tm)] mix-blend-multiply lg:[translate:0_var(--td)]" />
         </picture>
         <div aria-hidden className="pt-[calc(var(--sm)+16px)] lg:pt-[calc(var(--sd)+16px)]" />
-        <div ref={scroller} data-rail-scroller="" className="relative z-10 mx-4 -mt-24 overflow-x-auto overflow-y-hidden pb-14 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10 lg:mx-0 [mask-image:linear-gradient(to_right,transparent,#000_14%,#000_86%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,#000_14%,#000_86%,transparent)] lg:[mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] lg:[-webkit-mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]">
+        <div ref={scroller} className="relative z-10 mx-4 -mt-24 overflow-x-auto overflow-y-hidden pb-14 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity sm:mx-10 lg:mx-0 [mask-image:linear-gradient(to_right,transparent,#000_14%,#000_86%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,#000_14%,#000_86%,transparent)] lg:[mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] lg:[-webkit-mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]">
           {/* items-start: a <button> centres its content vertically, so stretched buttons would push shorter garments down and break the wire/rod alignment */}
           <div className="flex w-max min-w-full items-start justify-center lg:px-[2vw]">
             {list.map((p, i) => {
@@ -228,24 +225,22 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
                         <>
                           <div
                             aria-hidden
-                            data-mount3d=""
                             className="pointer-events-none absolute z-10 -translate-x-1/2"
                             style={{
-                              height: `calc(var(--hh) * ${(sleeveEnd - MOUNT_Y0).toFixed(3)})`,
                               // centred on the hanger's wire as it is in this photo (not on the photo's middle)
                               left: `${((100 - size) / 2 + size * (0.5 + ((found?.wireX ?? 0.5) - 0.5) * zoom)).toFixed(2)}%`,
                               top: `calc(var(--hh) * ${(MOUNT_Y0 + shiftI).toFixed(3)})`,
                               width: `calc(var(--hh) * ${MOUNT_W})`,
-                              filter: m3d ? undefined : "drop-shadow(0 1px 1px rgba(0,0,0,0.35))",
+                              filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.35))",
                             }}
                           >
                             {/* 3D-rendered mount in three slices: the saddle (tilts with the rod), a stretchable sleeve body and the lower cap */}
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src="/rack/mount-top.webp" alt="" draggable={false} className={`${m3d ? "hidden" : "block"} w-full`} style={{ height: `calc(var(--hh) * ${MOUNT_TOP_H})`, transform: "rotate(var(--rot, 0deg))", transformOrigin: "50% 45%" }} />
+                            <img src="/rack/mount-top.webp" alt="" draggable={false} className="block w-full" style={{ height: `calc(var(--hh) * ${MOUNT_TOP_H})`, transform: "rotate(var(--rot, 0deg))", transformOrigin: "50% 45%" }} />
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src="/rack/mount-mid.webp" alt="" draggable={false} className={`${m3d ? "hidden" : "block"} w-full`} style={{ height: `calc(var(--hh) * ${(sleeveEnd - MOUNT_Y0 - MOUNT_TOP_H - MOUNT_END_H + 0.02).toFixed(3)})`, marginTop: "calc(var(--hh) * -0.01)" }} />
+                            <img src="/rack/mount-mid.webp" alt="" draggable={false} className="block w-full" style={{ height: `calc(var(--hh) * ${(sleeveEnd - MOUNT_Y0 - MOUNT_TOP_H - MOUNT_END_H + 0.02).toFixed(3)})`, marginTop: "calc(var(--hh) * -0.01)" }} />
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src="/rack/mount-end.webp" alt="" draggable={false} className={`${m3d ? "hidden" : "block"} w-full`} style={{ height: `calc(var(--hh) * ${MOUNT_END_H})`, marginTop: "calc(var(--hh) * -0.01)" }} />
+                            <img src="/rack/mount-end.webp" alt="" draggable={false} className="block w-full" style={{ height: `calc(var(--hh) * ${MOUNT_END_H})`, marginTop: "calc(var(--hh) * -0.01)" }} />
                           </div>
                           {pill}
                         </>
@@ -280,7 +275,6 @@ function Rail({ list, first, selected, swing, photos, sizes, lifts, rods, hook, 
             })}
           </div>
         </div>
-        <MountLayer onState={setM3d} refresh={selected} />
       </div>
 
       {list.length > 1 && (
